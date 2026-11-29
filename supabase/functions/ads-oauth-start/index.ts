@@ -10,6 +10,8 @@ const META_SCOPES = [
   "pages_show_list",
   "pages_read_engagement",
   "instagram_basic",
+  "pages_manage_posts",
+  "instagram_content_publish",
 ];
 
 const BodySchema = z.object({

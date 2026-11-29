@@ -8,3 +8,5 @@
 - Video model calls use the AI Gateway SDK with generated model contracts, keeping credentials server-side and generation requests out of automatic application retries.
 - Social & Ads (`/dashboard/:workspaceId/ads/*`) stores organic posts in `social_posts` with one `social_post_destinations` row per network, so each network's publish status and retry stay independent.
 - Social & Ads tables are readable by workspace members and writable only by workspace admins; sample data never creates a connection for a provider that already has a real one, because `ad_connections` is unique per workspace and provider.
+- Social publishing claims each `social_post_destinations` row (status-conditional update) before calling a provider and never re-posts a `published` row, so Publish now, Retry and the 5-minute `social-publish-due` cron cannot double-post.
+- Social post images live in the private `social-media` bucket under `<workspace_id>/`; the publisher hands providers short-lived signed URLs because public buckets are blocked in this workspace.

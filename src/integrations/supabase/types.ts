@@ -11122,6 +11122,7 @@ export type Database = {
           network: string
           post_id: string
           published_at: string | null
+          publishing_started_at: string | null
           status: string
           target_id: string | null
           target_name: string | null
@@ -11139,6 +11140,7 @@ export type Database = {
           network: string
           post_id: string
           published_at?: string | null
+          publishing_started_at?: string | null
           status?: string
           target_id?: string | null
           target_name?: string | null
@@ -11156,6 +11158,7 @@ export type Database = {
           network?: string
           post_id?: string
           published_at?: string | null
+          publishing_started_at?: string | null
           status?: string
           target_id?: string | null
           target_name?: string | null
@@ -11192,6 +11195,7 @@ export type Database = {
           status: string
           timezone: string
           updated_at: string
+          updated_by: string | null
           workspace_id: string
         }
         Insert: {
@@ -11206,6 +11210,7 @@ export type Database = {
           status?: string
           timezone?: string
           updated_at?: string
+          updated_by?: string | null
           workspace_id: string
         }
         Update: {
@@ -11220,6 +11225,7 @@ export type Database = {
           status?: string
           timezone?: string
           updated_at?: string
+          updated_by?: string | null
           workspace_id?: string
         }
         Relationships: [

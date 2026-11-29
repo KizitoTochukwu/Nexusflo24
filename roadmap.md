@@ -30,5 +30,7 @@
 
 ## Social & Ads
 - [x] Phase 1: rename to Social & Ads, add campaign/metrics/attribution/social post storage, real Social Posts, Paid Campaigns and Lead Attribution screens, safe sample data
-- [ ] Phase 2: automatic publishing to Facebook, Instagram and LinkedIn with per-network retry (needs posting permissions on connected pages)
+- [x] Phase 2: composer (images, per-channel captions, previews), calendar, publish now/schedule/edit/cancel, per-network retry, scheduled publisher for Facebook and Instagram
+- [ ] LinkedIn Page posting (waits on LinkedIn Community Management API approval for the NexusFlo24 app)
+- [ ] Meta posting permissions (pages_manage_posts, instagram_content_publish) need Meta App Review before ordinary subscribers can post
 - [ ] Phase 3: guided paid campaign creation with budget review, live Meta sync and UTM attribution
