@@ -1,5 +1,5 @@
 import {
-  LayoutDashboard, Plug, Megaphone, GitCompareArrows, Workflow, Settings2,
+  LayoutDashboard, Plug, Megaphone, CalendarDays, GitCompareArrows, Workflow, Settings2,
   type LucideIcon,
 } from "lucide-react";
 
@@ -14,13 +14,14 @@ export type AdsNavItem = {
 /** Primary sections shown as pills on desktop. */
 export const ADS_PRIMARY_NAV: AdsNavItem[] = [
   { key: "overview", label: "Overview", path: "ads/overview", icon: LayoutDashboard },
-  { key: "accounts", label: "Connected Accounts", path: "ads/accounts", icon: Plug },
-  { key: "campaigns", label: "Campaigns", path: "ads/campaigns", icon: Megaphone },
+  { key: "social", label: "Social Posts", path: "ads/social", icon: CalendarDays },
+  { key: "campaigns", label: "Paid Campaigns", path: "ads/campaigns", icon: Megaphone },
   { key: "attribution", label: "Lead Attribution", path: "ads/attribution", icon: GitCompareArrows },
 ];
 
 /** Secondary sections tucked into the "More" menu. */
 export const ADS_SECONDARY_NAV: AdsNavItem[] = [
+  { key: "accounts", label: "Connected Accounts", path: "ads/accounts", icon: Plug },
   { key: "automations", label: "Ad Lead Automations", path: "ads/automations", icon: Workflow },
   { key: "settings", label: "Ad Settings", path: "ads/settings", icon: Settings2 },
 ];

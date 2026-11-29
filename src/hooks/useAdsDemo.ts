@@ -23,7 +23,12 @@ export function useSeedAdsDemo() {
       // Clear any previous demo rows first so re-seeding stays idempotent.
       await clearDemo(workspaceId);
 
-      const connections = DEMO_ACCOUNTS.map((a) => ({
+      // Never collide with a real connection: one connection per provider per workspace.
+      const { data: realCons } = await db
+        .from("ad_connections").select("provider").eq("workspace_id", workspaceId).eq("is_demo", false);
+      const realProviders = new Set((realCons ?? []).map((r: any) => r.provider));
+
+      const connections = DEMO_ACCOUNTS.filter((a) => !realProviders.has(a.provider)).map((a) => ({
         workspace_id: workspaceId,
         provider: a.provider,
         status: "connected",
@@ -34,11 +39,15 @@ export function useSeedAdsDemo() {
         is_demo: true,
         created_by: user?.id ?? null,
       }));
-      const { data: conRows, error: conErr } = await db
-        .from("ad_connections").insert(connections).select("id, provider");
-      if (conErr) throw conErr;
+      let conRows: any[] = [];
+      if (connections.length) {
+        const { data, error: conErr } = await db
+          .from("ad_connections").insert(connections).select("id, provider");
+        if (conErr) throw conErr;
+        conRows = data ?? [];
+      }
 
-      const conByProvider = Object.fromEntries((conRows ?? []).map((r: any) => [r.provider, r.id]));
+      const conByProvider = Object.fromEntries(conRows.map((r: any) => [r.provider, r.id]));
 
       const accounts = DEMO_ACCOUNTS.map((a) => ({
         workspace_id: workspaceId,

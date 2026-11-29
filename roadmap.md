@@ -27,3 +27,8 @@
 - [ ] Set Premium course prices in admin (waiting on user)
 - [ ] Real lesson video links (waiting on user)
 - [x] Real testimonials
+
+## Social & Ads
+- [x] Phase 1: rename to Social & Ads, add campaign/metrics/attribution/social post storage, real Social Posts, Paid Campaigns and Lead Attribution screens, safe sample data
+- [ ] Phase 2: automatic publishing to Facebook, Instagram and LinkedIn with per-network retry (needs posting permissions on connected pages)
+- [ ] Phase 3: guided paid campaign creation with budget review, live Meta sync and UTM attribution

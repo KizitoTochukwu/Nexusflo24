@@ -86,6 +86,11 @@ import BookingsWorkspaceLayout from "./components/bookings/BookingsWorkspaceLayo
 import AdsWorkspaceLayout from "./components/ads/AdsWorkspaceLayout";
 import AdsOverview from "./pages/dashboard/ads/AdsOverview";
 import AdsAccounts from "./pages/dashboard/ads/AdsAccounts";
+import SocialPosts from "./pages/dashboard/ads/SocialPosts";
+import AdsCampaigns from "./pages/dashboard/ads/AdsCampaigns";
+import AdsAttribution from "./pages/dashboard/ads/AdsAttribution";
+import AdsAutomations from "./pages/dashboard/ads/AdsAutomations";
+import AdsSettings from "./pages/dashboard/ads/AdsSettings";
 import VoiceWorkspaceLayout from "./components/voice/VoiceWorkspaceLayout";
 import VoiceOverview from "./pages/dashboard/voice/VoiceOverview";
 import PromoVideoStudio from "./pages/dashboard/PromoVideoStudio";
@@ -331,7 +336,11 @@ const App = () => (
                   <Route index element={<Navigate to="overview" replace />} />
                   <Route path="overview" element={<AdsOverview />} />
                   <Route path="accounts" element={<AdsAccounts />} />
-                  {/* Sections still in build-out fall back to the overview. */}
+                  <Route path="social" element={<SocialPosts />} />
+                  <Route path="campaigns" element={<AdsCampaigns />} />
+                  <Route path="attribution" element={<AdsAttribution />} />
+                  <Route path="automations" element={<AdsAutomations />} />
+                  <Route path="settings" element={<AdsSettings />} />
                   <Route path="*" element={<Navigate to="overview" replace />} />
                 </Route>
                 <Route path="promo-video" element={<PromoVideoStudio />} />

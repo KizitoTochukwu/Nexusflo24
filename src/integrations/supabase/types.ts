@@ -291,6 +291,159 @@ export type Database = {
           },
         ]
       }
+      ad_ad_sets: {
+        Row: {
+          budget_amount: number
+          campaign_id: string
+          clicks: number
+          created_at: string
+          external_ad_set_id: string | null
+          id: string
+          impressions: number
+          is_demo: boolean
+          leads: number
+          name: string
+          spend: number
+          status: string
+          targeting_summary: string | null
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          budget_amount?: number
+          campaign_id: string
+          clicks?: number
+          created_at?: string
+          external_ad_set_id?: string | null
+          id?: string
+          impressions?: number
+          is_demo?: boolean
+          leads?: number
+          name: string
+          spend?: number
+          status?: string
+          targeting_summary?: string | null
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          budget_amount?: number
+          campaign_id?: string
+          clicks?: number
+          created_at?: string
+          external_ad_set_id?: string | null
+          id?: string
+          impressions?: number
+          is_demo?: boolean
+          leads?: number
+          name?: string
+          spend?: number
+          status?: string
+          targeting_summary?: string | null
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_ad_sets_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "ad_campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ad_ad_sets_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ad_campaigns: {
+        Row: {
+          ad_account_id: string | null
+          audience_summary: Json
+          budget_amount: number
+          budget_type: string
+          created_at: string
+          currency: string
+          end_date: string | null
+          external_campaign_id: string
+          external_url: string | null
+          id: string
+          is_demo: boolean
+          last_synced_at: string | null
+          name: string
+          objective: string | null
+          provider: string
+          start_date: string | null
+          status: string
+          sub_channel: string | null
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          ad_account_id?: string | null
+          audience_summary?: Json
+          budget_amount?: number
+          budget_type?: string
+          created_at?: string
+          currency?: string
+          end_date?: string | null
+          external_campaign_id: string
+          external_url?: string | null
+          id?: string
+          is_demo?: boolean
+          last_synced_at?: string | null
+          name: string
+          objective?: string | null
+          provider: string
+          start_date?: string | null
+          status?: string
+          sub_channel?: string | null
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          ad_account_id?: string | null
+          audience_summary?: Json
+          budget_amount?: number
+          budget_type?: string
+          created_at?: string
+          currency?: string
+          end_date?: string | null
+          external_campaign_id?: string
+          external_url?: string | null
+          id?: string
+          is_demo?: boolean
+          last_synced_at?: string | null
+          name?: string
+          objective?: string | null
+          provider?: string
+          start_date?: string | null
+          status?: string
+          sub_channel?: string | null
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_campaigns_ad_account_id_fkey"
+            columns: ["ad_account_id"]
+            isOneToOne: false
+            referencedRelation: "ad_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ad_campaigns_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ad_connections: {
         Row: {
           business_name: string | null
@@ -353,11 +506,300 @@ export type Database = {
           },
         ]
       }
+      ad_creatives: {
+        Row: {
+          ad_set_id: string | null
+          body: string | null
+          campaign_id: string
+          clicks: number
+          created_at: string
+          destination_url: string | null
+          external_ad_id: string | null
+          format: string | null
+          headline: string | null
+          id: string
+          impressions: number
+          is_demo: boolean
+          leads: number
+          name: string
+          spend: number
+          status: string
+          thumbnail_url: string | null
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          ad_set_id?: string | null
+          body?: string | null
+          campaign_id: string
+          clicks?: number
+          created_at?: string
+          destination_url?: string | null
+          external_ad_id?: string | null
+          format?: string | null
+          headline?: string | null
+          id?: string
+          impressions?: number
+          is_demo?: boolean
+          leads?: number
+          name: string
+          spend?: number
+          status?: string
+          thumbnail_url?: string | null
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          ad_set_id?: string | null
+          body?: string | null
+          campaign_id?: string
+          clicks?: number
+          created_at?: string
+          destination_url?: string | null
+          external_ad_id?: string | null
+          format?: string | null
+          headline?: string | null
+          id?: string
+          impressions?: number
+          is_demo?: boolean
+          leads?: number
+          name?: string
+          spend?: number
+          status?: string
+          thumbnail_url?: string | null
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_creatives_ad_set_id_fkey"
+            columns: ["ad_set_id"]
+            isOneToOne: false
+            referencedRelation: "ad_ad_sets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ad_creatives_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "ad_campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ad_creatives_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ad_lead_attribution: {
+        Row: {
+          ad_set_name: string | null
+          campaign_id: string | null
+          campaign_name: string | null
+          channel: string | null
+          cost_per_lead: number
+          created_at: string
+          creative_name: string | null
+          deal_status: string | null
+          first_touch_at: string | null
+          has_appointment: boolean
+          id: string
+          is_demo: boolean
+          is_qualified: boolean
+          landing_page: string | null
+          last_touch_at: string | null
+          lead_email: string | null
+          lead_id: string | null
+          lead_name: string | null
+          provider: string | null
+          revenue_attributed: number
+          source: string | null
+          touch_count: number
+          updated_at: string
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          utm_term: string | null
+          workspace_id: string
+        }
+        Insert: {
+          ad_set_name?: string | null
+          campaign_id?: string | null
+          campaign_name?: string | null
+          channel?: string | null
+          cost_per_lead?: number
+          created_at?: string
+          creative_name?: string | null
+          deal_status?: string | null
+          first_touch_at?: string | null
+          has_appointment?: boolean
+          id?: string
+          is_demo?: boolean
+          is_qualified?: boolean
+          landing_page?: string | null
+          last_touch_at?: string | null
+          lead_email?: string | null
+          lead_id?: string | null
+          lead_name?: string | null
+          provider?: string | null
+          revenue_attributed?: number
+          source?: string | null
+          touch_count?: number
+          updated_at?: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+          workspace_id: string
+        }
+        Update: {
+          ad_set_name?: string | null
+          campaign_id?: string | null
+          campaign_name?: string | null
+          channel?: string | null
+          cost_per_lead?: number
+          created_at?: string
+          creative_name?: string | null
+          deal_status?: string | null
+          first_touch_at?: string | null
+          has_appointment?: boolean
+          id?: string
+          is_demo?: boolean
+          is_qualified?: boolean
+          landing_page?: string | null
+          last_touch_at?: string | null
+          lead_email?: string | null
+          lead_id?: string | null
+          lead_name?: string | null
+          provider?: string | null
+          revenue_attributed?: number
+          source?: string | null
+          touch_count?: number
+          updated_at?: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_lead_attribution_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "ad_campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ad_lead_attribution_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ad_lead_attribution_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ad_metrics_daily: {
+        Row: {
+          ad_account_id: string | null
+          appointments: number
+          campaign_id: string | null
+          clicks: number
+          created_at: string
+          date: string
+          id: string
+          impressions: number
+          is_demo: boolean
+          leads: number
+          provider: string
+          qualified_leads: number
+          revenue: number
+          spend: number
+          updated_at: string
+          won_deals: number
+          workspace_id: string
+        }
+        Insert: {
+          ad_account_id?: string | null
+          appointments?: number
+          campaign_id?: string | null
+          clicks?: number
+          created_at?: string
+          date: string
+          id?: string
+          impressions?: number
+          is_demo?: boolean
+          leads?: number
+          provider: string
+          qualified_leads?: number
+          revenue?: number
+          spend?: number
+          updated_at?: string
+          won_deals?: number
+          workspace_id: string
+        }
+        Update: {
+          ad_account_id?: string | null
+          appointments?: number
+          campaign_id?: string | null
+          clicks?: number
+          created_at?: string
+          date?: string
+          id?: string
+          impressions?: number
+          is_demo?: boolean
+          leads?: number
+          provider?: string
+          qualified_leads?: number
+          revenue?: number
+          spend?: number
+          updated_at?: string
+          won_deals?: number
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_metrics_daily_ad_account_id_fkey"
+            columns: ["ad_account_id"]
+            isOneToOne: false
+            referencedRelation: "ad_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ad_metrics_daily_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "ad_campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ad_metrics_daily_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ad_sync_logs: {
         Row: {
           connection_id: string | null
           finished_at: string | null
           id: string
+          is_demo: boolean
           message: string | null
           provider: string
           records_synced: number
@@ -370,6 +812,7 @@ export type Database = {
           connection_id?: string | null
           finished_at?: string | null
           id?: string
+          is_demo?: boolean
           message?: string | null
           provider: string
           records_synced?: number
@@ -382,6 +825,7 @@ export type Database = {
           connection_id?: string | null
           finished_at?: string | null
           id?: string
+          is_demo?: boolean
           message?: string | null
           provider?: string
           records_synced?: number
@@ -10665,6 +11109,128 @@ export type Database = {
           workspace_id?: string
         }
         Relationships: []
+      }
+      social_post_destinations: {
+        Row: {
+          attempts: number
+          caption_override: string | null
+          created_at: string
+          external_post_id: string | null
+          external_url: string | null
+          id: string
+          last_error: string | null
+          network: string
+          post_id: string
+          published_at: string | null
+          status: string
+          target_id: string | null
+          target_name: string | null
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          attempts?: number
+          caption_override?: string | null
+          created_at?: string
+          external_post_id?: string | null
+          external_url?: string | null
+          id?: string
+          last_error?: string | null
+          network: string
+          post_id: string
+          published_at?: string | null
+          status?: string
+          target_id?: string | null
+          target_name?: string | null
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          attempts?: number
+          caption_override?: string | null
+          created_at?: string
+          external_post_id?: string | null
+          external_url?: string | null
+          id?: string
+          last_error?: string | null
+          network?: string
+          post_id?: string
+          published_at?: string | null
+          status?: string
+          target_id?: string | null
+          target_name?: string | null
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_post_destinations_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "social_posts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "social_post_destinations_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      social_posts: {
+        Row: {
+          caption: string
+          created_at: string
+          created_by: string | null
+          id: string
+          link_url: string | null
+          media_urls: string[]
+          published_at: string | null
+          scheduled_at: string | null
+          status: string
+          timezone: string
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          caption?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          link_url?: string | null
+          media_urls?: string[]
+          published_at?: string | null
+          scheduled_at?: string | null
+          status?: string
+          timezone?: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          caption?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          link_url?: string | null
+          media_urls?: string[]
+          published_at?: string | null
+          scheduled_at?: string | null
+          status?: string
+          timezone?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_posts_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       social_share_log: {
         Row: {

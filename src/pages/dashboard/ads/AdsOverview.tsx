@@ -129,7 +129,7 @@ export default function AdsOverview() {
         <AdsEmptyState
           icon={Megaphone}
           title="Connect your first ad account"
-          description="Link Meta, Google or LinkedIn Ads to see spend, leads, appointments and attributed revenue in one place. You can also load sample data to explore the Ads Hub first."
+          description="Link Meta, Google or LinkedIn Ads to see spend, leads, appointments and attributed revenue in one place. You can also load sample data to explore Social & Ads first."
           action={
             <div className="flex flex-wrap justify-center gap-2">
               <Button asChild><Link to="../accounts">Connect an ad account</Link></Button>

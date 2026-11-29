@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/select";
 import { ADS_PRIMARY_NAV, ADS_SECONDARY_NAV, ADS_ALL_NAV, resolveAdsSection } from "@/lib/ads/nav";
 
-/** Shared shell for every Ads Hub page: breadcrumbs plus a secondary nav bar. */
+/** Shared shell for every Social & Ads page: breadcrumbs plus a secondary nav bar. */
 const AdsWorkspaceLayout = () => {
   const workspaceId = useWorkspaceId();
   const { pathname } = useLocation();
@@ -36,7 +36,7 @@ const AdsWorkspaceLayout = () => {
               <BreadcrumbItem>
                 <BreadcrumbLink asChild>
                   <NavLink to={to("ads/overview")} className="flex items-center gap-1.5 font-medium">
-                    <Megaphone className="h-3.5 w-3.5" /> Ads Hub
+                    <Megaphone className="h-3.5 w-3.5" /> Social &amp; Ads
                   </NavLink>
                 </BreadcrumbLink>
               </BreadcrumbItem>

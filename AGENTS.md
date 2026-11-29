@@ -6,3 +6,5 @@
 - AI Video Studio normalises uploaded photos in the browser (src/lib/video/prepareVideoImage.ts) to the video model's size/shape limits, and generate-promo-video re-checks dimensions server-side, so undersized images never reach the model.
 - AI Video Studio persists job IDs and metadata in workspace-private storage and recovers them on return; only the matching job may release its lock after failure or successful saving, preventing older status requests from unlocking a newer generation.
 - Video model calls use the AI Gateway SDK with generated model contracts, keeping credentials server-side and generation requests out of automatic application retries.
+- Social & Ads (`/dashboard/:workspaceId/ads/*`) stores organic posts in `social_posts` with one `social_post_destinations` row per network, so each network's publish status and retry stay independent.
+- Social & Ads tables are readable by workspace members and writable only by workspace admins; sample data never creates a connection for a provider that already has a real one, because `ad_connections` is unique per workspace and provider.
