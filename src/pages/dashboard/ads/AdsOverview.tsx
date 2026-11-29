@@ -66,6 +66,19 @@ export default function AdsOverview() {
     return true;
   }), [rows, channel, accountId, status, campaignById]);
 
+  // Spend is reported in each ad account's own currency; never sum or label across currencies.
+  const accountCurrency = useMemo(
+    () => Object.fromEntries(accounts.map((a) => [a.id, a.currency || "GBP"])),
+    [accounts],
+  );
+  const currencies = useMemo(
+    () => Array.from(new Set(filtered.map((r) => accountCurrency[r.ad_account_id] ?? "GBP"))),
+    [filtered, accountCurrency],
+  );
+  const mixedCurrency = currencies.length > 1;
+  const currency = currencies[0] ?? accounts[0]?.currency ?? "GBP";
+  const money = (v: number) => (mixedCurrency ? "Mixed currencies" : formatMoney(v, currency));
+
   const fromIso = iso(range.from);
   const toIso = iso(range.to);
   const prevFromIso = iso(range.prevFrom);
@@ -147,6 +160,14 @@ export default function AdsOverview() {
     <div className="space-y-5 pb-10">
       <Header />
 
+      {mixedCurrency && (
+        <Card className="border-amber-300 bg-amber-50">
+          <CardContent className="p-4 text-sm text-amber-900">
+            These accounts spend in different currencies ({currencies.join(", ")}). Choose one ad account below to see spend and cost figures.
+          </CardContent>
+        </Card>
+      )}
+
       {/* Filters */}
       <Card className="border-border/60">
         <CardContent className="flex flex-wrap items-end gap-3 p-4">
@@ -218,16 +239,16 @@ export default function AdsOverview() {
       {/* KPIs */}
       {isLoading ? <CardSkeletonGrid count={8} /> : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <KpiCard label="Ad spend" icon={Banknote} value={formatMoney(totals.spend)} hint={METRIC_TOOLTIPS.spend} change={pctChange(totals.spend, prevTotals.spend)} />
+          <KpiCard label="Ad spend" icon={Banknote} value={money(totals.spend)} hint={METRIC_TOOLTIPS.spend} change={pctChange(totals.spend, prevTotals.spend)} />
           <KpiCard label="Impressions" icon={Eye} value={formatNumber(totals.impressions)} hint={METRIC_TOOLTIPS.impressions} change={pctChange(totals.impressions, prevTotals.impressions)} />
           <KpiCard label="Clicks" icon={MousePointerClick} value={formatNumber(totals.clicks)} hint={METRIC_TOOLTIPS.clicks} change={pctChange(totals.clicks, prevTotals.clicks)} />
           <KpiCard label="CTR" icon={Percent} value={formatPct(totals.ctr)} hint={METRIC_TOOLTIPS.ctr} change={pctChange(totals.ctr, prevTotals.ctr)} />
           <KpiCard label="Leads" icon={Users} value={formatNumber(totals.leads)} hint={METRIC_TOOLTIPS.leads} change={pctChange(totals.leads, prevTotals.leads)} />
-          <KpiCard label="Cost per lead" icon={Coins} value={formatMoney(totals.cpl)} hint={METRIC_TOOLTIPS.cpl} change={pctChange(totals.cpl, prevTotals.cpl)} invertChange />
+          <KpiCard label="Cost per lead" icon={Coins} value={money(totals.cpl)} hint={METRIC_TOOLTIPS.cpl} change={pctChange(totals.cpl, prevTotals.cpl)} invertChange />
           <KpiCard label="Qualified leads" icon={BadgeCheck} value={formatNumber(totals.qualifiedLeads)} hint={METRIC_TOOLTIPS.qualifiedLeads} change={pctChange(totals.qualifiedLeads, prevTotals.qualifiedLeads)} />
-          <KpiCard label="Cost per qualified lead" icon={Target} value={formatMoney(totals.cpql)} hint={METRIC_TOOLTIPS.cpql} change={pctChange(totals.cpql, prevTotals.cpql)} invertChange />
+          <KpiCard label="Cost per qualified lead" icon={Target} value={money(totals.cpql)} hint={METRIC_TOOLTIPS.cpql} change={pctChange(totals.cpql, prevTotals.cpql)} invertChange />
           <KpiCard label="Booked appointments" icon={CalendarCheck} value={formatNumber(totals.appointments)} hint={METRIC_TOOLTIPS.appointments} change={pctChange(totals.appointments, prevTotals.appointments)} />
-          <KpiCard label="Revenue attributed" icon={TrendingUp} value={formatMoney(totals.revenue)} hint={METRIC_TOOLTIPS.revenue} change={pctChange(totals.revenue, prevTotals.revenue)} />
+          <KpiCard label="Revenue attributed" icon={TrendingUp} value={money(totals.revenue)} hint={METRIC_TOOLTIPS.revenue} change={pctChange(totals.revenue, prevTotals.revenue)} />
           <KpiCard label="ROAS" icon={Gauge} value={`${totals.roas.toFixed(2)}x`} hint={METRIC_TOOLTIPS.roas} change={pctChange(totals.roas, prevTotals.roas)} />
           <KpiCard label="Won deals" icon={BadgeCheck} value={formatNumber(totals.wonDeals)} change={pctChange(totals.wonDeals, prevTotals.wonDeals)} />
         </div>
@@ -247,7 +268,7 @@ export default function AdsOverview() {
                   <CartesianGrid strokeDasharray="3 3" opacity={0.25} />
                   <XAxis dataKey="name" tick={{ fontSize: 12 }} />
                   <YAxis tick={{ fontSize: 12 }} />
-                  <Tooltip formatter={(v: number) => formatMoney(v)} />
+                  <Tooltip formatter={(v: number) => money(v)} />
                   <Bar dataKey="spend" radius={[6, 6, 0, 0]}>
                     {channelChart.map((c) => (
                       <Cell key={c.provider} fill={CHANNEL_COLORS[c.provider as AdProvider] ?? "hsl(213 70% 14%)"} />
@@ -286,7 +307,7 @@ export default function AdsOverview() {
       <Card className="border-border/60">
         <CardHeader className="pb-2">
           <CardTitle className="text-base">Attribution funnel</CardTitle>
-          <CardDescription>From impression to revenue — {formatMoney(totals.revenue)} attributed.</CardDescription>
+          <CardDescription>From impression to revenue — {money(totals.revenue)} attributed.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           {funnel.map((step, i) => {
@@ -325,7 +346,7 @@ export default function AdsOverview() {
               <div key={r.id} className="flex items-center justify-between gap-3 rounded-xl border border-border/60 p-3">
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium">{r.campaign!.name}</p>
-                  <p className="text-xs text-muted-foreground">{formatNumber(r.leads)} leads · {formatMoney(r.cpl)} CPL</p>
+                  <p className="text-xs text-muted-foreground">{formatNumber(r.leads)} leads · {money(r.cpl)} CPL</p>
                 </div>
                 <Badge className="shrink-0 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/10">{r.roas.toFixed(2)}x ROAS</Badge>
               </div>
@@ -347,7 +368,7 @@ export default function AdsOverview() {
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium">{r.campaign!.name}</p>
                   <p className="text-xs text-muted-foreground">
-                    {formatMoney(r.spend)} spent · {r.leads === 0 ? "no leads yet" : `${formatMoney(r.cpl)} CPL`}
+                    {money(r.spend)} spent · {r.leads === 0 ? "no leads yet" : `${money(r.cpl)} CPL`}
                   </p>
                 </div>
                 <Button asChild size="sm" variant="outline" className="shrink-0">
@@ -393,10 +414,10 @@ export default function AdsOverview() {
                     </TableCell>
                     <TableCell><ProviderBadge provider={r.campaign!.provider} /></TableCell>
                     <TableCell><StatusPill status={r.campaign!.status} /></TableCell>
-                    <TableCell className="text-right">{formatMoney(r.spend)}</TableCell>
+                    <TableCell className="text-right">{money(r.spend)}</TableCell>
                     <TableCell className="text-right">{formatNumber(r.leads)}</TableCell>
-                    <TableCell className="text-right">{formatMoney(r.cpl)}</TableCell>
-                    <TableCell className="text-right">{formatMoney(r.revenue)}</TableCell>
+                    <TableCell className="text-right">{money(r.cpl)}</TableCell>
+                    <TableCell className="text-right">{money(r.revenue)}</TableCell>
                     <TableCell className="text-right font-medium">{r.roas.toFixed(2)}x</TableCell>
                   </TableRow>
                 ))}

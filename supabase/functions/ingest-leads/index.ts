@@ -557,6 +557,7 @@ Deno.serve(async (req) => {
         { status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
+    console.error("[ingest-leads] unhandled error:", anyErr?.code, anyErr?.message, anyErr?.details, anyErr?.hint);
     return new Response(JSON.stringify({ error: safeErrorResponse(err) }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
