@@ -1,5 +1,11 @@
 # Roadmap
 
+## AI Video Studio upgrades
+- [x] Restore pending generations when returning to the studio and preserve the workspace lock until saving succeeds (recovery regression tests passed; a new paid generation was not run)
+- [x] Add saved-video download, confirmed deletion, creation dates and duration (existing MP4 downloaded; deletion confirmation checked without deleting the user's clip)
+- [x] Add honest estimated progress and required-field validation
+- [x] Test safeguards, deploy the video function and verify the signed-in studio (14 tests passed; desktop/mobile checked; cross-workspace access and unsafe deletion rejected)
+
 ## Monitoring repairs
 - [x] Replace rejected Paystack key (securely saved; live checkout initialization returned 200 for NGN 25,000; no payment made)
 - [x] Verify Academy confirmation fields against live database (finding outdated)

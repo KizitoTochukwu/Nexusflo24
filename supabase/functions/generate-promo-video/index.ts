@@ -2,8 +2,10 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3";
+import { generateVideo, getVideo, downloadVideo, GatewayError } from "@lovable.dev/ai-gateway";
+import type {} from "../../../src/ai-gateway.types.ts";
+import { canExpireLock, ownsJobLock, isVideoFilename, type VideoLock } from "./jobState.ts";
 
-const GATEWAY = "https://ai.gateway.lovable.dev/v1";
 const MODEL = "bytedance/seedance-2.5";
 const BUCKET = "promo-videos";
 
@@ -86,6 +88,7 @@ const Body = z.discriminatedUnion("action", [
   }),
   z.object({ action: z.literal("status"), workspace_id: z.string().uuid(), video_id: z.string().regex(/^[\w-]{1,128}$/) }),
   z.object({ action: z.literal("list"), workspace_id: z.string().uuid() }),
+  z.object({ action: z.literal("delete"), workspace_id: z.string().uuid(), name: z.string().refine(isVideoFilename) }),
 ]);
 
 Deno.serve(async (req) => {
@@ -106,23 +109,53 @@ Deno.serve(async (req) => {
     const { data: isAdmin } = await admin.rpc("is_workspace_admin", { _user_id: userId, _workspace_id: b.workspace_id });
     if (!isAdmin) return json({ error: "Only workspace admins can use AI Video Studio." }, 403);
 
-    // One active video per workspace: an atomic lock file in storage (upload without upsert fails if it exists).
+    const store = admin.storage.from(BUCKET);
     const lockPath = `${b.workspace_id}/.lock.json`;
-    const LOCK_TTL_MS = 10 * 60 * 1000;
-    const clearLock = () => admin.storage.from(BUCKET).remove([lockPath]);
-
-    const apiKey = Deno.env.get("LOVABLE_API_KEY");
-    if (!apiKey) return json({ error: "AI is not configured yet." }, 503);
-    const gwHeaders = { "Lovable-API-Key": apiKey, Authorization: `Bearer ${apiKey}`, "X-Lovable-AIG-SDK": "fetch" };
+    const LockSchema = z.object({ at: z.number(), by: z.string(), request_id: z.string().default("legacy"), video_id: z.string().optional() });
+    const MetadataSchema = z.object({ product_name: z.string(), duration: z.number(), created_at: z.string() });
+    const readLock = async (): Promise<VideoLock | null> => {
+      const { data, error } = await store.download(lockPath);
+      if (error) {
+        if (String(error.message).toLowerCase().includes("not found") || String(error.message).toLowerCase().includes("object not found")) return null;
+        throw new Error("Could not check the active video. Please try again.");
+      }
+      return data ? LockSchema.parse(JSON.parse(await data.text())) : null;
+    };
+    const clearLock = async (videoId?: string, requestId?: string) => {
+      const lock = await readLock();
+      if (lock && ((videoId && ownsJobLock(lock, videoId)) || (requestId && lock.request_id === requestId))) {
+        const { error } = await store.remove([lockPath]);
+        if (error) throw new Error("Could not release the video lock. Please return to the studio to retry.");
+      }
+    };
+    const saveJson = async (path: string, value: unknown, upsert = true) => {
+      const { error } = await store.upload(path, new Blob([JSON.stringify(value)], { type: "application/json" }), { upsert });
+      if (error) throw new Error("Could not save video details. Please return to the studio to retry.");
+    };
 
     if (b.action === "list") {
-      const { data: files } = await admin.storage.from(BUCKET).list(b.workspace_id, { limit: 50, sortBy: { column: "created_at", order: "desc" } });
-      const mp4s = (files ?? []).filter((f) => f.name.endsWith(".mp4"));
-      const items = await Promise.all(mp4s.map(async (f) => {
-        const { data } = await admin.storage.from(BUCKET).createSignedUrl(`${b.workspace_id}/${f.name}`, 3600);
-        return { name: f.name, created_at: f.created_at, url: data?.signedUrl ?? null };
+      const { data: files, error } = await store.list(b.workspace_id, { limit: 1000, sortBy: { column: "created_at", order: "desc" } });
+      if (error) throw new Error("Could not load your videos. Please try again.");
+      const items = await Promise.all((files ?? []).filter((f) => isVideoFilename(f.name)).map(async (f) => {
+        const { data } = await store.createSignedUrl(`${b.workspace_id}/${f.name}`, 3600);
+        const { data: meta } = await store.download(`${b.workspace_id}/${f.name.replace(/\.mp4$/, ".json")}`);
+        const parsedMeta = meta ? MetadataSchema.safeParse(JSON.parse(await meta.text())) : null;
+        return { name: f.name, created_at: f.created_at, url: data?.signedUrl ?? null, ...(parsedMeta?.success ? parsedMeta.data : {}) };
       }));
-      return json({ items });
+      let lock = await readLock();
+      if (lock && canExpireLock(lock, Date.now())) {
+        await clearLock(undefined, lock.request_id);
+        lock = null;
+      }
+      return json({ items, active_job: lock ? { video_id: lock.video_id ?? null, started_at: lock.at } : null });
+    }
+
+    if (b.action === "delete") {
+      const videoId = b.name.replace(/\.mp4$/, "");
+      if (ownsJobLock(await readLock(), videoId)) return json({ error: "Please wait until this video finishes saving." }, 409);
+      const { error } = await store.remove([`${b.workspace_id}/${b.name}`, `${b.workspace_id}/${videoId}.json`]);
+      if (error) throw new Error("Could not delete the video. Please try again.");
+      return json({ success: true });
     }
 
     if (b.action === "create") {
@@ -135,65 +168,74 @@ Deno.serve(async (req) => {
         : `A polished commercial promo video for "${b.product_name}". The product from [Image1] is the hero of every shot and keeps its exact shape, colours, logo and packaging. ` +
         `${b.description} Smooth cinematic camera movement slowly orbiting and pushing in on the product, soft studio lighting with gentle reflections, clean premium background, shallow depth of field. ` +
         (b.generate_audio ? "Upbeat modern background music, no speech." : "");
-      const takeLock = () => admin.storage.from(BUCKET).upload(lockPath, new Blob([JSON.stringify({ at: Date.now(), by: userId })], { type: "application/json" }), { upsert: false });
+      const lock: VideoLock = { at: Date.now(), by: userId, request_id: crypto.randomUUID() };
+      const takeLock = () => store.upload(lockPath, new Blob([JSON.stringify(lock)], { type: "application/json" }), { upsert: false });
       let { error: lockErr } = await takeLock();
       if (lockErr) {
-        const { data: f } = await admin.storage.from(BUCKET).download(lockPath);
-        const at = f ? Number(JSON.parse(await f.text()).at) || 0 : 0;
-        if (Date.now() - at < LOCK_TTL_MS) return json({ error: "A video is already generating for this workspace. Please wait for it to finish." }, 409);
-        await clearLock();
+        const current = await readLock();
+        if (!current || !canExpireLock(current, Date.now())) return json({ error: "A video is already generating. Return to the studio to resume it." }, 409);
+        await clearLock(undefined, current.request_id);
         ({ error: lockErr } = await takeLock());
-        if (lockErr) return json({ error: "A video is already generating for this workspace. Please wait for it to finish." }, 409);
+        if (lockErr) return json({ error: "A video is already generating. Return to the studio to resume it." }, 409);
       }
-      const res = await fetch(`${GATEWAY}/videos`, {
-        method: "POST",
-        headers: { ...gwHeaders, "Content-Type": "application/json" },
-        body: JSON.stringify({
+      try {
+        const job = await generateVideo({
           model: MODEL,
-          input: {
-            prompt,
-            ...(animate ? { image: b.image } : { reference_images: [b.image] }),
-            duration: b.duration,
-            resolution: b.resolution,
-            aspect_ratio: animate ? "adaptive" : b.aspect_ratio,
-            generate_audio: b.generate_audio,
-          },
-        }),
-      });
-      const job = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        await clearLock();
-        const msg = job?.error?.message ?? job?.message ?? "Video generation could not start.";
-        const friendly = res.status === 402 ? "Not enough AI credits to make this video." : res.status === 429 ? "Too many videos are being made right now. Please try again in a minute." : msg;
-        return json({ error: friendly }, res.status);
+          input: { prompt, ...(animate ? { image: b.image } : { reference_images: [b.image] }), duration: b.duration,
+            resolution: b.resolution, aspect_ratio: animate ? "adaptive" : b.aspect_ratio, generate_audio: b.generate_audio },
+        });
+        lock.video_id = job.id;
+        await saveJson(lockPath, lock);
+        await saveJson(`${b.workspace_id}/${job.id}.json`, { product_name: b.product_name || "Animated image", duration: b.duration, created_at: new Date(lock.at).toISOString() });
+        return json({ video_id: job.id, started_at: lock.at, status: job.status, progress: job.progress ?? 0 });
+      } catch (e) {
+        // An ambiguous network failure may have started a paid job: never replay creation automatically.
+        if (e instanceof GatewayError && e.ids?.jobId) {
+          lock.video_id = e.ids.jobId;
+          await saveJson(lockPath, lock);
+        } else if (e instanceof GatewayError && e.outcome !== "unknown") {
+          await clearLock(undefined, lock.request_id);
+        }
+        throw e;
       }
-      return json({ video_id: job.id, status: job.status, progress: job.progress ?? 0 });
     }
 
-    // status
     const path = `${b.workspace_id}/${b.video_id}.mp4`;
-    const signed = async () => (await admin.storage.from(BUCKET).createSignedUrl(path, 3600)).data?.signedUrl ?? null;
+    const signed = async () => (await store.createSignedUrl(path, 3600)).data?.signedUrl ?? null;
     const existing = await signed();
-    if (existing) return json({ status: "completed", progress: 100, url: existing });
-
-    const res = await fetch(`${GATEWAY}/videos/${b.video_id}`, { headers: gwHeaders });
-    const job = await res.json().catch(() => ({}));
-    if (!res.ok) return json({ error: job?.error?.message ?? "Could not check video status." }, res.status);
+    if (existing) {
+      await clearLock(b.video_id);
+      return json({ status: "completed", progress: 100, url: existing });
+    }
+    // A workspace may check only a job that it created, never another workspace's gateway ID.
+    const lock = await readLock();
+    const { data: metadata } = await store.download(`${b.workspace_id}/${b.video_id}.json`);
+    if (!ownsJobLock(lock, b.video_id) && !metadata) return json({ error: "Video not found in this workspace." }, 404);
+    const job = z.object({ status: z.enum(["queued", "in_progress", "completed", "failed"]), progress: z.number().optional(), error: z.object({ code: z.string().optional(), message: z.string().optional() }).optional() }).parse(await getVideo(b.video_id));
     if (job.status === "failed") {
-      await clearLock();
+      await clearLock(b.video_id);
       return json({ status: "failed", error: friendlyFailure(job.error?.code, job.error?.message) });
     }
     if (job.status !== "completed") return json({ status: job.status, progress: job.progress ?? 0 });
 
-    const content = await fetch(`${GATEWAY}/videos/${b.video_id}/content`, { headers: gwHeaders });
-    if (!content.ok) return json({ error: "Video finished but could not be downloaded. Please check again." }, 502);
+    const content = await downloadVideo(b.video_id);
     const bytes = new Uint8Array(await content.arrayBuffer());
-    const { error: upErr } = await admin.storage.from(BUCKET).upload(path, bytes, { contentType: "video/mp4", upsert: true });
-    await clearLock();
-    if (upErr) return json({ error: "Could not save the video." }, 500);
-    return json({ status: "completed", progress: 100, url: await signed() });
+    const { error: upErr } = await store.upload(path, bytes, { contentType: "video/mp4", upsert: true });
+    if (upErr) return json({ error: "Video finished but could not be saved. Return to the studio to retry saving." }, 500);
+    const savedUrl = await signed();
+    if (!savedUrl) return json({ error: "Video saved but preview is unavailable. Please try again." }, 500);
+    await clearLock(b.video_id);
+    return json({ status: "completed", progress: 100, url: savedUrl });
   } catch (e) {
-    console.error("generate-promo-video error", e);
-    return json({ error: "Something went wrong." }, 500);
+    if (e instanceof GatewayError) {
+      console.error("generate-promo-video gateway error", { code: e.code, jobId: e.ids?.jobId });
+      const error = e.code === "payment_required" ? "Not enough AI credits to make this video."
+        : e.code === "rate_limited" ? "Too many videos are being made right now. Please try again later."
+        : e.outcome === "unknown" ? "The connection was interrupted. Your video may still be generating; return to the studio before trying again."
+        : friendlyFailure(String(e.remote?.code ?? ""), e.message);
+      return json({ error }, e.httpStatus && e.httpStatus >= 400 && e.httpStatus < 600 ? e.httpStatus : 502);
+    }
+    console.error("generate-promo-video error", e instanceof Error ? e.message : "Unknown error");
+    return json({ error: e instanceof Error ? e.message : "Something went wrong." }, 500);
   }
 });
