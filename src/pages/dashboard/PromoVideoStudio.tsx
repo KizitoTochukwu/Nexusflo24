@@ -11,7 +11,9 @@ import { Switch } from "@/components/ui/switch";
 import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel } from "@/components/ui/alert-dialog";
-import { Clapperboard, Download, ImagePlus, Loader2, RotateCw, Trash2 } from "lucide-react";
+import { Clapperboard, Download, ImagePlus, Loader2, Monitor, RotateCw, Smartphone, Square, Trash2, Sparkles, Check } from "lucide-react";
+import { STYLE_PRESETS, hasPreset, togglePreset } from "@/lib/video/stylePresets";
+import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { prepareVideoImage } from "@/lib/video/prepareVideoImage";
 import { canGenerateVideo, estimatedVideoProgress } from "@/lib/video/videoJob";
@@ -21,6 +23,11 @@ const MAX_BYTES = 15 * 1024 * 1024;
 type Item = { name: string; created_at: string; url: string | null; product_name?: string; duration?: number };
 type ActiveJob = { video_id: string; started_at: number };
 type VideoReply = { items?: Item[]; active_job?: { video_id: string | null; started_at: number } | null; video_id?: string; started_at?: number; status?: string; progress?: number; url?: string; error?: string };
+const RATIOS = [
+  { value: "9:16", label: "Vertical 9:16", hint: "Reels, TikTok, Shorts", Icon: Smartphone, box: "h-7 w-4" },
+  { value: "1:1", label: "Square 1:1", hint: "Feed posts", Icon: Square, box: "h-5 w-5" },
+  { value: "16:9", label: "Wide 16:9", hint: "YouTube, websites", Icon: Monitor, box: "h-4 w-7" },
+] as const;
 const message = (e: unknown) => e instanceof Error ? e.message : "Something went wrong. Please try again.";
 
 async function call(body: Record<string, unknown>): Promise<VideoReply> {
@@ -180,14 +187,17 @@ export default function PromoVideoStudio() {
               {image ? <img src={image} alt="Product" className="h-full object-contain" /> : <span className="flex flex-col items-center gap-2 text-sm text-muted-foreground"><ImagePlus className="h-8 w-8" />{mode === "promo" ? "Upload product photo" : "Upload an image"}</span>}
               <input type="file" aria-label="Upload image" disabled={busy || preparing} accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ""; }} />
             </label>
+            {image && !preparing && <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => { setImage(null); setImageNote(null); }}><ImagePlus className="mr-2 h-4 w-4" /> Replace photo</Button>}
             {preparing && <p className="flex items-center gap-2 text-xs text-muted-foreground"><Loader2 className="h-3 w-3 animate-spin" /> Preparing your photo…</p>}
             {imageNote && !preparing && <p className="rounded-md border border-border bg-muted/40 p-2 text-xs text-muted-foreground">{imageNote}</p>}
             {mode === "promo" && <div className="space-y-2"><Label htmlFor="video-product">Product name <span className="text-destructive">*</span></Label><Input id="video-product" required disabled={busy} value={name} maxLength={120} onChange={(e) => setName(e.target.value)} placeholder="e.g. Glow Vitamin C Serum" /></div>}
             <div className="space-y-2"><Label htmlFor="video-description">{mode === "promo" ? <>Short description <span className="text-destructive">*</span></> : "How should it move? (optional)"}</Label><Textarea id="video-description" required={mode === "promo"} disabled={busy} value={desc} aria-invalid={mode === "promo" && desc.length > 0 && desc.trim().length < 5} aria-describedby={mode === "promo" && desc.length > 0 && desc.trim().length < 5 ? "description-error" : undefined} maxLength={1000} rows={3} onChange={(e) => setDesc(e.target.value)} placeholder="What it is, the mood, and where it's shown — e.g. on a marble bathroom shelf with morning sunlight" />{mode === "promo" && desc.length > 0 && desc.trim().length < 5 && <p id="description-error" className="text-xs text-destructive">Add at least 5 characters.</p>}</div>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="space-y-2"><Label>Shape</Label>{mode === "promo" ? <div role="radiogroup" aria-label="Video shape" className="grid grid-cols-3 gap-2">{RATIOS.map((r) => { const on = aspect === r.value; return <button key={r.value} type="button" role="radio" aria-checked={on} disabled={busy} onClick={() => setAspect(r.value)} className={cn("relative flex flex-col items-center gap-2 rounded-lg border p-3 text-center transition-colors disabled:opacity-50", on ? "border-primary bg-primary/5 ring-1 ring-primary" : "border-border hover:border-accent")}>{on && <Check className="absolute right-1.5 top-1.5 h-3.5 w-3.5 text-accent" />}<span className="flex h-8 items-center"><span className={cn("rounded-sm border-2", r.box, on ? "border-primary" : "border-muted-foreground/50")} /></span><span className="text-xs font-semibold text-foreground">{r.label}</span><span className="flex items-center gap-1 text-[11px] text-muted-foreground"><r.Icon className="h-3 w-3" />{r.hint}</span></button>; })}</div> : <p className="rounded-md border border-border bg-muted/40 p-2 text-xs text-muted-foreground">The shape automatically matches your image.</p>}</div>
+            <div className="space-y-2"><Label className="flex items-center gap-1.5"><Sparkles className="h-3.5 w-3.5 text-accent" /> Cinematic style</Label><div className="flex flex-wrap gap-2">{STYLE_PRESETS.map((p) => { const on = hasPreset(desc, p.cue); return <button key={p.id} type="button" aria-pressed={on} disabled={busy} title={p.cue} onClick={() => setDesc((d) => togglePreset(d, p.cue))} className={cn("rounded-full border px-3 py-1 text-xs font-medium transition-colors disabled:opacity-50", on ? "border-primary bg-primary text-primary-foreground" : "border-border text-foreground hover:border-accent")}>{p.label}</button>; })}</div><p className="text-xs text-muted-foreground">Tap a style to add it to your description; tap again to remove it.</p></div>
+            <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2"><Label>Length</Label><Select disabled={busy} value={String(duration)} onValueChange={(v) => setDuration(v === "10" ? 10 : 5)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="5">5 sec</SelectItem><SelectItem value="10">10 sec</SelectItem></SelectContent></Select></div>
               <div className="space-y-2"><Label>Quality</Label><Select disabled={busy} value={resolution} onValueChange={(v) => setResolution(v === "480p" ? "480p" : "720p")}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="480p">480p</SelectItem><SelectItem value="720p">720p</SelectItem></SelectContent></Select></div>
-              {mode === "promo" ? <div className="space-y-2"><Label>Shape</Label><Select disabled={busy} value={aspect} onValueChange={(v) => setAspect(v === "16:9" ? "16:9" : v === "1:1" ? "1:1" : "9:16")}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="9:16">Vertical 9:16</SelectItem><SelectItem value="1:1">Square 1:1</SelectItem><SelectItem value="16:9">Wide 16:9</SelectItem></SelectContent></Select></div> : <div className="space-y-2"><Label>Shape</Label><p className="pt-2 text-sm text-muted-foreground">Matches image</p></div>}
+              
             </div>
             <div className="flex items-center justify-between"><Label htmlFor="video-audio">Background music</Label><Switch id="video-audio" disabled={busy} checked={audio} onCheckedChange={setAudio} /></div>
             <p className="text-xs text-muted-foreground">Estimated AI service cost: about {(RATE[resolution] * duration).toFixed(1)} credits.</p>
