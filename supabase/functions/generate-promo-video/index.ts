@@ -112,7 +112,7 @@ Deno.serve(async (req) => {
     const store = admin.storage.from(BUCKET);
     const lockPath = `${b.workspace_id}/.lock.json`;
     const LockSchema = z.object({ at: z.number(), by: z.string(), request_id: z.string().default("legacy"), video_id: z.string().optional() });
-    const MetadataSchema = z.object({ product_name: z.string(), duration: z.number(), created_at: z.string() });
+    const MetadataSchema = z.object({ product_name: z.string(), duration: z.number(), created_at: z.string(), mode: z.enum(["promo", "animate"]).optional(), description: z.string().optional(), aspect_ratio: z.string().optional(), resolution: z.string().optional(), generate_audio: z.boolean().optional() });
     const readLock = async (): Promise<VideoLock | null> => {
       const { data, error } = await store.download(lockPath);
       if (error) {
@@ -186,7 +186,7 @@ Deno.serve(async (req) => {
         });
         lock.video_id = job.id;
         await saveJson(lockPath, lock);
-        await saveJson(`${b.workspace_id}/${job.id}.json`, { product_name: b.product_name || "Animated image", duration: b.duration, created_at: new Date(lock.at).toISOString() });
+        await saveJson(`${b.workspace_id}/${job.id}.json`, { product_name: b.product_name || "Animated image", duration: b.duration, created_at: new Date(lock.at).toISOString(), mode: b.mode, description: b.description, aspect_ratio: animate ? "adaptive" : b.aspect_ratio, resolution: b.resolution, generate_audio: b.generate_audio });
         return json({ video_id: job.id, started_at: lock.at, status: job.status, progress: job.progress ?? 0 });
       } catch (e) {
         // An ambiguous network failure may have started a paid job: never replay creation automatically.

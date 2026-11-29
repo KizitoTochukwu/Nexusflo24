@@ -10,8 +10,10 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel } from "@/components/ui/alert-dialog";
-import { Clapperboard, Download, ImagePlus, Loader2, Monitor, RotateCw, Smartphone, Square, Trash2, Sparkles, Check } from "lucide-react";
+import { Clapperboard, Download, ImagePlus, Loader2, Monitor, RotateCw, Smartphone, Square, Trash2, Sparkles, Check, Play, Wand2, Music, VolumeX } from "lucide-react";
 import { STYLE_PRESETS, hasPreset, togglePreset } from "@/lib/video/stylePresets";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -20,7 +22,8 @@ import { canGenerateVideo, estimatedVideoProgress } from "@/lib/video/videoJob";
 
 const RATE = { "480p": 0.4112, "720p": 0.9248 } as const;
 const MAX_BYTES = 15 * 1024 * 1024;
-type Item = { name: string; created_at: string; url: string | null; product_name?: string; duration?: number };
+type Item = { name: string; created_at: string; url: string | null; product_name?: string; duration?: number; mode?: "promo" | "animate"; description?: string; aspect_ratio?: string; resolution?: string; generate_audio?: boolean };
+const ratioClass = (r?: string) => r === "16:9" ? "aspect-video" : r === "1:1" ? "aspect-square" : "aspect-[9/16]";
 type ActiveJob = { video_id: string; started_at: number };
 type VideoReply = { items?: Item[]; active_job?: { video_id: string | null; started_at: number } | null; video_id?: string; started_at?: number; status?: string; progress?: number; url?: string; error?: string };
 const RATIOS = [
@@ -69,6 +72,8 @@ export default function PromoVideoStudio() {
   const [deleting, setDeleting] = useState(false);
   const [downloading, setDownloading] = useState<string | null>(null);
   const [loadedDurations, setLoadedDurations] = useState<Record<string, number>>({});
+  const [playItem, setPlayItem] = useState<Item | null>(null);
+  const formRef = useRef<HTMLDivElement>(null);
   const submitGuard = useRef(false);
   const busy = creating || Boolean(activeJob) || untracked;
 
@@ -173,12 +178,33 @@ export default function PromoVideoStudio() {
     finally { setDeleting(false); }
   };
 
+  const remix = (it: Item) => {
+    if (busy) return toast.error("Wait for the current video to finish before remixing.");
+    const m = it.mode ?? "promo";
+    setMode(m);
+    setName(m === "promo" ? (it.product_name ?? "") : "");
+    setDesc(it.description ?? "");
+    if (it.duration === 5 || it.duration === 10) setDuration(it.duration);
+    if (it.resolution === "480p" || it.resolution === "720p") setResolution(it.resolution);
+    if (it.aspect_ratio === "16:9" || it.aspect_ratio === "9:16" || it.aspect_ratio === "1:1") setAspect(it.aspect_ratio);
+    if (typeof it.generate_audio === "boolean") setAudio(it.generate_audio);
+    setPlayItem(null); setResult(null); setError(null);
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    toast.success(image ? "Settings loaded. Adjust and generate a new version." : "Settings loaded. Upload a photo to create a new version.");
+  };
+  const badges = (it: Item) => [
+    it.mode === "animate" ? "Animated" : it.mode === "promo" ? "Promo" : null,
+    it.aspect_ratio && it.aspect_ratio !== "adaptive" ? it.aspect_ratio : it.aspect_ratio === "adaptive" ? "Image shape" : null,
+    (it.duration ?? loadedDurations[it.name]) ? `${it.duration ?? loadedDurations[it.name]} sec` : null,
+    it.resolution ?? null,
+  ].filter(Boolean) as string[];
+
   if (role && !isAdmin) return <div className="p-4 md:p-8"><Card><CardHeader><CardTitle>AI Video Studio</CardTitle><CardDescription>Only workspace owners and admins can create AI videos. Ask your workspace admin for access.</CardDescription></CardHeader></Card></div>;
 
   return (
     <div className="space-y-6 p-4 md:p-8">
       <div><h1 className="flex items-center gap-2 text-2xl font-bold text-foreground"><Clapperboard className="h-6 w-6 text-primary" /> AI Video Studio</h1><p className="text-muted-foreground">Turn your images into short video clips, or make a product promo video.</p></div>
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div ref={formRef} className="grid scroll-mt-20 gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader><CardTitle>{mode === "promo" ? "Your product" : "Your image"}</CardTitle><CardDescription>Clear, well-lit photos work best.</CardDescription></CardHeader>
           <CardContent className="space-y-4">
@@ -218,11 +244,38 @@ export default function PromoVideoStudio() {
       <section className="space-y-4">
         <h2 className="text-xl font-semibold text-foreground">Your videos</h2>
         {listError && <div className="flex flex-wrap items-center gap-3"><p role="alert" className="text-sm text-destructive">{listError}</p><Button variant="outline" size="sm" onClick={() => loadList(true)}><RotateCw className="mr-2 h-4 w-4" /> Retry</Button></div>}
-        {loadingList ? <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /> : !listError && items.length === 0 ? <p className="text-sm text-muted-foreground">No videos yet.</p> : <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{items.map((it) => <Card key={it.name} className="min-w-0 overflow-hidden">
-          <video src={it.url ?? undefined} controls preload="metadata" aria-label={it.product_name ?? "Saved video"} onLoadedMetadata={(e) => { const seconds = e.currentTarget.duration; if (Number.isFinite(seconds)) setLoadedDurations((prev) => ({ ...prev, [it.name]: Math.round(seconds) })); }} className="aspect-[9/16] w-full bg-muted object-contain" />
-          <CardContent className="space-y-3 p-3"><p className="truncate text-sm font-medium" title={it.product_name ?? "Video clip"}>{it.product_name ?? "Video clip"}</p><p className="text-xs text-muted-foreground">{new Date(it.created_at).toLocaleString()}{(it.duration ?? loadedDurations[it.name]) ? ` · ${it.duration ?? loadedDurations[it.name]} sec` : ""}</p><div className="flex items-center gap-2"><Button size="sm" variant="outline" className="min-w-0 flex-1" disabled={Boolean(downloading) || !it.url} onClick={() => download(it.name)}><Download className="mr-2 h-4 w-4 shrink-0" /> MP4</Button><Button size="icon" variant="ghost" aria-label={`Delete ${it.product_name ?? "video"}`} title="Delete video" onClick={() => setDeleteItem(it)}><Trash2 className="h-4 w-4 text-destructive" /></Button></div></CardContent>
-        </Card>)}</div>}
+        {loadingList ? <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /> : !listError && items.length === 0 ? <p className="text-sm text-muted-foreground">No videos yet.</p> : <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{items.map((it) => { const tags = badges(it); return <Card key={it.name} className="group min-w-0 overflow-hidden transition-shadow hover:shadow-md">
+          <button type="button" aria-label={`Play ${it.product_name ?? "video"}`} onClick={() => setPlayItem(it)} disabled={!it.url} className="relative block w-full bg-muted">
+            <video src={it.url ?? undefined} muted playsInline preload="metadata" onLoadedMetadata={(e) => { const seconds = e.currentTarget.duration; if (Number.isFinite(seconds)) setLoadedDurations((prev) => ({ ...prev, [it.name]: Math.round(seconds) })); }} className="aspect-[9/16] w-full object-contain" />
+            <span className="absolute inset-0 flex items-center justify-center bg-primary/0 transition-colors group-hover:bg-primary/30"><span className="flex h-12 w-12 items-center justify-center rounded-full bg-background/90 text-primary shadow-lg"><Play className="ml-0.5 h-5 w-5" /></span></span>
+            {typeof it.generate_audio === "boolean" && <span className="absolute right-2 top-2 rounded-full bg-background/90 p-1 text-muted-foreground" title={it.generate_audio ? "With music" : "No music"}>{it.generate_audio ? <Music className="h-3 w-3" /> : <VolumeX className="h-3 w-3" />}</span>}
+          </button>
+          <CardContent className="space-y-2 p-3"><p className="truncate text-sm font-medium" title={it.product_name ?? "Video clip"}>{it.product_name ?? "Video clip"}</p>
+            {tags.length > 0 && <div className="flex flex-wrap gap-1">{tags.map((t) => <Badge key={t} variant="secondary" className="px-1.5 py-0 text-[10px] font-medium">{t}</Badge>)}</div>}
+            {it.description && <p className="line-clamp-2 text-xs text-muted-foreground" title={it.description}>{it.description}</p>}
+            <p className="text-[11px] text-muted-foreground">{new Date(it.created_at).toLocaleString()}</p>
+            <div className="flex items-center gap-1"><Button size="sm" variant="outline" className="min-w-0 flex-1" disabled={Boolean(downloading) || !it.url} onClick={() => download(it.name)}><Download className="mr-1 h-4 w-4 shrink-0" /> MP4</Button><Button size="sm" variant="outline" disabled={busy} onClick={() => remix(it)} title="Reuse these settings"><Wand2 className="mr-1 h-4 w-4 text-accent" /> Remix</Button><Button size="icon" variant="ghost" aria-label={`Delete ${it.product_name ?? "video"}`} title="Delete video" onClick={() => setDeleteItem(it)}><Trash2 className="h-4 w-4 text-destructive" /></Button></div></CardContent>
+        </Card>; })}</div>}
       </section>
+      <Dialog open={Boolean(playItem)} onOpenChange={(open) => { if (!open) setPlayItem(null); }}>
+        <DialogContent className="max-h-[92vh] max-w-4xl overflow-y-auto">
+          {playItem && <><DialogHeader><DialogTitle>{playItem.product_name ?? "Video clip"}</DialogTitle><DialogDescription>Created {new Date(playItem.created_at).toLocaleString()}</DialogDescription></DialogHeader>
+          <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_260px]">
+            <div className="flex items-center justify-center rounded-lg bg-primary p-2"><video key={playItem.name} src={playItem.url ?? undefined} controls autoPlay loop playsInline className={cn("max-h-[70vh] w-auto max-w-full rounded-md", ratioClass(playItem.aspect_ratio))} /></div>
+            <div className="space-y-4 text-sm">
+              <dl className="grid grid-cols-2 gap-x-3 gap-y-2">
+                <dt className="text-muted-foreground">Type</dt><dd className="font-medium">{playItem.mode === "animate" ? "Animated image" : playItem.mode === "promo" ? "Product promo" : "—"}</dd>
+                <dt className="text-muted-foreground">Shape</dt><dd className="font-medium">{playItem.aspect_ratio === "adaptive" ? "Matches image" : playItem.aspect_ratio ?? "—"}</dd>
+                <dt className="text-muted-foreground">Length</dt><dd className="font-medium">{(playItem.duration ?? loadedDurations[playItem.name]) ? `${playItem.duration ?? loadedDurations[playItem.name]} sec` : "—"}</dd>
+                <dt className="text-muted-foreground">Quality</dt><dd className="font-medium">{playItem.resolution ?? "—"}</dd>
+                <dt className="text-muted-foreground">Music</dt><dd className="font-medium">{typeof playItem.generate_audio === "boolean" ? (playItem.generate_audio ? "On" : "Off") : "—"}</dd>
+              </dl>
+              <div><p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Description</p><p className="whitespace-pre-wrap rounded-md border border-border bg-muted/40 p-2 text-xs">{playItem.description || "Not saved for older videos."}</p></div>
+              <div className="flex flex-col gap-2"><Button onClick={() => remix(playItem)} disabled={busy}><Wand2 className="mr-2 h-4 w-4 text-accent" /> Remix this video</Button><Button variant="outline" disabled={Boolean(downloading) || !playItem.url} onClick={() => download(playItem.name)}><Download className="mr-2 h-4 w-4" /> Download MP4</Button><Button variant="ghost" className="text-destructive" onClick={() => { setDeleteItem(playItem); setPlayItem(null); }}><Trash2 className="mr-2 h-4 w-4" /> Delete</Button></div>
+            </div>
+          </div></>}
+        </DialogContent>
+      </Dialog>
       <AlertDialog open={Boolean(deleteItem)} onOpenChange={(open) => { if (!open && !deleting) setDeleteItem(null); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Delete this video?</AlertDialogTitle><AlertDialogDescription>This permanently removes the saved clip. This cannot be undone.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel><Button variant="destructive" disabled={deleting} onClick={removeVideo}>{deleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Delete video</Button></AlertDialogFooter></AlertDialogContent></AlertDialog>
     </div>
   );
