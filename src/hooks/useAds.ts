@@ -47,7 +47,7 @@ export type AdCampaign = {
   provider: AdProvider;
   external_campaign_id: string;
   name: string;
-  status: "active" | "paused" | "draft" | "ended";
+  status: "active" | "paused" | "draft" | "ended" | "launching" | "in_review" | "needs_attention" | "failed";
   objective: string | null;
   sub_channel: string | null;
   budget_amount: number;
@@ -59,6 +59,22 @@ export type AdCampaign = {
   external_url: string | null;
   is_demo: boolean;
   last_synced_at: string | null;
+  source?: string;
+  created_by?: string | null;
+  approved_by?: string | null;
+  approved_at?: string | null;
+  launched_at?: string | null;
+  destination_url?: string | null;
+  utm_campaign?: string | null;
+  page_id?: string | null;
+  page_name?: string | null;
+  instagram_actor_id?: string | null;
+  placements?: { facebook_feed?: boolean; instagram_feed?: boolean };
+  targeting?: { countries?: string[]; age_min?: number; age_max?: number };
+  creative?: { headline?: string; primary_text?: string; description?: string; cta?: string; image_path?: string | null };
+  effective_status?: string | null;
+  review_feedback?: string | null;
+  last_error?: string | null;
 };
 
 export type AdSet = {

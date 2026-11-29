@@ -363,68 +363,131 @@ export type Database = {
       ad_campaigns: {
         Row: {
           ad_account_id: string | null
+          approved_at: string | null
+          approved_by: string | null
           audience_summary: Json
           budget_amount: number
           budget_type: string
+          client_request_id: string | null
           created_at: string
+          created_by: string | null
+          creative: Json
           currency: string
+          destination_url: string | null
+          effective_status: string | null
           end_date: string | null
+          external_ad_id: string | null
+          external_ad_set_id: string | null
           external_campaign_id: string
+          external_creative_id: string | null
           external_url: string | null
           id: string
+          instagram_actor_id: string | null
           is_demo: boolean
+          last_error: string | null
           last_synced_at: string | null
+          launch_lock_at: string | null
+          launched_at: string | null
           name: string
           objective: string | null
+          page_id: string | null
+          page_name: string | null
+          placements: Json
           provider: string
+          review_feedback: string | null
+          source: string
           start_date: string | null
           status: string
           sub_channel: string | null
+          targeting: Json
           updated_at: string
+          utm_campaign: string | null
           workspace_id: string
         }
         Insert: {
           ad_account_id?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
           audience_summary?: Json
           budget_amount?: number
           budget_type?: string
+          client_request_id?: string | null
           created_at?: string
+          created_by?: string | null
+          creative?: Json
           currency?: string
+          destination_url?: string | null
+          effective_status?: string | null
           end_date?: string | null
+          external_ad_id?: string | null
+          external_ad_set_id?: string | null
           external_campaign_id: string
+          external_creative_id?: string | null
           external_url?: string | null
           id?: string
+          instagram_actor_id?: string | null
           is_demo?: boolean
+          last_error?: string | null
           last_synced_at?: string | null
+          launch_lock_at?: string | null
+          launched_at?: string | null
           name: string
           objective?: string | null
+          page_id?: string | null
+          page_name?: string | null
+          placements?: Json
           provider: string
+          review_feedback?: string | null
+          source?: string
           start_date?: string | null
           status?: string
           sub_channel?: string | null
+          targeting?: Json
           updated_at?: string
+          utm_campaign?: string | null
           workspace_id: string
         }
         Update: {
           ad_account_id?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
           audience_summary?: Json
           budget_amount?: number
           budget_type?: string
+          client_request_id?: string | null
           created_at?: string
+          created_by?: string | null
+          creative?: Json
           currency?: string
+          destination_url?: string | null
+          effective_status?: string | null
           end_date?: string | null
+          external_ad_id?: string | null
+          external_ad_set_id?: string | null
           external_campaign_id?: string
+          external_creative_id?: string | null
           external_url?: string | null
           id?: string
+          instagram_actor_id?: string | null
           is_demo?: boolean
+          last_error?: string | null
           last_synced_at?: string | null
+          launch_lock_at?: string | null
+          launched_at?: string | null
           name?: string
           objective?: string | null
+          page_id?: string | null
+          page_name?: string | null
+          placements?: Json
           provider?: string
+          review_feedback?: string | null
+          source?: string
           start_date?: string | null
           status?: string
           sub_channel?: string | null
+          targeting?: Json
           updated_at?: string
+          utm_campaign?: string | null
           workspace_id?: string
         }
         Relationships: [

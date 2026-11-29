@@ -5,6 +5,7 @@ import { z } from "npm:zod@3.23.8";
 const PROVIDERS = ["meta", "google", "linkedin"] as const;
 const META_SCOPES = [
   "ads_read",
+  "ads_management",
   "leads_retrieval",
   "business_management",
   "pages_show_list",

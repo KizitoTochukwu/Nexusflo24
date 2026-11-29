@@ -33,4 +33,6 @@
 - [x] Phase 2: composer (images, per-channel captions, previews), calendar, publish now/schedule/edit/cancel, per-network retry, scheduled publisher for Facebook and Instagram
 - [ ] LinkedIn Page posting (waits on LinkedIn Community Management API approval for the NexusFlo24 app)
 - [ ] Meta posting permissions (pages_manage_posts, instagram_content_publish) need Meta App Review before ordinary subscribers can post
-- [ ] Phase 3: guided paid campaign creation with budget review, live Meta sync and UTM attribution
+- [x] Phase 3: guided Meta traffic campaign builder with spend review/launch approval, pause/resume/budget changes, 6-hourly live Meta sync, UTM lead attribution and cost per enquiry
+- [ ] Live test of launch and sync on a real ad account (waits on reconnecting Meta with ad management permission; Meta App Review for ads_management before ordinary subscribers)
+- [ ] LinkedIn paid campaigns (waits on LinkedIn Marketing API approval)

@@ -1,3 +1,4 @@
+import { recordAdAttribution } from "../_shared/adAttribution.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { sanitizeString, isValidEmail, sanitizeTags, safeErrorResponse } from "../_shared/validation.ts";
 import { normalizePhoneE164 } from "../_shared/phone.ts";
@@ -349,6 +350,11 @@ Deno.serve(async (req) => {
         leadId = newLead.id;
       }
     }
+
+    await recordAdAttribution(supabase, {
+      workspaceId, leadId, name: full_name || null, email: normalizedEmail,
+      utm: meta as Record<string, unknown>, landingPage: (meta as any)?.page ?? null,
+    });
 
     // --- Canonical CRM contact (one person per workspace) ---
     let canonicalContactId: string | null = null;

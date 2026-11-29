@@ -100,7 +100,7 @@ Deno.serve(async (req) => {
     const expiresIn = Number(tokenData.expires_in || shortToken.expires_in || 0);
     const tokenExpiresAt = expiresIn > 0 ? new Date(Date.now() + expiresIn * 1000).toISOString() : null;
     const credentialsEncrypted = await encryptMeta(JSON.stringify({ access_token: accessToken }), encryptionKey);
-    const scopes = ["ads_read", "leads_retrieval", "business_management", "pages_show_list", "pages_read_engagement", "instagram_basic", "pages_manage_posts", "instagram_content_publish"];
+    const scopes = ["ads_read", "ads_management", "leads_retrieval", "business_management", "pages_show_list", "pages_read_engagement", "instagram_basic", "pages_manage_posts", "instagram_content_publish"];
 
     const { data: connection, error: connectionError } = await admin.from("ad_connections").upsert({
       workspace_id: workspaceId,

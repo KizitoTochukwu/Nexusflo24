@@ -218,6 +218,13 @@
       "when": 1795958530649,
       "tag": "0030_social_publishing",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1795959051120,
+      "tag": "0031_paid_campaign_builder",
+      "breakpoints": true
     }
   ]
 }
