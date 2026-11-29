@@ -352,9 +352,9 @@ const CsvImportDialog = ({ open, onOpenChange, workspaceId, folders = [] }: Prop
           <DialogTitle>Import Leads from CSV</DialogTitle>
         </DialogHeader>
 
-        <p className="text-sm text-muted-foreground">
-          CSV should have headers: <code className="text-xs">full_name, email, phone, source, status, tags</code>.<br />
-          Tags separated by semicolons. Raw Facebook/Instagram lead exports work as-is.
+        <p className="text-xs text-muted-foreground">
+          Raw Facebook/Instagram lead exports work as-is. Manual files need headers:{" "}
+          <code className="text-[11px]">full_name, email, phone, source, status, tags</code> (tags separated by semicolons).
         </p>
 
         {/* Template download */}
@@ -383,11 +383,10 @@ const CsvImportDialog = ({ open, onOpenChange, workspaceId, folders = [] }: Prop
             <Download className="h-3.5 w-3.5" />
             Download sample CSV template
           </a>
-          <p className="mt-1 text-xs text-muted-foreground">Use this template to format your leads correctly before importing.</p>
         </div>
 
         {/* File picker */}
-        <div className="mt-4">
+        <div className="mt-3">
           <input type="file" accept=".csv,.tsv,.txt" ref={inputRef} onChange={handleFile} className="hidden" />
           <Button variant="outline" onClick={() => inputRef.current?.click()} disabled={analysing}>
             <Upload className="mr-2 h-4 w-4" /> {analysing ? "Analysing…" : file ? file.name : "Choose CSV file"}
@@ -396,7 +395,7 @@ const CsvImportDialog = ({ open, onOpenChange, workspaceId, folders = [] }: Prop
 
         {/* Analysis Report */}
         {analysed && summary && !result && (
-          <div className="mt-4 space-y-3">
+          <div className="mt-3 space-y-2.5">
             <div className="rounded-lg border bg-muted/50 p-3 text-sm space-y-1">
               <p><strong>{summary.total}</strong> total rows</p>
               <p><strong>{summary.withPhone}</strong> rows with phone numbers</p>
@@ -497,27 +496,6 @@ const CsvImportDialog = ({ open, onOpenChange, workspaceId, folders = [] }: Prop
                   : "Leads will land in the Uncategorized folder. You can move them later."}
               </p>
             </div>
-
-            {/* Preview first 5 rows */}
-            {allRows.length > 0 && (
-              <div className="max-h-40 overflow-auto rounded border text-xs">
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-b bg-muted">
-                      {Object.keys(allRows[0]).map((h) => <th key={h} className="px-2 py-1 text-left">{h}</th>)}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {allRows.slice(0, 5).map((r, i) => (
-                      <tr key={i} className="border-b last:border-0">
-                        {Object.values(r).map((v, j) => <td key={j} className="px-2 py-1">{v}</td>)}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                <p className="p-2 text-muted-foreground">Showing first 5 rows…</p>
-              </div>
-            )}
           </div>
         )}
 
