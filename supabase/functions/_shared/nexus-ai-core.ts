@@ -206,6 +206,67 @@ export async function buildWorkspaceContext(
     topSources = "unavailable";
   }
 
+  const days = (d?: string | null) =>
+    d ? Math.floor((Date.now() - new Date(d).getTime()) / 86400000) : null;
+
+  // Active automations by name, so the assistant can list and review them.
+  let automationLines: string[] = [];
+  try {
+    const { data } = await admin
+      .from("automations")
+      .select("id,name,trigger_summary,trigger_type,trigger_event,run_count,last_run_at,enrollment_object_type")
+      .eq("workspace_id", workspaceId)
+      .eq("status", "active")
+      .order("updated_at", { ascending: false })
+      .limit(25);
+    automationLines = (data || []).map((a: any) => {
+      const trig = a.trigger_summary || a.trigger_event || a.trigger_type || "no trigger set";
+      const last = a.last_run_at ? `${days(a.last_run_at)}d ago` : "never";
+      return `  - "${a.name}" [id ${a.id}] — trigger: ${trig}; object: ${a.enrollment_object_type || "lead"}; runs: ${a.run_count ?? 0}; last run: ${last}`;
+    });
+  } catch { /* ignore */ }
+
+  // Recent contacts most in need of follow-up (newest 30 days, least recent activity first).
+  let followUpLines: string[] = [];
+  try {
+    const { data } = await admin
+      .from("leads")
+      .select("id,full_name,source,status,score,pipeline_stage,last_activity_at,created_at")
+      .eq("workspace_id", workspaceId)
+      .gte("created_at", since)
+      .order("last_activity_at", { ascending: true, nullsFirst: true })
+      .limit(15);
+    followUpLines = (data || []).map((l: any) =>
+      `  - ${l.full_name || "(no name)"} [id ${l.id}] — source: ${l.source || "Unknown"}; status: ${l.status || "—"}; stage: ${l.pipeline_stage || "—"}; score: ${l.score ?? 0}; added ${days(l.created_at)}d ago; last activity: ${l.last_activity_at ? days(l.last_activity_at) + "d ago" : "none"}`,
+    );
+  } catch { /* ignore */ }
+
+  // Data quality on up to 2000 most recent contacts.
+  let quality = "unavailable";
+  try {
+    const { data } = await admin
+      .from("leads")
+      .select("email,phone,source,full_name,last_activity_at,created_at")
+      .eq("workspace_id", workspaceId)
+      .order("created_at", { ascending: false })
+      .limit(2000);
+    const rows = data || [];
+    const seen: Record<string, number> = {};
+    let noEmail = 0, noPhone = 0, noContact = 0, noSource = 0, noName = 0, stale = 0;
+    for (const r of rows) {
+      const e = (r.email || "").trim().toLowerCase();
+      if (!e) noEmail++; else seen[e] = (seen[e] || 0) + 1;
+      if (!r.phone) noPhone++;
+      if (!e && !r.phone) noContact++;
+      if (!r.source) noSource++;
+      if (!r.full_name) noName++;
+      const d = days(r.last_activity_at || r.created_at);
+      if (d !== null && d > 90) stale++;
+    }
+    const dupGroups = Object.values(seen).filter((n) => n > 1);
+    quality = `checked ${rows.length} contacts — missing email: ${noEmail}; missing phone: ${noPhone}; no email AND no phone: ${noContact}; missing name: ${noName}; missing source: ${noSource}; no activity in 90+ days: ${stale}; duplicate email groups: ${dupGroups.length} (${dupGroups.reduce((a, b) => a + b, 0)} records)`;
+  } catch { /* ignore */ }
+
   return [
     "CONFIRMED PLATFORM DATA (from the workspace database):",
     `- Total contacts: ${leads}`,
@@ -216,6 +277,12 @@ export async function buildWorkspaceContext(
     `- Bookings in last 30 days: ${bookings30}`,
     `- Forms: ${forms}`,
     `- Top lead sources: ${topSources || "none yet"}`,
+    `- Contact data quality: ${quality}`,
+    "- Active automations (name, trigger, runs):",
+    ...(automationLines.length ? automationLines : ["  - none"]),
+    "- Contacts added in last 30 days, least recently engaged first (follow-up candidates):",
+    ...(followUpLines.length ? followUpLines : ["  - none"]),
+    "Use these names when answering. Record ids are for proposed actions only; do not show them to the user.",
   ].join("\n");
 }
 
