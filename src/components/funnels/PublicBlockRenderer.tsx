@@ -339,8 +339,8 @@ function RenderBlock({ block, onFormSubmit, formSubmitting, leadData = {} }: { b
         <div className="space-y-3 mx-auto max-w-2xl">
           {items.map((item, i) => (
             <details key={i} className="rounded-xl border p-4 open:shadow-sm">
-              <summary className="cursor-pointer font-semibold text-gray-900">{item.q}</summary>
-              <p className="mt-2 text-sm text-gray-600">{item.a}</p>
+              <summary className="cursor-pointer font-semibold text-gray-900" style={{ color: p.textColor as string }}>{item.q}</summary>
+              <p className="mt-2 text-sm text-gray-600" style={{ color: p.textColor as string }}>{item.a}</p>
             </details>
           ))}
         </div>
@@ -460,7 +460,7 @@ function FormBlock({ props: p, onSubmit, submitting }: { props: Record<string, u
         type="submit"
         disabled={submitting}
         className="w-full rounded-lg px-4 py-3 font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
-        style={{ backgroundColor: (p.buttonColor as string) || "#D4AF37" }}
+        style={{ backgroundColor: (p.buttonColor as string) || "#D4AF37", color: p.buttonTextColor as string }}
       >
         {submitting ? "Submitting…" : (p.buttonText as string) || "Submit"}
       </button>

@@ -41,3 +41,8 @@
 - [x] Assemble complete styled pages from validated AI copy, with honest claims and working form anchors
 - [x] Improve generation brief and inspect editable draft output
 - [x] Test layout, generation, access controls and deploy (live generation 200; unauthenticated 401; 11 tests; desktop/mobile rendered with fixture data, no submissions or funnel saved)
+
+## AI Funnel Preferences
+- [x] Add explicit style, content and conversion choices to the generation popup
+- [x] Validate and assemble selected preferences server-side
+- [x] Test preference rules, deploy and check desktop/mobile generation (25 tests; live generation 200; unauthenticated 401; no funnel saved or published)

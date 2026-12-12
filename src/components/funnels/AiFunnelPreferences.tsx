@@ -1,0 +1,23 @@
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { DEFAULT_PREFERENCES, SECTION_OPTIONS, type LandingPreferences } from '../../../supabase/functions/generate-funnel/preferences';
+export { DEFAULT_PREFERENCES, type LandingPreferences };
+export default function AiFunnelPreferences({ value, onChange, disabled }: { value: LandingPreferences; onChange: (p: LandingPreferences) => void; disabled: boolean }) {
+  const set = (key: keyof LandingPreferences, v: unknown) => onChange({ ...value, [key]: v });
+  const select = (key: keyof LandingPreferences, label: string, options: string[][]) => <div><Label htmlFor={`ai-${key}`}>{label}</Label><Select value={String(value[key])} onValueChange={v => set(key, v)} disabled={disabled}><SelectTrigger id={`ai-${key}`}><SelectValue /></SelectTrigger><SelectContent>{options.map(([v, title]) => <SelectItem key={v} value={v}>{title}</SelectItem>)}</SelectContent></Select></div>;
+  return <div className="space-y-5 rounded-xl border bg-muted/20 p-4">
+    <div><h3 className="font-semibold">Make it yours</h3><p className="text-xs text-muted-foreground">These choices control your generated page. Opening and final action sections are always included.</p></div>
+    <div className="grid gap-3 sm:grid-cols-2">
+      {select('objective', 'Page goal', [['lead_capture','Capture leads'],['webinar','Webinar registration'],['product_sale','Sell a product'],['booking','Book a consultation']])}
+      {select('tone', 'Writing tone', [['professional','Professional'],['friendly','Friendly'],['bold','Bold and direct']])}
+      {select('layout', 'Opening layout', [['split','Split: headline and offer card'],['centered','Centered: focused headline']])}
+      {select('conversion', 'Visitor action', [['form','Submit an enquiry form'],['external','Open my booking or checkout link']])}
+    </div>
+    <div className="grid grid-cols-3 gap-3">{(['primary','accent','background'] as const).map(key => <div key={key}><Label htmlFor={`ai-${key}`}>{key === 'primary' ? 'Primary colour' : key === 'accent' ? 'Button colour' : 'Page colour'}</Label><Input id={`ai-${key}`} type="color" value={value[key]} onChange={e => set(key,e.target.value)} disabled={disabled} className="h-10 w-full p-1" /></div>)}</div>
+    <div className="flex flex-wrap gap-2">{[['Navy & gold','#0B1F3B','#C9A227','#FFFFFF'],['Forest & cream','#173F35','#E9C46A','#FFFCF5'],['Plum & rose','#432344','#F4B8C4','#FFF8FA']].map(([title,primary,accent,background]) => <button type="button" key={title} disabled={disabled} onClick={() => onChange({...value,primary,accent,background})} className="rounded-full border bg-background px-3 py-1 text-xs disabled:opacity-50">{title}</button>)}</div>
+    <fieldset disabled={disabled}><legend className="mb-2 text-sm font-medium">Page sections</legend><div className="grid grid-cols-2 gap-2">{SECTION_OPTIONS.map(section => <label key={section} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={value.sections.includes(section)} onChange={e => set('sections',e.target.checked ? [...value.sections,section] : value.sections.filter(s => s !== section))} />{{benefits:'Benefits',process:'How it works',offer:'Offer details',faq:'FAQs'}[section]}</label>)}</div></fieldset>
+    <div><Label htmlFor="ai-cta">Button text (optional)</Label><Input id="ai-cta" maxLength={80} value={value.cta} onChange={e => set('cta',e.target.value)} placeholder="Let AI write it, or enter your own" disabled={disabled}/></div>
+    {value.conversion === 'external' ? <div><Label htmlFor="ai-destination">Booking or checkout link</Label><Input id="ai-destination" type="url" maxLength={2048} value={value.destination} onChange={e => set('destination',e.target.value)} placeholder="https://your-website.com/booking" disabled={disabled}/><p className="mt-1 text-xs text-muted-foreground">Opens your existing destination. It does not set up payments or a booking calendar.</p></div> : <fieldset disabled={disabled}><legend className="mb-2 text-sm font-medium">Enquiry form fields</legend><div className="flex flex-wrap gap-3">{[['firstName','First name'],['lastName','Last name'],['email','Email (required)'],['phone','Phone']].map(([field,title]) => <label key={field} className="flex items-center gap-2 text-sm"><input type="checkbox" disabled={field === 'email'} checked={value.fields.includes(field)} onChange={e => set('fields',e.target.checked ? [...value.fields,field] : value.fields.filter(f => f !== field))}/>{title}</label>)}</div></fieldset>}
+  </div>;
+}

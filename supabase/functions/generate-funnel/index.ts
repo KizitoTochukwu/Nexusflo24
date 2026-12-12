@@ -3,6 +3,7 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3';
 import { streamResponse, GatewayError } from 'npm:@lovable.dev/ai-gateway@0.2.1';
 import type {} from '../_shared/ai-gateway/models.d.ts';
+import { parsePreferences } from './preferences.ts';
 import { assembleLanding, FUNNEL_PROMPT } from './landingBlueprint.ts';
 
 const sentence = z.string().trim().min(1).max(1200);
@@ -24,7 +25,7 @@ const schema = object({
   processTitle: str, process: array(object({ title: str, description: str })), offerTitle: str, offerBody: str, inclusions: array(str),
   faq: array(object({ q: str, a: str })), finalTitle: str, finalBody: str, thankyouTitle: str, thankyouBody: str,
 });
-const Body = z.object({ prompt: z.string().trim().min(10).max(8000), workspace_id: z.string().uuid() });
+const Body = z.object({ prompt: z.string().trim().min(10).max(8000), workspace_id: z.string().uuid(), preferences: z.unknown().optional() });
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 Deno.serve(async req => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
@@ -39,8 +40,10 @@ Deno.serve(async req => {
     if (!parsed.success) return json({ error: 'Provide a workspace and a description of at least 10 characters.' }, 400);
     const { data: workspace, error: workspaceError } = await client.from('workspaces').select('id').eq('id', parsed.data.workspace_id).maybeSingle();
     if (workspaceError || !workspace) return json({ error: 'You do not have access to this workspace.' }, 403);
+    let preferences;
+    try { preferences = parsePreferences(parsed.data.preferences); } catch (e) { return json({ error: e.message }, 400); }
     const stream = await streamResponse({ model: 'openai/gpt-6-astra', reasoning: { effort: 'low' }, instructions: FUNNEL_PROMPT,
-      input: [{ role: 'user', content: `Generate the landing page JSON for this brief:\n${parsed.data.prompt}` }],
+      input: [{ role: 'user', content: `Generate the landing page JSON for this brief:\n${parsed.data.prompt}\nExplicit user choices (override inferred goals): ${JSON.stringify(preferences)}. Match the tone and objective. If conversion is external, invite the visitor to continue to the supplied destination; do not claim a purchase or booking is completed.` }],
       text: { format: { type: 'json_schema', name: 'landing_page_copy', strict: true, schema } },
     });
     let output = '';
@@ -53,7 +56,7 @@ Deno.serve(async req => {
     if (!completed) throw new Error('Generation did not complete. Your brief has been preserved.');
     const copy = Copy.safeParse(JSON.parse(output));
     if (!copy.success) throw new Error('AI returned incomplete page content. Please try again with a clearer brief.');
-    return json({ funnel: assembleLanding(copy.data) });
+    return json({ funnel: assembleLanding(copy.data, parsed.data.preferences === undefined ? undefined : preferences) });
   } catch (error) {
     if (error instanceof GatewayError) {
       console.error('generate-funnel gateway failure', error.code, error.ids);

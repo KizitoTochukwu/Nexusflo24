@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter,
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger, DialogFooter,
 } from "@/components/ui/dialog";
 import { Plus, Sparkles, Loader2, ArrowLeft } from "lucide-react";
 import { useWorkspaceId } from "@/hooks/useWorkspaceId";
@@ -14,6 +14,9 @@ import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+
+import AiFunnelPreferences, { DEFAULT_PREFERENCES, type LandingPreferences } from './AiFunnelPreferences';
+import { parsePreferences } from '../../../supabase/functions/generate-funnel/preferences';
 
 const DEFAULT_STEPS: Record<string, string[]> = {
   lead_capture: ["landing", "optin", "thankyou"],
@@ -68,6 +71,7 @@ export default function CreateFunnelDialog({
   // Offer/audience hints for AI
   const [aiOffer, setAiOffer] = useState("");
   const [aiAudience, setAiAudience] = useState("");
+  const [aiPreferences, setAiPreferences] = useState<LandingPreferences>({ ...DEFAULT_PREFERENCES });
   const [aiFacts, setAiFacts] = useState("");
 
   // Manual fields
@@ -91,6 +95,7 @@ export default function CreateFunnelDialog({
     setAiOffer("");
     setAiAudience("");
     setAiFacts("");
+    setAiPreferences({ ...DEFAULT_PREFERENCES });
     setAiResult(null);
     setAiLoading(false);
   };
@@ -118,12 +123,14 @@ export default function CreateFunnelDialog({
   };
 
   const handleAiGenerate = async () => {
-    if (!aiPrompt.trim()) return;
+    if (!aiPrompt.trim() || aiLoading) return;
+    let preferences: LandingPreferences;
+    try { preferences = parsePreferences(aiPreferences); } catch (e) { toast.error(e.message); return; }
     setAiLoading(true);
     setAiResult(null);
     try {
       const { data, error } = await supabase.functions.invoke("generate-funnel", {
-        body: { prompt: buildPrompt(), workspace_id: workspaceId },
+        body: { prompt: buildPrompt(), workspace_id: workspaceId, preferences },
       });
       if (error) {
         const details = await error.context?.json?.().catch(() => null);
@@ -162,7 +169,7 @@ export default function CreateFunnelDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) resetAll(); }}>
+    <Dialog open={open} onOpenChange={(v) => { if (aiLoading) return; setOpen(v); if (!v) resetAll(); }}>
       {!hideTrigger && (
         <DialogTrigger asChild>
           <Button className="gap-2">
@@ -170,11 +177,12 @@ export default function CreateFunnelDialog({
           </Button>
         </DialogTrigger>
       )}
-      <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto">
+      <DialogContent className={`${mode === "ai" ? "sm:max-w-2xl" : "sm:max-w-lg"} max-h-[90dvh] overflow-y-auto`}>
         <DialogHeader>
           <DialogTitle>
             {mode === "choose" ? "Create Funnel" : mode === "manual" ? "Manual Funnel" : "AI Funnel Builder"}
           </DialogTitle>
+          <DialogDescription>Choose your page details, review the draft, then publish when you are ready.</DialogDescription>
         </DialogHeader>
 
         {/* === Mode Chooser === */}
@@ -240,7 +248,7 @@ export default function CreateFunnelDialog({
               <Button variant="ghost" size="sm" onClick={() => setMode("choose")}>
                 <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Back
               </Button>
-              <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+              <Button variant="outline" disabled={aiLoading} onClick={() => setOpen(false)}>Cancel</Button>
               <Button onClick={handleManualSubmit} disabled={!name.trim() || createFunnel.isPending}>
                 {createFunnel.isPending ? "Creating…" : "Create Funnel"}
               </Button>
@@ -251,13 +259,15 @@ export default function CreateFunnelDialog({
         {/* === AI Mode === */}
         {mode === "ai" && (
           <>
-            <p className="text-sm text-muted-foreground">Creates a polished landing page with benefits, how it works, offer details, FAQs and a registration form. Review and edit your private draft before publishing.</p>
+            <p className="text-sm text-muted-foreground">Describe your offer, then choose colours, sections and the action visitors should take. Review and edit your private draft before publishing.</p>
             <div className="space-y-4 py-2">
               {!aiResult ? (
                 <>
                   <div>
-                    <Label>Describe your funnel</Label>
+                    <Label htmlFor="ai-prompt">Describe your funnel</Label>
                     <Textarea
+                      id="ai-prompt"
+                      maxLength={6000}
                       value={aiPrompt}
                       onChange={(e) => setAiPrompt(e.target.value)}
                       placeholder="e.g. A webinar funnel for my fitness coaching business that captures leads and upsells a £97 program…"
@@ -283,8 +293,10 @@ export default function CreateFunnelDialog({
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <Label className="text-xs text-muted-foreground">Offer (optional)</Label>
+                      <Label htmlFor="ai-offer" className="text-xs text-muted-foreground">Offer (optional)</Label>
                       <Input
+                        id="ai-offer"
+                        maxLength={300}
                         value={aiOffer}
                         onChange={(e) => setAiOffer(e.target.value)}
                         placeholder="e.g. 6-week coaching programme"
@@ -292,8 +304,10 @@ export default function CreateFunnelDialog({
                       />
                     </div>
                     <div>
-                      <Label className="text-xs text-muted-foreground">Audience (optional)</Label>
+                      <Label htmlFor="ai-audience" className="text-xs text-muted-foreground">Audience (optional)</Label>
                       <Input
+                        id="ai-audience"
+                        maxLength={300}
                         value={aiAudience}
                         onChange={(e) => setAiAudience(e.target.value)}
                         placeholder="e.g. UK salon owners"
@@ -301,6 +315,12 @@ export default function CreateFunnelDialog({
                       />
                     </div>
                   </div>
+                  <div>
+                    <Label htmlFor="ai-funnel-facts">Confirmed details (optional)</Label>
+                    <Textarea id="ai-funnel-facts" maxLength={1000} value={aiFacts} onChange={(e) => setAiFacts(e.target.value)} disabled={aiLoading} rows={3} placeholder="Actual price, event date, what's included, and verified proof. Leave unknown details out." />
+                    <p className="mt-1 text-xs text-muted-foreground">We won't invent reviews, guarantees or urgency. Forms collect enquiries; payments and booking require your own setup.</p>
+                  </div>
+                  <AiFunnelPreferences value={aiPreferences} onChange={setAiPreferences} disabled={aiLoading} />
                   <Button
                     onClick={handleAiGenerate}
                     disabled={aiPrompt.trim().length < 10 || aiLoading}
@@ -312,11 +332,6 @@ export default function CreateFunnelDialog({
                       <><Sparkles className="h-4 w-4" /> Generate Funnel with AI</>
                     )}
                   </Button>
-                  <div>
-                    <Label htmlFor="ai-funnel-facts">Confirmed details (optional)</Label>
-                    <Textarea id="ai-funnel-facts" value={aiFacts} onChange={(e) => setAiFacts(e.target.value)} disabled={aiLoading} rows={3} placeholder="Actual price, event date, what's included, and verified proof. Leave unknown details out." />
-                    <p className="mt-1 text-xs text-muted-foreground">We won't invent reviews, guarantees or urgency. Forms collect enquiries; payments and booking require your own setup.</p>
-                  </div>
                 </>
               ) : (
                 <div className="space-y-3">
@@ -325,7 +340,7 @@ export default function CreateFunnelDialog({
                     {aiResult.description && (
                       <p className="text-xs text-muted-foreground">{aiResult.description}</p>
                     )}
-                    <p className="text-xs text-muted-foreground">Your landing page includes six designed sections. Create the draft to open the editor and preview the full page.</p>
+                    <p className="text-xs text-muted-foreground">Your page follows your selected colours, sections and visitor action. Create the draft to open the editor and preview it.</p>
                     <div className="flex items-center gap-2">
                       <Badge variant="outline" className="text-xs">
                         {OBJECTIVE_OPTIONS.find((o) => o.value === aiResult.objective)?.label || aiResult.objective}
@@ -364,11 +379,11 @@ export default function CreateFunnelDialog({
             </div>
             <DialogFooter>
               {initialMode === "choose" && (
-                <Button variant="ghost" size="sm" onClick={() => { setMode("choose"); setAiResult(null); }}>
+                <Button variant="ghost" size="sm" disabled={aiLoading} onClick={() => { setMode("choose"); setAiResult(null); }}>
                   <ArrowLeft className="mr-1 h-3.5 w-3.5" /> Back
                 </Button>
               )}
-              <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+              <Button variant="outline" disabled={aiLoading} onClick={() => setOpen(false)}>Cancel</Button>
               {aiResult && (
                 <Button onClick={handleAiCreate} disabled={createFunnel.isPending}>
                   {createFunnel.isPending ? "Creating…" : "Create Funnel"}
