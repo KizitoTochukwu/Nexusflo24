@@ -68,6 +68,7 @@ export default function CreateFunnelDialog({
   // Offer/audience hints for AI
   const [aiOffer, setAiOffer] = useState("");
   const [aiAudience, setAiAudience] = useState("");
+  const [aiFacts, setAiFacts] = useState("");
 
   // Manual fields
   const [name, setName] = useState("");
@@ -89,6 +90,7 @@ export default function CreateFunnelDialog({
     setAiPrompt("");
     setAiOffer("");
     setAiAudience("");
+    setAiFacts("");
     setAiResult(null);
     setAiLoading(false);
   };
@@ -111,6 +113,7 @@ export default function CreateFunnelDialog({
     const extras: string[] = [];
     if (aiOffer.trim()) extras.push(`Offer / product: ${aiOffer.trim()}`);
     if (aiAudience.trim()) extras.push(`Target audience: ${aiAudience.trim()}`);
+    if (aiFacts.trim()) extras.push(`Confirmed facts and details: ${aiFacts.trim()}`);
     return [aiPrompt.trim(), ...extras].join("\n");
   };
 
@@ -120,9 +123,12 @@ export default function CreateFunnelDialog({
     setAiResult(null);
     try {
       const { data, error } = await supabase.functions.invoke("generate-funnel", {
-        body: { prompt: buildPrompt() },
+        body: { prompt: buildPrompt(), workspace_id: workspaceId },
       });
-      if (error) throw error;
+      if (error) {
+        const details = await error.context?.json?.().catch(() => null);
+        throw new Error(details?.error || error.message);
+      }
       if (!data?.funnel) throw new Error("No funnel data returned");
       setAiResult(data.funnel as AiFunnelResult);
     } catch (err: any) {
@@ -245,6 +251,7 @@ export default function CreateFunnelDialog({
         {/* === AI Mode === */}
         {mode === "ai" && (
           <>
+            <p className="text-sm text-muted-foreground">Creates a polished landing page with benefits, how it works, offer details, FAQs and a registration form. Review and edit your private draft before publishing.</p>
             <div className="space-y-4 py-2">
               {!aiResult ? (
                 <>
@@ -296,7 +303,7 @@ export default function CreateFunnelDialog({
                   </div>
                   <Button
                     onClick={handleAiGenerate}
-                    disabled={!aiPrompt.trim() || aiLoading}
+                    disabled={aiPrompt.trim().length < 10 || aiLoading}
                     className="w-full gap-2"
                   >
                     {aiLoading ? (
@@ -305,6 +312,11 @@ export default function CreateFunnelDialog({
                       <><Sparkles className="h-4 w-4" /> Generate Funnel with AI</>
                     )}
                   </Button>
+                  <div>
+                    <Label htmlFor="ai-funnel-facts">Confirmed details (optional)</Label>
+                    <Textarea id="ai-funnel-facts" value={aiFacts} onChange={(e) => setAiFacts(e.target.value)} disabled={aiLoading} rows={3} placeholder="Actual price, event date, what's included, and verified proof. Leave unknown details out." />
+                    <p className="mt-1 text-xs text-muted-foreground">We won't invent reviews, guarantees or urgency. Forms collect enquiries; payments and booking require your own setup.</p>
+                  </div>
                 </>
               ) : (
                 <div className="space-y-3">
@@ -313,6 +325,7 @@ export default function CreateFunnelDialog({
                     {aiResult.description && (
                       <p className="text-xs text-muted-foreground">{aiResult.description}</p>
                     )}
+                    <p className="text-xs text-muted-foreground">Your landing page includes six designed sections. Create the draft to open the editor and preview the full page.</p>
                     <div className="flex items-center gap-2">
                       <Badge variant="outline" className="text-xs">
                         {OBJECTIVE_OPTIONS.find((o) => o.value === aiResult.objective)?.label || aiResult.objective}

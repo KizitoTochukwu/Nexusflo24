@@ -1,5 +1,7 @@
 # Architecture rules
 
+- AI funnel generation uses a validated copy blueprint and a deterministic renderer-compatible assembler in generate-funnel/landingBlueprint.ts; layouts and form anchors stay reliable independently of model wording, and generation verifies workspace access before inference.
+
 - API key archive cleanup stays in the settings component and deletes only revoked rows scoped to the current workspace, preserving existing authorization and active integrations.
 
 - Scheduled cold-lead scans use ordered keyset pagination for candidates and enrolment history, so excluded records cannot hide later eligible leads.

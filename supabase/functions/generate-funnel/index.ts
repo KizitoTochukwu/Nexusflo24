@@ -1,159 +1,66 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from 'npm:@supabase/supabase-js@2';
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { z } from 'npm:zod@3';
+import { streamResponse, GatewayError } from 'npm:@lovable.dev/ai-gateway@0.2.1';
+import type {} from '../_shared/ai-gateway/models.d.ts';
+import { assembleLanding, FUNNEL_PROMPT } from './landingBlueprint.ts';
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-};
-
-const SYSTEM_PROMPT = `You are an expert marketing funnel architect for NexusFlo24.
-Given a user's business description or goal, generate a complete funnel structure as JSON.
-
-RESPOND WITH ONLY VALID JSON — no markdown, no code fences, no explanation.
-
-The JSON must follow this exact schema:
-{
-  "name": "short funnel name",
-  "description": "one-sentence purpose",
-  "objective": "lead_capture" | "webinar" | "product_sale" | "upsell" | "booking",
-  "steps": [
-    {
-      "step_type": "landing" | "optin" | "sales" | "checkout" | "upsell" | "thankyou",
-      "page_content": {
-        "blocks": [
-          { "type": "heading", "props": { "text": "...", "level": "h1", "align": "center" } },
-          { "type": "text", "props": { "content": "...", "align": "center" } },
-          { "type": "button", "props": { "label": "...", "url": "#", "variant": "primary", "align": "center" } },
-          { "type": "image", "props": { "src": "", "alt": "...", "width": "full" } },
-          { "type": "form", "props": { "fields": ["name","email"], "buttonText": "..." } },
-          { "type": "divider", "props": {} },
-          { "type": "spacer", "props": { "height": "md" } }
-        ]
-      }
-    }
-  ]
-}
-
-CRITICAL RULES:
-- Every heading block MUST have "text" with compelling marketing copy
-- Every text block MUST have "content" with persuasive body copy
-- Every button block MUST have "label" with an action-oriented CTA
-- Every form block MUST have "fields" array and "buttonText"
-- Generate at least 3 steps (typically: landing, optin, thankyou)
-- Use power words, clear value propositions, and strong CTAs
-- Each step should have 5-8 blocks minimum
-- DO NOT return empty props — every block must have meaningful content`;
-
-serve(async (req) => {
-  if (req.method === "OPTIONS")
-    return new Response(null, { headers: corsHeaders });
-
+const sentence = z.string().trim().min(1).max(1200);
+const item = z.object({ title: sentence, description: sentence });
+const Copy = z.object({
+  name: sentence, description: sentence, objective: z.enum(['lead_capture', 'webinar', 'product_sale', 'upsell', 'booking']),
+  eyebrow: sentence, headline: sentence, intro: sentence, cta: sentence,
+  benefitsTitle: sentence, benefits: z.array(item).length(3), processTitle: sentence, process: z.array(item).length(3),
+  offerTitle: sentence, offerBody: sentence, inclusions: z.array(sentence).min(3).max(5),
+  faq: z.array(z.object({ q: sentence, a: sentence })).length(4),
+  finalTitle: sentence, finalBody: sentence, thankyouTitle: sentence, thankyouBody: sentence,
+});
+const str = { type: 'string' };
+const object = (properties: Record<string, unknown>) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
+const array = (items: unknown) => ({ type: 'array', items });
+const schema = object({
+  name: str, description: str, objective: { type: 'string', enum: ['lead_capture', 'webinar', 'product_sale', 'upsell', 'booking'] },
+  eyebrow: str, headline: str, intro: str, cta: str, benefitsTitle: str, benefits: array(object({ title: str, description: str })),
+  processTitle: str, process: array(object({ title: str, description: str })), offerTitle: str, offerBody: str, inclusions: array(str),
+  faq: array(object({ q: str, a: str })), finalTitle: str, finalBody: str, thankyouTitle: str, thankyouBody: str,
+});
+const Body = z.object({ prompt: z.string().trim().min(10).max(8000), workspace_id: z.string().uuid() });
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+Deno.serve(async req => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+  if (req.method !== 'POST') return json({ error: 'Use POST.' }, 405);
   try {
-    const { prompt } = await req.json();
-    if (!prompt || typeof prompt !== "string") {
-      return new Response(
-        JSON.stringify({ error: "A prompt is required" }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
-    }
-
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
-
-    const response = await fetch(
-      "https://ai.gateway.lovable.dev/v1/chat/completions",
-      {
-        method: "POST",
-        headers: {
-          "Lovable-API-Key": LOVABLE_API_KEY,
-          "X-Lovable-AIG-SDK": "fetch",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          model: "openai/gpt-6-astra",
-          reasoning_effort: "low",
-          response_format: { type: "json_object" },
-          messages: [
-            { role: "system", content: SYSTEM_PROMPT },
-            { role: "user", content: `Create a complete marketing funnel for: ${prompt}\n\nRespond with ONLY the JSON object.` },
-          ],
-        }),
-      },
-    );
-
-    if (!response.ok) {
-      if (response.status === 429) {
-        return new Response(
-          JSON.stringify({ error: "Rate limit exceeded, please try again shortly." }),
-          { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-        );
-      }
-      if (response.status === 402) {
-        return new Response(
-          JSON.stringify({ error: "AI credits exhausted. Please add credits to continue." }),
-          { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-        );
-      }
-      if (response.status === 403) {
-        return new Response(
-          JSON.stringify({ error: "AI is unavailable for this workspace. Please contact an administrator." }),
-          { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-        );
-      }
-      const t = await response.text();
-      console.error("AI gateway error:", response.status, t);
-      return new Response(
-        JSON.stringify({ error: "AI service unavailable" }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
-    }
-
-    const data = await response.json();
-    const rawContent = data.choices?.[0]?.message?.content;
-    if (!rawContent) {
-      console.error("No content in response:", JSON.stringify(data));
-      return new Response(
-        JSON.stringify({ error: "AI did not return a valid funnel structure" }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
-    }
-
-    // Strip markdown code fences if present
-    let jsonStr = rawContent.trim();
-    if (jsonStr.startsWith("```")) {
-      jsonStr = jsonStr.replace(/^```(?:json)?\s*/, "").replace(/\s*```$/, "");
-    }
-
-    let funnel;
-    try {
-      funnel = JSON.parse(jsonStr);
-    } catch (parseErr) {
-      console.error("Failed to parse AI JSON:", jsonStr);
-      return new Response(
-        JSON.stringify({ error: "AI returned invalid JSON. Please try again." }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
-    }
-
-    // Validate minimal structure
-    if (!funnel.name || !funnel.steps || !Array.isArray(funnel.steps)) {
-      console.error("Invalid funnel structure:", JSON.stringify(funnel));
-      return new Response(
-        JSON.stringify({ error: "AI returned incomplete funnel. Please try again." }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
-    }
-
-    return new Response(JSON.stringify({ funnel }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    const token = req.headers.get('Authorization')?.replace(/^Bearer /, '');
+    if (!token) return json({ error: 'Please sign in to generate a funnel.' }, 401);
+    const client = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: `Bearer ${token}` } } });
+    const { data, error } = await client.auth.getClaims(token);
+    if (error || !data?.claims?.sub) return json({ error: 'Please sign in again.' }, 401);
+    const parsed = Body.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) return json({ error: 'Provide a workspace and a description of at least 10 characters.' }, 400);
+    const { data: workspace, error: workspaceError } = await client.from('workspaces').select('id').eq('id', parsed.data.workspace_id).maybeSingle();
+    if (workspaceError || !workspace) return json({ error: 'You do not have access to this workspace.' }, 403);
+    const stream = await streamResponse({ model: 'openai/gpt-6-astra', reasoning: { effort: 'low' }, instructions: FUNNEL_PROMPT,
+      input: [{ role: 'user', content: `Generate the landing page JSON for this brief:\n${parsed.data.prompt}` }],
+      text: { format: { type: 'json_schema', name: 'landing_page_copy', strict: true, schema } },
     });
-  } catch (e) {
-    console.error("generate-funnel error:", e);
-    return new Response(
-      JSON.stringify({
-        error: e instanceof Error ? e.message : "Unknown error",
-      }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-    );
+    let output = '';
+    let completed = false;
+    for await (const event of stream) {
+      if (event.type === 'response.output_text.delta') output += event.delta;
+      if (event.type === 'response.completed') completed = true;
+      if (event.type === 'response.refusal.done' || event.type === 'response.failed' || event.type === 'response.incomplete') throw new Error('Generation did not complete. Please review your brief.');
+    }
+    if (!completed) throw new Error('Generation did not complete. Your brief has been preserved.');
+    const copy = Copy.safeParse(JSON.parse(output));
+    if (!copy.success) throw new Error('AI returned incomplete page content. Please try again with a clearer brief.');
+    return json({ funnel: assembleLanding(copy.data) });
+  } catch (error) {
+    if (error instanceof GatewayError) {
+      console.error('generate-funnel gateway failure', error.code, error.ids);
+      const status = [402, 403, 429].includes(error.httpStatus ?? 0) ? error.httpStatus! : 500;
+      return json({ error: status === 402 ? 'AI credits are exhausted. Please add credits.' : status === 403 ? 'AI generation is unavailable under the workspace settings.' : status === 429 ? 'AI is busy. Please try again shortly.' : 'Generation could not finish. Your brief is preserved; please try again later.' }, status);
+    }
+    console.error('generate-funnel failure', error instanceof Error ? error.message : 'Unknown error');
+    return json({ error: error instanceof Error ? error.message : 'Unable to generate your page.' }, 500);
   }
 });

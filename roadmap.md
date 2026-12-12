@@ -36,3 +36,8 @@
 - [x] Phase 3: guided Meta traffic campaign builder with spend review/launch approval, pause/resume/budget changes, 6-hourly live Meta sync, UTM lead attribution and cost per enquiry
 - [ ] Live test of launch and sync on a real ad account (waits on reconnecting Meta with ad management permission; Meta App Review for ads_management before ordinary subscribers)
 - [ ] LinkedIn paid campaigns (waits on LinkedIn Marketing API approval)
+
+## Professional AI Funnel Generator
+- [x] Assemble complete styled pages from validated AI copy, with honest claims and working form anchors
+- [x] Improve generation brief and inspect editable draft output
+- [x] Test layout, generation, access controls and deploy (live generation 200; unauthenticated 401; 11 tests; desktop/mobile rendered with fixture data, no submissions or funnel saved)

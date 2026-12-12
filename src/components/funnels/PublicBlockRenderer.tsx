@@ -5,6 +5,9 @@ import { parseVideoUrl, buildEmbedParams } from "@/components/funnels/builder/vi
 import CountdownBlock, { getCountdownPropsFromBlock } from "@/components/funnels/builder/CountdownBlock";
 import { fbqTrack } from "@/lib/analytics/metaPixel";
 import { wsTrack } from "@/lib/analytics/workspacePixels";
+import { Target, Sparkles, CheckCircle, Layers, MessageSquare, Check } from "lucide-react";
+
+const cardIcons = { Target, Sparkles, CheckCircle, Layers, MessageSquare };
 
 const cleanHtml = (html: string) =>
   DOMPurify.sanitize(html, {
@@ -256,7 +259,7 @@ function RenderBlock({ block, onFormSubmit, formSubmitting, leadData = {} }: { b
       if (p.shadow) style.boxShadow = shadowMap[intensity] || shadowMap.medium;
 
       return (
-        <div style={style}>
+        <div id={typeof p.anchorId === "string" ? p.anchorId : undefined} style={style}>
           {bgType === "image" && Number(p.backgroundOverlay ?? 0) > 0 && (
             <div className="absolute inset-0" style={{
               backgroundColor: (p.overlayColor as string) || "#000000",
@@ -277,7 +280,7 @@ function RenderBlock({ block, onFormSubmit, formSubmitting, leadData = {} }: { b
     case "columns4": {
       const defaultWidths = block.type === "columns2" ? "50/50" : block.type === "columns3" ? "33/33/33" : "25/25/25/25";
       const widths = ((p.columnWidths as string) || defaultWidths).split("/");
-      const cols = widths.map((w) => `${w.trim()}%`);
+      const cols = widths.map((w) => `minmax(0, ${Number(w.trim()) || 1}fr)`);
       const vAlign = p.verticalAlign === "center" ? "center" : p.verticalAlign === "bottom" ? "flex-end" : "flex-start";
       const colCount = widths.length;
       // Split children into columns
@@ -394,15 +397,17 @@ function RenderBlock({ block, onFormSubmit, formSubmitting, leadData = {} }: { b
       const cols = (p.columns as number) || 3;
       return (
         <div className={`grid gap-6 ${cols === 2 ? "sm:grid-cols-2" : cols === 3 ? "sm:grid-cols-2 lg:grid-cols-3" : ""}`}>
-          {items.map((item, i) => (
+          {items.map((item, i) => {
+            const Icon = cardIcons[item.icon as keyof typeof cardIcons] || Check;
+            return (
             <div key={i} className="p-6 border shadow-sm" style={{ backgroundColor: (p.cardBg as string) || "#ffffff", borderRadius: (p.cardBorderRadius as string) || "12px" }}>
               <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl text-lg font-bold" style={{ backgroundColor: (p.iconBg as string) || "#fef3c7", color: (p.iconColor as string) || "#d4af37" }}>
-                {item.icon?.charAt(0) || "★"}
+                {/^\d+$/.test(item.icon || "") ? item.icon : <Icon className="h-6 w-6" aria-hidden="true" />}
               </div>
               <h4 className="mb-2 text-lg font-bold" style={{ color: (p.titleColor as string) || "#0B1F3B" }}>{item.title}</h4>
               <p className="text-sm leading-relaxed" style={{ color: (p.textColor as string) || "#64748b" }}>{item.description}</p>
             </div>
-          ))}
+          ); })}
         </div>
       );
     }
