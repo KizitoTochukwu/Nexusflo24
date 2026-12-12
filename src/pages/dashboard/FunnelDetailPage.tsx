@@ -23,58 +23,8 @@ import { useWorkspaceId } from "@/hooks/useWorkspaceId";
 import FunnelStepEditor from "@/components/funnels/FunnelStepEditor";
 import StepPageBuilder from "@/components/funnels/builder/StepPageBuilder";
 import { EditorErrorBoundary } from "@/components/funnels/builder/EditorErrorBoundary";
-import { type Block, generateId, BLOCK_DEFAULTS, type BlockType } from "@/components/funnels/builder/blockTypes";
 import EmbedCodeDialog from "@/components/funnels/EmbedCodeDialog";
-
-/** Ensure every block from the DB has an id and full default props merged in */
-function normalizeBlocks(raw: unknown): Block[] {
-  if (!Array.isArray(raw)) return [];
-  return raw.map((b: any) => {
-    const type: BlockType = b.type && b.type in BLOCK_DEFAULTS ? b.type : "text";
-    const defaults = BLOCK_DEFAULTS[type]();
-    // Map AI-generated prop names to builder prop names
-    const incomingProps = b.props || {};
-    const mappedProps: Record<string, unknown> = {};
-
-    if (type === "heading") {
-      mappedProps.text = incomingProps.text || incomingProps.content || defaults.text;
-      mappedProps.level = incomingProps.level || defaults.level;
-      mappedProps.align = incomingProps.align || defaults.align;
-    } else if (type === "text") {
-      mappedProps.text = incomingProps.content || incomingProps.text || defaults.text;
-      mappedProps.align = incomingProps.align || defaults.align;
-    } else if (type === "button") {
-      mappedProps.text = incomingProps.label || incomingProps.text || defaults.text;
-      mappedProps.link = incomingProps.url || incomingProps.link || defaults.link;
-      mappedProps.align = incomingProps.align || defaults.align;
-      if (incomingProps.variant === "secondary") {
-        mappedProps.backgroundColor = "#0B1F3B";
-      } else if (incomingProps.variant === "outline") {
-        mappedProps.backgroundColor = "transparent";
-        mappedProps.textColor = "#D4AF37";
-      }
-    } else if (type === "form") {
-      mappedProps.fields = incomingProps.fields || defaults.fields;
-      mappedProps.buttonText = incomingProps.buttonText || defaults.buttonText;
-    } else if (type === "image") {
-      mappedProps.alt = incomingProps.alt || defaults.alt;
-      if (incomingProps.width === "medium") mappedProps.width = "60%";
-      else if (incomingProps.width === "small") mappedProps.width = "40%";
-    } else if (type === "spacer") {
-      const h = incomingProps.height;
-      if (h === "sm") mappedProps.height = "20px";
-      else if (h === "md") mappedProps.height = "40px";
-      else if (h === "lg") mappedProps.height = "60px";
-    }
-
-    return {
-      id: b.id || generateId(),
-      type,
-      props: { ...defaults, ...incomingProps, ...mappedProps },
-      children: b.children ? normalizeBlocks(b.children) : undefined,
-    };
-  });
-}
+import { normalizeBlocks } from "@/lib/funnels/normalizeBlocks";
 
 const statusColors: Record<string, string> = {
   active: "bg-emerald-100 text-emerald-700 border-emerald-200",
@@ -181,8 +131,8 @@ export default function FunnelDetailPage() {
   return (
     <DashboardLayout>
       {/* Header */}
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-center gap-3">
           <Button variant="ghost" size="icon" onClick={() => navigate(`/dashboard/${workspaceId}/funnels`)}>
             <ArrowLeft className="h-5 w-5" />
           </Button>
@@ -198,12 +148,12 @@ export default function FunnelDetailPage() {
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" onClick={toggleStatus}>
             {funnel.status === "active" ? <><Pause className="mr-1.5 h-4 w-4" /> Pause</> : <><Play className="mr-1.5 h-4 w-4" /> Activate</>}
           </Button>
           <EmbedCodeDialog workspaceId={workspaceId} funnelName={funnel.name} />
-          <Button variant="outline" size="sm" onClick={() => window.open(`/f/${funnel.slug || editSlug}`, "_blank")}>
+          <Button variant="outline" size="sm" onClick={() => window.open(`/f/${funnel.slug || editSlug}?preview=1`, "_blank", "noopener,noreferrer")}>
             <ExternalLink className="mr-1.5 h-4 w-4" /> Preview
           </Button>
         </div>

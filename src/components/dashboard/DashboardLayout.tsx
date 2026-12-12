@@ -207,7 +207,7 @@ const DashboardLayout = ({ children }: {children: React.ReactNode;}) => {
       </aside>
 
       {/* Main */}
-      <main className={`relative z-10 flex-1 transition-all duration-300 ${mainMargin}`}>
+      <main className={`relative z-10 min-w-0 flex-1 transition-all duration-300 ${mainMargin}`}>
         {/* Top bar */}
         <header className="flex h-14 items-center justify-between border-b bg-background px-4 sm:px-6">
           <div className="flex items-center gap-2 min-w-0">

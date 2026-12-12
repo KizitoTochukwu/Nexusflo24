@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useState, useMemo } from "react";
 import { useParams } from "react-router-dom";
+import { Eye } from "lucide-react";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 import PublicBlockRenderer from "@/components/funnels/PublicBlockRenderer";
-import type { Block } from "@/components/funnels/builder/blockTypes";
 import WorkspacePixelLoader from "@/components/analytics/WorkspacePixelLoader";
 import { wsTrack } from "@/lib/analytics/workspacePixels";
+import { shouldAttemptMemberPreview } from "@/lib/funnels/memberPreview";
+import { normalizeBlocks } from "@/lib/funnels/normalizeBlocks";
 
 interface FunnelData {
   id: string;
@@ -22,48 +26,94 @@ interface StepData {
 
 export default function PublicFunnel() {
   const { slug, stepPath } = useParams<{ slug: string; stepPath?: string }>();
+  const { user, loading: authLoading } = useAuth();
+  const previewRequested = useMemo(
+    () => new URLSearchParams(window.location.search).get("preview") === "1",
+    [slug],
+  );
   const [funnel, setFunnel] = useState<FunnelData | null>(null);
   const [steps, setSteps] = useState<StepData[]>([]);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [unpublished, setUnpublished] = useState(false);
+  const [memberPreview, setMemberPreview] = useState(false);
   const [formSubmitting, setFormSubmitting] = useState(false);
 
   useEffect(() => {
     if (!slug) return;
+    let cancelled = false;
+
+    setLoading(true);
+    setNotFound(false);
+    setUnpublished(false);
+    setMemberPreview(false);
+
+    // Wait for stored login state before deciding whether this is a private
+    // workspace preview or an ordinary public page view.
+    if (previewRequested && authLoading) {
+      return () => { cancelled = true; };
+    }
+
     (async () => {
-      setLoading(true);
+      let funnelRow: FunnelData | null = null;
+      let isMemberPreview = false;
 
-      const { data: funnelRows, error } = await supabase.rpc(
-        "get_public_funnel_by_slug" as any,
-        { p_slug: slug },
-      );
-      const funnelRow = Array.isArray(funnelRows) ? (funnelRows[0] as any) : null;
+      if (shouldAttemptMemberPreview(previewRequested, Boolean(user))) {
+        // RLS restricts this lookup to workspaces the signed-in user belongs
+        // to. A draft therefore remains invisible to everyone else.
+        const { data } = await supabase
+          .from("funnels")
+          .select("id, name, status, workspace_id")
+          .eq("slug", slug)
+          .limit(1)
+          .maybeSingle();
 
-      if (error || !funnelRow) {
-        setNotFound(true);
-        setLoading(false);
-        return;
+        if (data) {
+          funnelRow = data as FunnelData;
+          isMemberPreview = true;
+        }
       }
 
-      if (funnelRow.status !== "active") {
-        setUnpublished(true);
-        setLoading(false);
-        return;
+      if (!funnelRow) {
+        const { data: funnelRows, error } = await supabase.rpc(
+          "get_public_funnel_by_slug" as any,
+          { p_slug: slug },
+        );
+        funnelRow = Array.isArray(funnelRows) ? (funnelRows[0] as FunnelData) : null;
+
+        if (cancelled) return;
+        if (error || !funnelRow) {
+          setNotFound(true);
+          setLoading(false);
+          return;
+        }
+
+        if (funnelRow.status !== "active") {
+          setUnpublished(true);
+          setLoading(false);
+          return;
+        }
       }
 
-      setFunnel(funnelRow as FunnelData);
+      const { data: stepsData } = isMemberPreview
+        ? await supabase
+            .from("funnel_steps")
+            .select("id, step_order, step_type, page_content")
+            .eq("funnel_id", funnelRow.id)
+            .order("step_order", { ascending: true })
+        : await supabase.rpc(
+            "get_public_funnel_steps" as any,
+            { p_funnel_id: funnelRow.id },
+          );
 
-      const { data: stepsData } = await supabase.rpc(
-        "get_public_funnel_steps" as any,
-        { p_funnel_id: funnelRow.id },
-      );
-
+      if (cancelled) return;
+      setFunnel(funnelRow);
       setSteps((stepsData ?? []) as StepData[]);
+      setMemberPreview(isMemberPreview);
       setLoading(false);
 
       const firstStep = stepsData?.[0];
-      if (firstStep) {
+      if (!isMemberPreview && firstStep) {
         const urlParams = new URLSearchParams(window.location.search);
         await supabase.from("funnel_visits").insert({
           funnel_id: funnelRow.id,
@@ -75,8 +125,16 @@ export default function PublicFunnel() {
           device_type: /Mobi/i.test(navigator.userAgent) ? "mobile" : /Tablet/i.test(navigator.userAgent) ? "tablet" : "desktop",
         } as any);
       }
-    })();
-  }, [slug]);
+    })().catch((error) => {
+      console.error("Funnel preview error:", error);
+      if (!cancelled) {
+        setNotFound(true);
+        setLoading(false);
+      }
+    });
+
+    return () => { cancelled = true; };
+  }, [slug, previewRequested, authLoading, user]);
 
   // All hooks must be called unconditionally — before any early returns
   const leadData = useMemo(() => {
@@ -107,6 +165,10 @@ export default function PublicFunnel() {
 
   const handleFormSubmit = useCallback(async (data: Record<string, string>) => {
     if (!funnel || !currentStep) return;
+    if (memberPreview) {
+      toast.info("Form submissions are disabled in preview mode.");
+      return;
+    }
     setFormSubmitting(true);
     try {
       await supabase.functions.invoke("capture-lead", {
@@ -144,7 +206,7 @@ export default function PublicFunnel() {
     } finally {
       setFormSubmitting(false);
     }
-  }, [funnel, currentStep, nextStep, slug]);
+  }, [funnel, currentStep, nextStep, slug, memberPreview]);
 
   // Now safe to do early returns
   if (loading) {
@@ -182,13 +244,20 @@ export default function PublicFunnel() {
     );
   }
 
-  const blocks: Block[] = Array.isArray(currentStep.page_content?.blocks)
-    ? (currentStep.page_content.blocks as Block[])
-    : [];
+  const blocks = normalizeBlocks(currentStep.page_content?.blocks);
 
   return (
     <div className="min-h-screen bg-white">
-      <WorkspacePixelLoader workspaceId={funnel.workspace_id} />
+      {memberPreview && (
+        <div className="sticky top-0 z-50 flex items-center justify-center gap-2 bg-primary px-4 py-2 text-center text-sm text-primary-foreground">
+          <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>
+            <strong>{funnel.status === "draft" ? "Draft preview" : "Member preview"}</strong>
+            {" · Only workspace members can open this link. Tracking and form submissions are disabled."}
+          </span>
+        </div>
+      )}
+      {!memberPreview && <WorkspacePixelLoader workspaceId={funnel.workspace_id} />}
       <PublicBlockRenderer blocks={blocks} onFormSubmit={handleFormSubmit} formSubmitting={formSubmitting} leadData={leadData} />
     </div>
   );
