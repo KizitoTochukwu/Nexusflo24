@@ -12,6 +12,9 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 import { useWorkspaceId } from "@/hooks/useWorkspaceId";
 import { useWorkspaceRole } from "@/hooks/useWorkspaceRole";
 import {
@@ -38,6 +41,18 @@ export default function AdsAccounts() {
   const seed = useSeedAdsDemo();
   const clearDemo = useClearAdsDemo();
 
+  const [showHistory, setShowHistory] = useState(false);
+  const qc = useQueryClient();
+  const removeAccount = useMutation({
+    mutationFn: async (id: string) => {
+      const { error: cErr } = await supabase.from("ad_campaigns").delete().eq("ad_account_id", id).eq("workspace_id", workspaceId);
+      if (cErr) throw cErr;
+      const { error } = await supabase.from("ad_accounts").delete().eq("id", id).eq("workspace_id", workspaceId);
+      if (error) throw error;
+    },
+    onSuccess: () => { qc.invalidateQueries(); toast.success("Ad account removed"); },
+    onError: (e: Error) => toast.error(e.message || "Could not remove account"),
+  });
   const [dialogProvider, setDialogProvider] = useState<AdProvider | null>(null);
   const hasDemo = connections.some((c) => c.is_demo);
 
@@ -178,21 +193,35 @@ export default function AdsAccounts() {
                   />
                   <Label htmlFor={`enabled-${a.id}`} className="text-xs text-muted-foreground">Syncing</Label>
                 </div>
+                {canManage && (
+                  <Button
+                    variant="ghost" size="icon" aria-label={`Remove ${a.name}`}
+                    disabled={removeAccount.isPending}
+                    onClick={() => { if (confirm(`Remove "${a.name}" from NexusFlo24? Its imported campaigns are removed too. Nothing changes in Meta.`)) removeAccount.mutate(a.id); }}
+                  >
+                    <Trash2 className="h-4 w-4 text-muted-foreground" />
+                  </Button>
+                )}
               </div>
             </div>
           ))}
         </CardContent>
       </Card>
 
-      {/* Sync history */}
-      <Card className="border-border/60">
+      {/* Sync history (advanced) */}
+      <div>
+        <Button variant="link" className="h-auto px-0 text-xs text-muted-foreground" onClick={() => setShowHistory((v) => !v)}>
+          {showHistory ? "Hide sync history" : "Show sync history (troubleshooting)"}
+        </Button>
+      </div>
+      {showHistory && <Card className="border-border/60">
         <CardHeader className="pb-2">
           <CardTitle className="text-base">Sync history</CardTitle>
           <CardDescription>The most recent data pulls from your advertising channels.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-2">
           {logs.length === 0 && <p className="py-3 text-sm text-muted-foreground">No syncs recorded yet.</p>}
-          {logs.map((log) => (
+          {logs.slice(0, 10).map((log) => (
             <div key={log.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
               <div className="flex items-center gap-2">
                 <Badge variant="outline" className="text-[11px] capitalize">{log.provider}</Badge>
@@ -207,7 +236,7 @@ export default function AdsAccounts() {
             </div>
           ))}
         </CardContent>
-      </Card>
+      </Card>}
 
       <Separator />
       <p className="text-xs text-muted-foreground">
