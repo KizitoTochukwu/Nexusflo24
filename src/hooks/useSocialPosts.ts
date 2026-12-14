@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
-import { SOCIAL_MEDIA_BUCKET, validateSocialPost, type SocialNetwork } from "@/lib/social/postRules";
+import { SOCIAL_MEDIA_BUCKET, SOCIAL_IMAGE_MAX_BYTES, SOCIAL_VIDEO_MAX_BYTES, validateSocialPost, type SocialNetwork } from "@/lib/social/postRules";
 
 export { SOCIAL_NETWORKS, type SocialNetwork } from "@/lib/social/postRules";
 
@@ -68,9 +68,11 @@ export function useSocialMediaUrls(paths: string[]) {
 }
 
 export async function uploadSocialImage(workspaceId: string, file: File) {
-  if (!["image/jpeg", "image/png"].includes(file.type)) throw new Error("Use a JPEG or PNG image.");
-  if (file.size > 8 * 1024 * 1024) throw new Error("Images must be 8 MB or smaller.");
-  const ext = file.type === "image/png" ? "png" : "jpg";
+  const isVideo = ["video/mp4", "video/quicktime"].includes(file.type);
+  if (!isVideo && !["image/jpeg", "image/png"].includes(file.type)) throw new Error("Use a JPEG or PNG image, or an MP4 or MOV video.");
+  if (isVideo && file.size > SOCIAL_VIDEO_MAX_BYTES) throw new Error("Videos must be 100 MB or smaller.");
+  if (!isVideo && file.size > SOCIAL_IMAGE_MAX_BYTES) throw new Error("Images must be 8 MB or smaller.");
+  const ext = file.type === "image/png" ? "png" : file.type === "video/mp4" ? "mp4" : file.type === "video/quicktime" ? "mov" : "jpg";
   const path = `${workspaceId}/${crypto.randomUUID()}.${ext}`;
   const { error } = await supabase.storage.from(SOCIAL_MEDIA_BUCKET).upload(path, file, { contentType: file.type });
   if (error) throw error;

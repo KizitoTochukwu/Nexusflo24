@@ -12,7 +12,7 @@ import { toast } from "sonner";
 import {
   uploadSocialImage, useSaveSocialPost, useSocialMediaUrls, type SocialPost,
 } from "@/hooks/useSocialPosts";
-import { SOCIAL_NETWORKS, captionFor, validateSocialPost, type SocialNetwork } from "@/lib/social/postRules";
+import { SOCIAL_NETWORKS, isVideoPath, captionFor, validateSocialPost, type SocialNetwork } from "@/lib/social/postRules";
 
 const ICONS: Record<SocialNetwork, typeof Facebook> = { facebook: Facebook, instagram: Instagram, linkedin: Linkedin };
 const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -87,6 +87,7 @@ export function SocialComposer({
   const preview = (n: SocialNetwork) => {
     const text = captionFor(n, caption, overrides);
     const img = media[0] ? urls[media[0]] : null;
+    const vid = !!media[0] && isVideoPath(media[0]);
     const Icon = ICONS[n];
     return (
       <div key={n} className="overflow-hidden rounded-xl border bg-background text-sm shadow-sm">
@@ -95,13 +96,13 @@ export function SocialComposer({
         </div>
         {n === "instagram" ? (
           <>
-            {img ? <img src={img} alt="" className="aspect-square w-full object-cover" /> : <div className="flex aspect-square items-center justify-center bg-muted text-xs text-muted-foreground">Instagram needs an image</div>}
+            {img ? (vid ? <video src={img} muted className="aspect-square w-full bg-black object-cover" /> : <img src={img} alt="" className="aspect-square w-full object-cover" />) : <div className="flex aspect-square items-center justify-center bg-muted text-xs text-muted-foreground">Instagram needs an image or video</div>}
             <p className="line-clamp-4 whitespace-pre-wrap px-3 py-2 text-xs">{text || "Your caption…"}</p>
           </>
         ) : (
           <>
             <p className="line-clamp-5 whitespace-pre-wrap px-3 py-2 text-xs">{text || "Your caption…"}</p>
-            {img && <img src={img} alt="" className="max-h-48 w-full object-cover" />}
+            {img && (vid ? <video src={img} muted className="max-h-48 w-full bg-black object-cover" /> : <img src={img} alt="" className="max-h-48 w-full object-cover" />)}
             {link && !img && (
               <div className="flex items-center gap-2 border-t bg-muted/40 px-3 py-2 text-[11px] text-muted-foreground">
                 <Globe className="h-3 w-3" /> <span className="truncate">{link}</span>
@@ -174,21 +175,23 @@ export function SocialComposer({
             </Tabs>
 
             <div className="space-y-1.5">
-              <Label>Image</Label>
+              <Label>Image or video</Label>
               {media[0] ? (
                 <div className="relative inline-block">
-                  {urls[media[0]] ? <img src={urls[media[0]]} alt="Post image" className="h-28 rounded-lg border object-cover" /> : <div className="h-28 w-28 rounded-lg bg-muted" />}
-                  <Button type="button" size="icon" variant="secondary" className="absolute right-1 top-1 h-6 w-6" aria-label="Remove image" onClick={() => setMedia([])}>
+                  {!urls[media[0]] ? <div className="h-28 w-28 rounded-lg bg-muted" />
+                    : isVideoPath(media[0]) ? <video src={urls[media[0]]} controls muted className="h-40 rounded-lg border bg-black" />
+                    : <img src={urls[media[0]]} alt="Post image" className="h-28 rounded-lg border object-cover" />}
+                  <Button type="button" size="icon" variant="secondary" className="absolute right-1 top-1 h-6 w-6" aria-label="Remove media" onClick={() => setMedia([])}>
                     <X className="h-3 w-3" />
                   </Button>
                 </div>
               ) : (
                 <Button type="button" variant="outline" className="gap-2" disabled={uploading} onClick={() => fileRef.current?.click()}>
-                  {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />} Upload image
+                  {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />} Upload image or video
                 </Button>
               )}
-              <input ref={fileRef} type="file" accept="image/jpeg,image/png" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
-              <p className="text-[11px] text-muted-foreground">JPEG or PNG up to 8 MB. Required for Instagram; square or 4:5 looks best.</p>
+              <input ref={fileRef} type="file" accept="image/jpeg,image/png,video/mp4,video/quicktime" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
+              <p className="text-[11px] text-muted-foreground">JPEG or PNG up to 8 MB, or MP4/MOV video up to 100 MB. Instagram needs one; videos post as Reels. Square or 4:5 looks best.</p>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">

@@ -11,6 +11,14 @@ export const SOCIAL_NETWORKS: { value: SocialNetwork; label: string; short: stri
 
 export const INSTAGRAM_MAX_HASHTAGS = 30;
 
+export const SOCIAL_VIDEO_MAX_BYTES = 100 * 1024 * 1024;
+export const SOCIAL_IMAGE_MAX_BYTES = 8 * 1024 * 1024;
+
+/** True when a stored media path is a video (decided by file extension). */
+export function isVideoPath(path: string) {
+  return /\.(mp4|mov)$/i.test(path);
+}
+
 export function captionFor(network: SocialNetwork, caption: string, overrides: Partial<Record<SocialNetwork, string>>) {
   const o = overrides[network]?.trim();
   return o ? o : caption.trim();
@@ -32,7 +40,7 @@ export function validateSocialPost(input: {
     const text = captionFor(n.value, input.caption, input.overrides);
     if (!text) out.push(`Write a caption for ${n.short}.`);
     if (text.length > n.limit) out.push(`${n.short} captions can be at most ${n.limit.toLocaleString()} characters.`);
-    if (n.needsImage && !input.hasImage) out.push(`${n.short} needs an image.`);
+    if (n.needsImage && !input.hasImage) out.push(`${n.short} needs an image or video.`);
     if (n.value === "instagram" && (text.match(/#[\p{L}\p{N}_]+/gu)?.length ?? 0) > INSTAGRAM_MAX_HASHTAGS) {
       out.push(`Instagram allows up to ${INSTAGRAM_MAX_HASHTAGS} hashtags.`);
     }

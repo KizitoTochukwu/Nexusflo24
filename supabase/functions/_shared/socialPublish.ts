@@ -72,7 +72,7 @@ async function signedMedia(admin: Admin, paths: string[]): Promise<string[]> {
   const out: string[] = [];
   for (const p of paths) {
     const { data, error } = await admin.storage.from(MEDIA_BUCKET).createSignedUrl(p, 60 * 60);
-    if (error || !data?.signedUrl) throw new PublishError("An attached image could not be read. Re-upload it and retry.");
+    if (error || !data?.signedUrl) throw new PublishError("An attached image or video could not be read. Re-upload it and retry.");
     out.push(data.signedUrl);
   }
   return out;
@@ -89,11 +89,17 @@ async function publishMeta(admin: Admin, post: any, dest: DestinationRow) {
     ?? (dest.target_id && dest.network === "instagram" ? pages.find((p) => p.instagram_business_account?.id === dest.target_id) : null)
     ?? (dest.network === "instagram" ? pages.find((p) => p.instagram_business_account) : pages[0]);
   if (!page) throw new PublishError("No Instagram professional account is linked to your Facebook Pages.", true);
-  const media = await signedMedia(admin, post.media_urls ?? []);
+  const paths: string[] = post.media_urls ?? [];
+  const media = await signedMedia(admin, paths);
+  const isVideo = paths.length > 0 && /\.(mp4|mov)$/i.test(paths[0]);
   const caption = captionFor(post, dest);
 
   if (dest.network === "facebook") {
     const message = post.link_url && media.length ? `${caption}\n\n${post.link_url}` : caption;
+    if (media.length && isVideo) {
+      const r = await graph(`${page.id}/videos`, { file_url: media[0], description: message, access_token: page.access_token }, "POST");
+      return { external_post_id: r.id, external_url: `https://www.facebook.com/${r.id}`, target_id: page.id, target_name: page.name };
+    }
     if (media.length) {
       const r = await graph(`${page.id}/photos`, { url: media[0], caption: message, access_token: page.access_token }, "POST");
       const id = r.post_id || r.id;
@@ -107,14 +113,24 @@ async function publishMeta(admin: Admin, post: any, dest: DestinationRow) {
 
   // Instagram
   const ig = page.instagram_business_account!;
-  if (!media.length) throw new PublishError("Instagram needs an image. Add a photo to this post and retry Instagram.");
-  const container = await graph(`${ig.id}/media`, { image_url: media[0], caption, access_token: page.access_token }, "POST");
-  for (let i = 0; i < 6; i++) {
+  if (!media.length) throw new PublishError("Instagram needs an image or video. Add one to this post and retry Instagram.");
+  const container = await graph(`${ig.id}/media`, isVideo
+    ? { media_type: "REELS", video_url: media[0], caption, share_to_feed: "true", access_token: page.access_token }
+    : { image_url: media[0], caption, access_token: page.access_token }, "POST");
+  // Videos take longer for Instagram to process than images.
+  const tries = isVideo ? 40 : 6;
+  let ready = false;
+  for (let i = 0; i < tries; i++) {
     const s = await graph(container.id, { fields: "status_code", access_token: page.access_token });
-    if (s.status_code === "FINISHED") break;
-    if (s.status_code === "ERROR") throw new PublishError("Instagram rejected the image. Use a JPEG between 4:5 and 1.91:1 and retry.");
-    await new Promise((r) => setTimeout(r, 2000));
+    if (s.status_code === "FINISHED") { ready = true; break; }
+    if (s.status_code === "ERROR") {
+      throw new PublishError(isVideo
+        ? "Instagram rejected the video. Use an MP4 (H.264) between 3 seconds and 15 minutes, ideally 9:16, and retry."
+        : "Instagram rejected the image. Use a JPEG between 4:5 and 1.91:1 and retry.");
+    }
+    await new Promise((r) => setTimeout(r, isVideo ? 3000 : 2000));
   }
+  if (isVideo && !ready) throw new PublishError("Instagram is still processing the video. Retry Instagram in a few minutes.");
   const pub = await graph(`${ig.id}/media_publish`, { creation_id: container.id, access_token: page.access_token }, "POST");
   let permalink: string | null = null;
   try {
