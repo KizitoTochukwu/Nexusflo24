@@ -71,7 +71,7 @@ export type AdCampaign = {
   instagram_actor_id?: string | null;
   placements?: { facebook_feed?: boolean; instagram_feed?: boolean };
   targeting?: { countries?: string[]; age_min?: number; age_max?: number };
-  creative?: { headline?: string; primary_text?: string; description?: string; cta?: string; image_path?: string | null };
+  creative?: { headline?: string; primary_text?: string; description?: string; cta?: string; image_path?: string | null; media_type?: "image" | "video"; video_path?: string | null; meta_video_id?: string };
   effective_status?: string | null;
   review_feedback?: string | null;
   last_error?: string | null;

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { campaignUtmTag, costPerEnquiry, isBudgetIncrease, maxSpend, toMinorUnits, validateCampaign, withUtm, type CampaignDraft } from "./campaignRules";
+import { campaignUtmTag, costPerEnquiry, isBudgetIncrease, isWorkspaceVideoPath, maxSpend, parseAdCopyVariants, toMinorUnits, validateCampaign, withUtm, type CampaignDraft } from "./campaignRules";
 
 const base: CampaignDraft = {
   name: "AI Video course", ad_account_id: "acc", destination_url: "https://nexusflo24.com/academy",
@@ -45,5 +45,35 @@ describe("paid campaign rules", () => {
     expect(costPerEnquiry(100, 4, ["GBP"])).toBe(25);
     expect(costPerEnquiry(100, 4, ["GBP", "NGN"])).toBeNull();
     expect(costPerEnquiry(100, 0, ["GBP"])).toBeNull();
+  });
+});
+
+describe("video ads and AI copy", () => {
+  it("needs a chosen clip for a video ad, not an image", () => {
+    const errs = validateCampaign({ ...base, media_type: "video", image_path: null, video_path: null }, "2029-12-01");
+    expect(errs).toContain("Choose a video from AI Video Studio for the ad.");
+    expect(errs).not.toContain("Add an image for the ad.");
+    expect(validateCampaign({ ...base, media_type: "video", image_path: null, video_path: "ws/clip.mp4" }, "2029-12-01")).toEqual([]);
+  });
+  it("only accepts videos from the workspace's own studio folder", () => {
+    expect(isWorkspaceVideoPath("ws-1/promo_1.mp4", "ws-1")).toBe(true);
+    expect(isWorkspaceVideoPath("ws-2/promo_1.mp4", "ws-1")).toBe(false);
+    expect(isWorkspaceVideoPath("ws-1/../ws-2/a.mp4", "ws-1")).toBe(false);
+    expect(isWorkspaceVideoPath("ws-1/.lock.json", "ws-1")).toBe(false);
+  });
+  it("reads up to three AI options and trims them to ad lengths", () => {
+    const long = "H".repeat(80);
+    const reply = "```json\n" + JSON.stringify([
+      { angle: "Outcome", headline: long, primary_text: "Make videos fast.", description: "Live class" },
+      { angle: "Empty", headline: "", primary_text: "no headline" },
+      { headline: "B", primary_text: "b" }, { headline: "C", primary_text: "c" }, { headline: "D", primary_text: "d" },
+    ]) + "\n```";
+    const v = parseAdCopyVariants(reply);
+    expect(v).toHaveLength(3);
+    expect(v[0].headline).toHaveLength(40);
+    expect(v.map((x) => x.headline)).toEqual(["H".repeat(40), "B", "C"]);
+  });
+  it("returns nothing for a reply that isn't JSON", () => {
+    expect(parseAdCopyVariants("Sorry, I can't help with that.")).toEqual([]);
   });
 });

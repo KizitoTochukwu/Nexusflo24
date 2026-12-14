@@ -13,5 +13,7 @@
 - Social publishing claims each `social_post_destinations` row (status-conditional update) before calling a provider and never re-posts a `published` row, so Publish now, Retry and the 5-minute `social-publish-due` cron cannot double-post.
 - Social post images live in the private `social-media` bucket under `<workspace_id>/`; the publisher hands providers short-lived signed URLs because public buckets are blocked in this workspace.
 - Paid campaigns built in Social & Ads go through the `ads-campaigns` function: drafts never reach Meta; launch needs `confirm_spend`, builds the chain PAUSED, saves each Meta ID as it is created and only then activates, so retries resume instead of duplicating spend.
+- Meta video ads reuse AI Video Studio clips (`promo-videos`, workspace folder only, checked by `isWorkspaceVideoPath`) via a short-lived signed URL; Meta's video ID is saved before processing finishes so a relaunch resumes without re-uploading.
+- In-builder ad copy goes through Nexus AI's `ad_copy` capability and is parsed by `parseAdCopyVariants`; it only fills the form, never saves or launches.
 - Campaign rules (minor-unit budgets, UTM tags, launch validation, cost per enquiry) live once in `supabase/functions/_shared/adCampaignRules.ts`, re-exported by `src/lib/ads/campaignRules.ts`, so browser and server agree.
 - Ad lead attribution matches a lead's `utm_campaign` to `ad_campaigns.utm_campaign` (one row per lead); cost per enquiry is shown only for a single currency and the same window, otherwise "Tracking unavailable".
