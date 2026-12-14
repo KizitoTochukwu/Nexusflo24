@@ -13,6 +13,10 @@ export type CampaignDraft = {
   description?: string;
   cta: CtaType;
   image_path: string | null;
+  /** "video" uses a finished AI Video Studio clip instead of the image. Missing means image. */
+  media_type?: "image" | "video";
+  /** Path of the chosen clip inside the workspace's AI Video Studio storage: <workspace_id>/<file>.mp4 */
+  video_path?: string | null;
   countries: string[];
   age_min: number;
   age_max: number;
@@ -75,7 +79,9 @@ export function validateCampaign(d: CampaignDraft, today = new Date().toISOStrin
   if (!d.headline.trim()) errs.push("Add a headline.");
   if (d.headline.length > 255) errs.push("The headline is too long.");
   if (!d.primary_text.trim()) errs.push("Add the main ad text.");
-  if (!d.image_path) errs.push("Add an image for the ad.");
+  if (d.media_type === "video") {
+    if (!d.video_path) errs.push("Choose a video from AI Video Studio for the ad.");
+  } else if (!d.image_path) errs.push("Add an image for the ad.");
   if (!d.countries.length) errs.push("Choose at least one country.");
   if (d.age_min < 18 || d.age_max > 65 || d.age_min > d.age_max) errs.push("Age range must be between 18 and 65+.");
   if (!d.facebook_feed && !d.instagram_feed) errs.push("Choose Facebook, Instagram or both.");
@@ -99,4 +105,36 @@ export function costPerEnquiry(spend: number, enquiries: number, currencies: str
   if (new Set(currencies).size !== 1) return null;
   if (!(enquiries > 0)) return null;
   return spend / enquiries;
+}
+
+/** A video path the workspace may use: its own AI Video Studio folder, one .mp4 file, no traversal. */
+export function isWorkspaceVideoPath(path: string, workspaceId: string): boolean {
+  const prefix = `${workspaceId}/`;
+  if (!path.startsWith(prefix)) return false;
+  const file = path.slice(prefix.length);
+  return /^[\w-]{1,128}\.mp4$/.test(file);
+}
+
+export const AD_COPY_LIMITS = { headline: 40, primary_text: 600, description: 60 } as const;
+export type AdCopyVariant = { angle: string; headline: string; primary_text: string; description: string };
+
+/**
+ * Reads the ad-copy options Nexus AI returns as a JSON array (optionally inside a ```json fence).
+ * Drops options without a headline or main text and trims each field to Meta-friendly lengths.
+ */
+export function parseAdCopyVariants(text: string): AdCopyVariant[] {
+  const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+  const raw = (fenced ? fenced[1] : text).trim();
+  const start = raw.indexOf("["), end = raw.lastIndexOf("]");
+  if (start < 0 || end <= start) return [];
+  let data: unknown;
+  try { data = JSON.parse(raw.slice(start, end + 1)); } catch { return []; }
+  if (!Array.isArray(data)) return [];
+  const clip = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n).trim() : "");
+  return data.map((v: any) => ({
+    angle: clip(v?.angle, 40),
+    headline: clip(v?.headline, AD_COPY_LIMITS.headline),
+    primary_text: clip(v?.primary_text, AD_COPY_LIMITS.primary_text),
+    description: clip(v?.description, AD_COPY_LIMITS.description),
+  })).filter((v) => v.headline && v.primary_text).slice(0, 3);
 }

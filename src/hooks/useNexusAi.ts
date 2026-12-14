@@ -14,6 +14,7 @@ export type NexusCapability =
   | "blog_writer"
   | "social_writer"
   | "subject_lines"
+  | "ad_copy"
   | "reply_suggestion"
   | "lead_score_explain";
 

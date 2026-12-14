@@ -8,7 +8,7 @@ import { z } from "npm:zod@3.23.8";
 import { encodeBase64 } from "jsr:@std/encoding@1/base64";
 import { graph, mapStatus, MetaError, metaToken } from "../_shared/metaAds.ts";
 import {
-  CTA_OPTIONS, campaignUtmTag, isBudgetIncrease, toMinorUnits, validateCampaign, withUtm, type CampaignDraft,
+  CTA_OPTIONS, campaignUtmTag, isBudgetIncrease, isWorkspaceVideoPath, toMinorUnits, validateCampaign, withUtm, type CampaignDraft,
 } from "../_shared/adCampaignRules.ts";
 
 const Draft = z.object({
@@ -20,6 +20,8 @@ const Draft = z.object({
   description: z.string().max(255).optional(),
   cta: z.enum(CTA_OPTIONS),
   image_path: z.string().max(500).nullable(),
+  media_type: z.enum(["image", "video"]).optional(),
+  video_path: z.string().max(300).nullable().optional(),
   countries: z.array(z.string().regex(/^[A-Z]{2}$/)).max(25),
   age_min: z.number().int().min(13).max(65),
   age_max: z.number().int().min(13).max(65),
@@ -46,6 +48,25 @@ const json = (b: unknown, status = 200) =>
   new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
 const MEDIA_BUCKET = "social-media";
+const VIDEO_BUCKET = "promo-videos"; // AI Video Studio, private per workspace folder
+
+/** Meta processes uploaded videos before an ad can use them; wait briefly, then let a retry resume. */
+async function waitForMetaVideo(videoId: string, token: string, maxMs = 75_000): Promise<string> {
+  const until = Date.now() + maxMs;
+  while (true) {
+    const v = await graph(videoId, { fields: "status", access_token: token });
+    const state = v?.status?.video_status;
+    if (state === "ready") break;
+    if (state === "error") throw new MetaError("Meta couldn't process this video. Choose another clip and try again.");
+    if (Date.now() > until) throw new MetaError("Meta is still processing your video. Wait a minute, then press Launch again — it continues where it stopped.");
+    await new Promise((r) => setTimeout(r, 5000));
+  }
+  const thumbs = await graph(`${videoId}/thumbnails`, { access_token: token });
+  const list = thumbs?.data ?? [];
+  const thumb = (list.find((x: any) => x.is_preferred) ?? list[0])?.uri;
+  if (!thumb) throw new MetaError("Meta hasn't made a cover image for this video yet. Wait a minute, then press Launch again.");
+  return thumb;
+}
 
 function draftFromRow(c: any): CampaignDraft {
   const cr = c.creative ?? {}, t = c.targeting ?? {}, p = c.placements ?? {};
@@ -53,6 +74,7 @@ function draftFromRow(c: any): CampaignDraft {
     name: c.name, ad_account_id: c.ad_account_id ?? "", destination_url: c.destination_url ?? "",
     headline: cr.headline ?? "", primary_text: cr.primary_text ?? "", description: cr.description ?? "",
     cta: cr.cta ?? "LEARN_MORE", image_path: cr.image_path ?? null,
+    media_type: cr.media_type === "video" ? "video" : "image", video_path: cr.video_path ?? null,
     countries: t.countries ?? [], age_min: t.age_min ?? 18, age_max: t.age_max ?? 65,
     facebook_feed: !!p.facebook_feed, instagram_feed: !!p.instagram_feed,
     budget_type: c.budget_type === "lifetime" ? "lifetime" : "daily", budget_amount: Number(c.budget_amount),
@@ -112,6 +134,9 @@ Deno.serve(async (req) => {
     if (body.action === "save_draft") {
       const d = body.draft;
       if (campaign && !["draft", "failed"].includes(campaign.status)) return json({ error: "Only drafts can be edited here" }, 409);
+      if (d.media_type === "video" && d.video_path && !isWorkspaceVideoPath(d.video_path, workspaceId)) {
+        return json({ error: "Choose a video from this workspace's AI Video Studio" }, 400);
+      }
       let account: any = null;
       if (d.ad_account_id) {
         const { data } = await admin.from("ad_accounts").select("id, currency, workspace_id, provider")
@@ -128,9 +153,15 @@ Deno.serve(async (req) => {
         placements: { facebook_feed: d.facebook_feed, instagram_feed: d.instagram_feed },
         targeting: { countries: d.countries, age_min: d.age_min, age_max: d.age_max },
         audience_summary: { countries: d.countries, age: `${d.age_min}–${d.age_max === 65 ? "65+" : d.age_max}` },
-        creative: { headline: d.headline, primary_text: d.primary_text, description: d.description ?? "", cta: d.cta, image_path: d.image_path },
+        creative: { headline: d.headline, primary_text: d.primary_text, description: d.description ?? "", cta: d.cta, image_path: d.image_path,
+          media_type: d.media_type === "video" ? "video" : "image", video_path: d.media_type === "video" ? d.video_path ?? null : null },
       };
       if (campaign) {
+        // Keep Meta's processed copy of the same video so relaunching after "still processing" doesn't re-upload it.
+        const prev = campaign.creative ?? {};
+        if (prev.meta_video_id && row.creative.media_type === "video" && prev.video_path === row.creative.video_path) {
+          (row.creative as Record<string, unknown>).meta_video_id = prev.meta_video_id;
+        }
         const { data, error } = await admin.from("ad_campaigns").update({ ...row, utm_campaign: campaignUtmTag(row.name, campaign.id), last_error: null })
           .eq("id", campaign.id).select("*").maybeSingle();
         if (error) throw error;
@@ -167,6 +198,7 @@ Deno.serve(async (req) => {
       if (problems.length) return json({ error: problems.join(" ") }, 400);
       if (!campaign.page_id) return json({ error: "Choose the Facebook Page the ad runs as." }, 400);
       if (d.instagram_feed && !campaign.instagram_actor_id) return json({ error: "Instagram placement needs an Instagram account linked to the chosen Page." }, 400);
+      if (d.media_type === "video" && !isWorkspaceVideoPath(d.video_path ?? "", campaign.workspace_id)) return json({ error: "Choose a video from this workspace's AI Video Studio" }, 400);
 
       // Claim: only one launch may run at a time for this campaign.
       const stale = new Date(Date.now() - 10 * 60_000).toISOString();
@@ -211,25 +243,38 @@ Deno.serve(async (req) => {
           await save({ external_ad_set_id: r.id });
         }
         if (!campaign.external_creative_id) {
-          const { data: file, error: fe } = await admin.storage.from(MEDIA_BUCKET).download(d.image_path!);
-          if (fe || !file) throw new MetaError("The ad image could not be read. Re-upload it and try again.");
-          const bytes = encodeBase64(new Uint8Array(await file.arrayBuffer()));
-          const img = await graph(`${act}/adimages`, { bytes, access_token: t }, "POST");
-          const hash = (Object.values(img.images ?? {})[0] as any)?.hash;
-          if (!hash) throw new MetaError("Meta didn't accept the ad image.");
           const link = withUtm(d.destination_url, campaign.utm_campaign);
-          const r = await graph(`${act}/adcreatives`, {
-            name: `${campaign.name} – creative`,
-            object_story_spec: {
-              page_id: campaign.page_id,
-              ...(d.instagram_feed ? { instagram_user_id: campaign.instagram_actor_id } : {}),
-              link_data: {
-                link, message: d.primary_text, name: d.headline, description: d.description || undefined,
-                image_hash: hash, call_to_action: { type: d.cta, value: { link } },
-              },
-            },
-            access_token: t,
-          }, "POST");
+          const identity = { page_id: campaign.page_id, ...(d.instagram_feed ? { instagram_user_id: campaign.instagram_actor_id } : {}) };
+          let object_story_spec: Record<string, unknown>;
+          if (d.media_type === "video") {
+            // Upload once and remember Meta's video ID, so a retry while Meta processes it never re-uploads.
+            let metaVideoId: string | undefined = campaign.creative?.meta_video_id;
+            if (!metaVideoId) {
+              const { data: signed, error: se } = await admin.storage.from(VIDEO_BUCKET).createSignedUrl(d.video_path!, 3600);
+              if (se || !signed?.signedUrl) throw new MetaError("The ad video could not be read. Choose it again and retry.");
+              const v = await graph(`${act}/advideos`, { file_url: signed.signedUrl, name: `${campaign.name} – video`, access_token: t }, "POST");
+              if (!v?.id) throw new MetaError("Meta didn't accept the ad video.");
+              metaVideoId = v.id as string;
+              await save({ creative: { ...(campaign.creative ?? {}), meta_video_id: metaVideoId } });
+            }
+            const thumb = await waitForMetaVideo(metaVideoId, t);
+            object_story_spec = { ...identity, video_data: {
+              video_id: metaVideoId, image_url: thumb, message: d.primary_text, title: d.headline,
+              link_description: d.description || undefined, call_to_action: { type: d.cta, value: { link } },
+            } };
+          } else {
+            const { data: file, error: fe } = await admin.storage.from(MEDIA_BUCKET).download(d.image_path!);
+            if (fe || !file) throw new MetaError("The ad image could not be read. Re-upload it and try again.");
+            const bytes = encodeBase64(new Uint8Array(await file.arrayBuffer()));
+            const img = await graph(`${act}/adimages`, { bytes, access_token: t }, "POST");
+            const hash = (Object.values(img.images ?? {})[0] as any)?.hash;
+            if (!hash) throw new MetaError("Meta didn't accept the ad image.");
+            object_story_spec = { ...identity, link_data: {
+              link, message: d.primary_text, name: d.headline, description: d.description || undefined,
+              image_hash: hash, call_to_action: { type: d.cta, value: { link } },
+            } };
+          }
+          const r = await graph(`${act}/adcreatives`, { name: `${campaign.name} – creative`, object_story_spec, access_token: t }, "POST");
           await save({ external_creative_id: r.id });
         }
         if (!campaign.external_ad_id) {

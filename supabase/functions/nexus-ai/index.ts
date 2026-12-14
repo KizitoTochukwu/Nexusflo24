@@ -49,6 +49,8 @@ const CAPABILITY_PROMPTS: Record<string, string> = {
     "Task: write an SEO-aware blog article. Return a title, meta description under 160 characters, and the article body in markdown with H2 sections. Professional, results-driven tone. No unverifiable statistics or fake case studies.",
   social_writer:
     "Task: write social posts for the requested platforms. Give each platform its own section, respect platform norms and length, include a clear call to action, and add 3-5 relevant hashtags where appropriate.",
+  ad_copy:
+    "Task: write paid social ad copy for Facebook and Instagram. Return ONLY a JSON array of exactly 3 options inside a ```json fence, no other text. Each option: {\"angle\": 2-4 word label (e.g. Pain point, Outcome, Urgency), \"headline\": max 40 characters, \"primary_text\": 1-3 short paragraphs under 500 characters opening with a scroll-stopping hook and ending with a clear call to action, \"description\": max 60 characters}. Give each option a different angle. Use only facts, prices and dates the user supplied; never invent results, testimonials, statistics, discounts or deadlines. Follow Meta advertising policy: no personal-attribute claims (e.g. 'Are you struggling with…'), no exaggerated income or health promises, no all-caps shouting. Do not include a nexus-actions block.",
   subject_lines:
     "Task: generate 8 email subject lines. Mix curiosity, benefit, and urgency angles. Keep each under 60 characters and add a one-line rationale per option. Avoid spam-trigger phrasing.",
   reply_suggestion:

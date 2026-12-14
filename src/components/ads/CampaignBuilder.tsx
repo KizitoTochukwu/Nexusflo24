@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { format } from "date-fns";
-import { AlertTriangle, ImagePlus, Loader2, Rocket, ShieldCheck } from "lucide-react";
+import { AlertTriangle, Clapperboard, ImagePlus, Loader2, Rocket, ShieldCheck, Sparkles } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,8 @@ import { uploadSocialImage, useSocialMediaUrls, useSocialPosts } from "@/hooks/u
 import { useLaunchCampaign, useMetaAdAssets, useSaveCampaignDraft } from "@/hooks/useAdCampaignBuilder";
 import { CTA_OPTIONS, maxSpend, validateCampaign, withUtm, campaignUtmTag, type CampaignDraft, type CtaType } from "@/lib/ads/campaignRules";
 import { formatMoney } from "@/lib/ads/metrics";
+import { useStudioVideos } from "@/hooks/useStudioVideos";
+import { AdCopyAssistant } from "@/components/ads/AdCopyAssistant";
 
 const CTA_LABEL: Record<CtaType, string> = {
   LEARN_MORE: "Learn more", BOOK_NOW: "Book now", SIGN_UP: "Sign up", GET_OFFER: "Get offer", CONTACT_US: "Contact us", SHOP_NOW: "Shop now",
@@ -31,6 +34,7 @@ function fromCampaign(c: AdCampaign | null, defaultAccount: string): CampaignDra
     name: c?.name ?? "", ad_account_id: c?.ad_account_id ?? defaultAccount, destination_url: c?.destination_url ?? "",
     headline: c?.creative?.headline ?? "", primary_text: c?.creative?.primary_text ?? "", description: c?.creative?.description ?? "",
     cta: (c?.creative?.cta as CtaType) ?? "LEARN_MORE", image_path: c?.creative?.image_path ?? null,
+    media_type: c?.creative?.media_type === "video" ? "video" : "image", video_path: c?.creative?.video_path ?? null,
     countries: c?.targeting?.countries ?? ["GB"], age_min: c?.targeting?.age_min ?? 18, age_max: c?.targeting?.age_max ?? 65,
     facebook_feed: c?.placements?.facebook_feed ?? true, instagram_feed: c?.placements?.instagram_feed ?? true,
     budget_type: c?.budget_type === "lifetime" ? "lifetime" : "daily", budget_amount: c ? Number(c.budget_amount) : 10,
@@ -55,11 +59,15 @@ export function CampaignBuilder({ open, onOpenChange, workspaceId, campaign }: {
   const [step, setStep] = useState<"edit" | "review">("edit");
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [aiOpen, setAiOpen] = useState(false);
+  const isVideo = d.media_type === "video";
+  const videos = useStudioVideos(workspaceId, open && isVideo);
+  const chosenVideo = (videos.data ?? []).find((v) => v.path === d.video_path) ?? null;
 
   useEffect(() => {
     if (!open) return;
     setD(fromCampaign(campaign, metaAccounts[0]?.id ?? ""));
-    setCampaignId(campaign?.id); setRequestId(crypto.randomUUID()); setStep("edit");
+    setCampaignId(campaign?.id); setRequestId(crypto.randomUUID()); setStep("edit"); setAiOpen(false);
   }, [open, campaign?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pages = assets.data?.pages ?? [];
@@ -116,7 +124,7 @@ export function CampaignBuilder({ open, onOpenChange, workspaceId, campaign }: {
             <DialogTitle>{step === "review" ? "Review before launch" : campaign ? "Edit campaign draft" : "New website traffic campaign"}</DialogTitle>
             <DialogDescription>
               {step === "review" ? "Check who pays, who sees it and how much it can spend. Nothing runs until you press Launch campaign."
-                : "A single-image ad on Facebook and Instagram that sends people to your page. Ad spend is billed by Meta to your own ad account."}
+                : "An image or video ad on Facebook and Instagram that sends people to your page. Ad spend is billed by Meta to your own ad account."}
             </DialogDescription>
           </DialogHeader>
 
@@ -157,6 +165,12 @@ export function CampaignBuilder({ open, onOpenChange, workspaceId, campaign }: {
 
               <section className="grid gap-4 sm:grid-cols-[1fr_200px]">
                 <div className="space-y-3">
+                  {aiOpen ? (
+                    <AdCopyAssistant workspaceId={workspaceId} campaignName={d.name} destinationUrl={d.destination_url} onClose={() => setAiOpen(false)}
+                      onApply={(v) => { setD((x) => ({ ...x, headline: v.headline, primary_text: v.primary_text, description: v.description })); toast.success("Ad copy added. Edit it as you like."); }} />
+                  ) : (
+                    <Button type="button" variant="outline" size="sm" onClick={() => setAiOpen(true)}><Sparkles className="mr-2 h-4 w-4 text-accent" />Write with AI</Button>
+                  )}
                   {posts.some((p) => p.caption) && (
                     <div className="space-y-1.5"><Label>Start from a social post (optional)</Label>
                       <Select onValueChange={(id) => { const p = posts.find((x) => x.id === id); if (p) setD((x) => ({ ...x, primary_text: p.caption, image_path: p.media_urls?.[0] ?? x.image_path })); }}>
@@ -175,9 +189,18 @@ export function CampaignBuilder({ open, onOpenChange, workspaceId, campaign }: {
                         <SelectContent className="z-[70]">{CTA_OPTIONS.map((c) => <SelectItem key={c} value={c}>{CTA_LABEL[c]}</SelectItem>)}</SelectContent>
                       </Select></div>
                   </div>
+                  <div className="space-y-1.5"><Label htmlFor="cb-desc">Short description (optional)</Label>
+                    <Input id="cb-desc" value={d.description ?? ""} maxLength={255} onChange={(e) => set("description", e.target.value)} placeholder="Shown under the headline on some placements" /></div>
                 </div>
                 <div className="space-y-2">
-                  <Label>Image</Label>
+                  <div role="radiogroup" aria-label="Ad format" className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1 text-xs font-medium">
+                    {(["image", "video"] as const).map((m) => (
+                      <button key={m} type="button" role="radio" aria-checked={d.media_type === m} onClick={() => set("media_type", m)}
+                        className={`rounded-md px-2 py-1.5 ${d.media_type === m ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>
+                        {m === "image" ? "Image" : "Video"}</button>
+                    ))}
+                  </div>
+                  {!isVideo ? (<>
                   <button type="button" onClick={() => fileRef.current?.click()} className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg border border-dashed bg-muted/40 text-xs text-muted-foreground hover:border-primary">
                     {uploading ? <Loader2 className="h-5 w-5 animate-spin" /> : d.image_path && urls[d.image_path] ? <img src={urls[d.image_path]} alt="Ad image" className="h-full w-full object-cover" /> : <span className="flex flex-col items-center gap-1"><ImagePlus className="h-5 w-5" />Upload JPEG or PNG</span>}
                   </button>
@@ -186,6 +209,27 @@ export function CampaignBuilder({ open, onOpenChange, workspaceId, campaign }: {
                     <div className="grid grid-cols-4 gap-1">{postMedia.slice(0, 8).map((p) => urls[p.media_urls[0]] && (
                       <button key={p.id} type="button" aria-label="Use this post image" onClick={() => set("image_path", p.media_urls[0])} className="aspect-square overflow-hidden rounded border hover:ring-2 hover:ring-primary">
                         <img src={urls[p.media_urls[0]]} alt="" className="h-full w-full object-cover" /></button>))}</div>
+                  )}
+                  </>) : (
+                    <div className="space-y-2">
+                      <div className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg border bg-muted/40 text-xs text-muted-foreground">
+                        {chosenVideo?.url ? <video src={chosenVideo.url} muted loop autoPlay playsInline className="h-full w-full object-contain" aria-label="Chosen ad video" />
+                          : <span className="flex flex-col items-center gap-1 px-2 text-center"><Clapperboard className="h-5 w-5" />{d.video_path ? "Chosen video" : "Pick a clip below"}</span>}
+                      </div>
+                      {videos.isLoading && <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><Loader2 className="h-3 w-3 animate-spin" />Loading your videos…</p>}
+                      {videos.isError && <p className="text-xs text-destructive">{(videos.error as Error).message}</p>}
+                      {videos.data && videos.data.length === 0 && (
+                        <p className="text-xs text-muted-foreground">No videos yet. <Link to={`/dashboard/${workspaceId}/promo-video`} className="font-medium text-primary underline">Create one in AI Video Studio</Link>, then come back.</p>
+                      )}
+                      {(videos.data?.length ?? 0) > 0 && (
+                        <div className="grid max-h-40 grid-cols-3 gap-1 overflow-y-auto">{videos.data!.slice(0, 24).map((v) => v.url && (
+                          <button key={v.path} type="button" aria-label={`Use video ${v.product_name ?? v.name}`} aria-pressed={d.video_path === v.path} title={v.product_name ?? "Video clip"}
+                            onClick={() => set("video_path", v.path)}
+                            className={`aspect-square overflow-hidden rounded border bg-muted ${d.video_path === v.path ? "ring-2 ring-primary" : "hover:ring-2 hover:ring-accent"}`}>
+                            <video src={v.url} muted playsInline preload="metadata" className="h-full w-full object-cover" /></button>))}</div>
+                      )}
+                      <p className="text-[11px] text-muted-foreground">Meta makes the cover image from your video. Vertical clips suit Instagram best.</p>
+                    </div>
                   )}
                 </div>
               </section>
@@ -242,7 +286,7 @@ export function CampaignBuilder({ open, onOpenChange, workspaceId, campaign }: {
                 ["Audience", `${d.countries.map((c) => COUNTRIES.find(([k]) => k === c)?.[1] ?? c).join(", ")} · ages ${d.age_min}–${d.age_max === 65 ? "65+" : d.age_max}`],
                 ["Placements", [d.facebook_feed && "Facebook feed", d.instagram_feed && "Instagram feed"].filter(Boolean).join(" + ")],
                 ["Destination", trackedPreview],
-                ["Creative", `${d.headline} · button "${CTA_LABEL[d.cta]}"`],
+                ["Creative", `${isVideo ? "Video" : "Image"} ad · ${d.headline} · button "${CTA_LABEL[d.cta]}"`],
                 ["Budget", `${formatMoney(d.budget_amount, currency)} ${d.budget_type === "daily" ? "per day (daily budget)" : "in total (lifetime budget)"}`],
                 ["Dates", `${format(new Date(d.start_date), "d MMM yyyy")} → ${d.end_date ? format(new Date(d.end_date), "d MMM yyyy") : "no end date (runs until you pause it)"}`],
                 ["Most it can spend", cap != null ? formatMoney(cap, currency) : "No limit set: daily budget with no end date"],
