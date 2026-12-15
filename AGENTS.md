@@ -17,3 +17,4 @@
 - In-builder ad copy goes through Nexus AI's `ad_copy` capability and is parsed by `parseAdCopyVariants`; it only fills the form, never saves or launches.
 - Campaign rules (minor-unit budgets, UTM tags, launch validation, cost per enquiry) live once in `supabase/functions/_shared/adCampaignRules.ts`, re-exported by `src/lib/ads/campaignRules.ts`, so browser and server agree.
 - Ad lead attribution matches a lead's `utm_campaign` to `ad_campaigns.utm_campaign` (one row per lead); cost per enquiry is shown only for a single currency and the same window, otherwise "Tracking unavailable".
+- Social posts accept one image or one MP4/MOV video (≤100 MB) in the private `social-media` bucket; videos publish as Facebook Page videos and Instagram Reels, detected by file extension so stored paths stay the single source of truth.
