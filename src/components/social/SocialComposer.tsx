@@ -22,13 +22,14 @@ function toLocalInput(iso: string | null) {
 }
 
 export function SocialComposer({
-  open, onOpenChange, workspaceId, post, linkedInReady,
+  open, onOpenChange, workspaceId, post, linkedInReady, initialDate,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   workspaceId: string;
   post: SocialPost | null;
   linkedInReady: boolean;
+  initialDate?: Date | null;
 }) {
   const save = useSaveSocialPost();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -51,11 +52,11 @@ export function SocialComposer({
     setCaption(post?.caption ?? "");
     setLink(post?.link_url ?? "");
     setMedia(post?.media_urls ?? []);
-    setWhen(toLocalInput(post?.scheduled_at ?? null));
+    setWhen(post ? toLocalInput(post.scheduled_at) : initialDate ? `${format(initialDate, "yyyy-MM-dd")}T09:00` : "");
     setNetworks(post ? post.social_post_destinations.map((d) => d.network) : ["facebook", "instagram"]);
     setOverrides(Object.fromEntries((post?.social_post_destinations ?? []).filter((d) => d.caption_override).map((d) => [d.network, d.caption_override!])));
     setTab("all");
-  }, [open, post]);
+  }, [open, post, initialDate]);
 
   const { data: urls = {} } = useSocialMediaUrls(media);
   const scheduledIso = when ? new Date(when).toISOString() : null;

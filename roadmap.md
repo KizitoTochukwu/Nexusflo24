@@ -29,6 +29,7 @@
 - [x] Real testimonials
 
 ## Social & Ads
+- [x] Click calendar dates to create posts with the selected date pre-filled (nine tests passed; desktop/mobile checked without saving or publishing)
 - [x] Phase 1: rename to Social & Ads, add campaign/metrics/attribution/social post storage, real Social Posts, Paid Campaigns and Lead Attribution screens, safe sample data
 - [x] Phase 2: composer (images, per-channel captions, previews), calendar, publish now/schedule/edit/cancel, per-network retry, scheduled publisher for Facebook and Instagram
 - [ ] LinkedIn Page posting (waits on LinkedIn Community Management API approval for the NexusFlo24 app)

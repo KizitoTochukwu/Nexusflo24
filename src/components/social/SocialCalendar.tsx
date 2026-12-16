@@ -11,8 +11,9 @@ const DOT: Record<string, string> = {
   scheduled: "bg-primary", publishing: "bg-accent", draft: "bg-muted-foreground", cancelled: "bg-muted-foreground/40",
 };
 
-export function SocialCalendar({ posts, month, onMonth, onOpen }: {
+export function SocialCalendar({ posts, month, onMonth, onOpen, onCreate }: {
   posts: SocialPost[]; month: Date; onMonth: (d: Date) => void; onOpen: (p: SocialPost) => void;
+  onCreate?: (d: Date) => void;
 }) {
   const days = useMemo(() => {
     const out: Date[] = [];
@@ -34,12 +35,16 @@ export function SocialCalendar({ posts, month, onMonth, onOpen }: {
         {days.map((d) => {
           const items = dated.filter((p) => isSameDay(new Date(p.scheduled_at ?? p.published_at!), d));
           return (
-            <div key={d.toISOString()} className={`min-h-[92px] border-b border-r p-1 ${isSameMonth(d, month) ? "" : "bg-muted/30 text-muted-foreground"}`}>
-              <div className={`mb-1 text-[11px] ${isSameDay(d, new Date()) ? "font-bold text-primary" : ""}`}>{format(d, "d")}</div>
-              <div className="space-y-0.5">
+            <div key={d.toISOString()} className={`relative min-h-[92px] border-b border-r p-1 ${isSameMonth(d, month) ? "" : "bg-muted/30 text-muted-foreground"}`}>
+              {onCreate && <button type="button" aria-label={`Create post for ${format(d, "d MMMM yyyy")}`}
+                onClick={() => onCreate(d)} className="absolute inset-0 rounded-sm hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring" />}
+              <div className={`pointer-events-none relative mb-1 flex justify-between text-[11px] ${isSameDay(d, new Date()) ? "font-bold text-primary" : ""}`}>
+                <span>{format(d, "d")}</span>{onCreate && <span aria-hidden="true" className="text-muted-foreground">+</span>}
+              </div>
+              <div className="pointer-events-none relative space-y-0.5">
                 {items.slice(0, 3).map((p) => (
                   <button key={p.id} type="button" onClick={() => onOpen(p)}
-                    className="flex w-full items-center gap-1 truncate rounded px-1 py-0.5 text-left text-[11px] hover:bg-muted">
+                    className="pointer-events-auto flex w-full items-center gap-1 truncate rounded px-1 py-0.5 text-left text-[11px] hover:bg-muted">
                     <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${DOT[p.status] ?? DOT.draft}`} />
                     <span className="truncate">{format(new Date(p.scheduled_at ?? p.published_at!), "HH:mm")} {p.caption}</span>
                   </button>

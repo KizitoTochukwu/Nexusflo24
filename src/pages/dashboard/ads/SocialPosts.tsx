@@ -49,6 +49,7 @@ export default function SocialPosts() {
   const { data: meta } = useMetaPosting(workspaceId);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<SocialPost | null>(null);
+  const [initialDate, setInitialDate] = useState<Date | null>(null);
   const [month, setMonth] = useState(startOfMonth(new Date()));
   const setParam = (k: string, v: string) => setParams((p) => { p.set(k, v); return p; }, { replace: true });
 
@@ -75,7 +76,7 @@ export default function SocialPosts() {
   }, [visible]);
 
   const failedCount = posts.filter((p) => p.social_post_destinations.some((d) => d.status === "failed")).length;
-  const openEditor = (p: SocialPost | null) => { setEditing(p); setOpen(true); };
+  const openEditor = (p: SocialPost | null, date: Date | null = null) => { setEditing(p); setInitialDate(date); setOpen(true); };
 
   return (
     <div className="space-y-4 pb-10">
@@ -112,7 +113,11 @@ export default function SocialPosts() {
       ) : error ? (
         <Card><CardContent className="p-6 text-sm text-destructive">Could not load posts. Please refresh.</CardContent></Card>
       ) : layout === "calendar" ? (
-        <SocialCalendar posts={visible} month={month} onMonth={setMonth} onOpen={(p) => canManage && EDITABLE.has(p.status) ? openEditor(p) : undefined} />
+        <div className="space-y-2">
+          {canManage && <p className="text-xs text-muted-foreground">Click a date to create a post, or an existing post to edit it.</p>}
+          <SocialCalendar posts={visible} month={month} onMonth={setMonth} onOpen={(p) => canManage && EDITABLE.has(p.status) ? openEditor(p) : undefined}
+            onCreate={canManage ? (date) => openEditor(null, date) : undefined} />
+        </div>
       ) : visible.length === 0 ? (
         <AdsEmptyState
           icon={CalendarDays}
@@ -135,7 +140,7 @@ export default function SocialPosts() {
         </div>
       )}
 
-      <SocialComposer open={open} onOpenChange={setOpen} workspaceId={workspaceId} post={editing} linkedInReady={false} />
+      <SocialComposer open={open} onOpenChange={setOpen} workspaceId={workspaceId} post={editing} initialDate={initialDate} linkedInReady={false} />
     </div>
   );
 }
