@@ -49,6 +49,6 @@
 - [x] Test preference rules, deploy and check desktop/mobile generation (25 tests; live generation 200; unauthenticated 401; no funnel saved or published)
 
 ## Social scheduling clarity
-- [ ] Emphasize Schedule and warn before overriding a chosen publish time
-- [ ] Default calendar to all statuses with readable status labels and retain filters
-- [ ] Test safeguards and check signed-in desktop/mobile without publishing
+- [x] Emphasize Schedule and warn before overriding a chosen publish time
+- [x] Default calendar to all statuses with readable status labels and retain filters
+- [x] Test safeguards and check signed-in desktop/mobile without publishing (16 tests passed; build OK; no post saved or published)
