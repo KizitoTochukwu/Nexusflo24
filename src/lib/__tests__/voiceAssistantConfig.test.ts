@@ -70,6 +70,17 @@ describe("activation checklist", () => {
     expect(checks.find((c) => c.key === "gateway")?.ok).toBe(false);
   });
 
+  it("reflects each real connection independently", () => {
+    const checks = activationChecklist({ ...base, readiness: { gateway_reachable: true, realtime_configured: true, connected: true } });
+    expect(checks.find((c) => c.key === "gateway")?.ok).toBe(true);
+    expect(checks.find((c) => c.key === "realtime")?.ok).toBe(true);
+    expect(checks.find((c) => c.key === "telephony")?.ok).toBe(true);
+    const disconnected = activationChecklist({ ...base, readiness: { gateway_reachable: true, realtime_configured: false, connected: false } });
+    expect(canActivate(disconnected)).toBe(false);
+    expect(disconnected.find((c) => c.key === "realtime")?.ok).toBe(false);
+    expect(disconnected.find((c) => c.key === "telephony")?.ok).toBe(false);
+  });
+
   it("flags unfinished setup and missing numbers", () => {
     const checks = activationChecklist({ ...base, publishedVersion: null, numbersAssigned: 0, config: DEFAULT_ASSISTANT_CONFIG, name: "" });
     expect(checks.find((c) => c.key === "setup")?.ok).toBe(false);

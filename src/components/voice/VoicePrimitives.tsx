@@ -3,6 +3,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Info, type LucideIcon } from "lucide-react";
+import { useVoiceNumberStatus } from "@/hooks/useVoice";
+import { useWorkspaceId } from "@/hooks/useWorkspaceId";
 import { VOICE_SETUP_STEPS, VOICE_STATUS_TONE } from "@/lib/voice/constants";
 
 export function VoiceKpi({
@@ -32,15 +34,17 @@ export function VoiceStatusBadge({ status }: { status: string }) {
   );
 }
 
-/** Honest banner: nothing can take a live call until the later milestones land. */
+/** Reflect actual service readiness on every Voice surface, including failed checks. */
 export function VoiceSetupNotice({ compact = false }: { compact?: boolean }) {
+  const { data: status, isLoading, isError } = useVoiceNumberStatus(useWorkspaceId());
+  const ready = status?.live_calling_enabled === true;
   return (
     <Alert className="rounded-2xl border-accent/40 bg-accent/5">
       <Info className="h-4 w-4 text-accent" />
-      <AlertTitle className="text-sm font-semibold">Live calling is not connected yet</AlertTitle>
+      <AlertTitle className="text-sm font-semibold">{isLoading ? "Checking calling connection…" : isError ? "Calling connection could not be checked" : ready ? "Calling service connected" : "Live calling is not connected yet"}</AlertTitle>
       <AlertDescription className="text-xs text-muted-foreground">
-        You can set everything up here now. Calls start being answered once these are in place:
-        {!compact && (
+        {ready ? "Your calling service is reachable. Calls still require Voice to be enabled and a published assistant assigned to a correctly routed number." : isError ? "Please retry the connection check before enabling live calls." : "You can set everything up here now. Calls start being answered once these are in place:"}
+        {!compact && !ready && !isError && (
           <ul className="mt-2 space-y-1">
             {VOICE_SETUP_STEPS.map((s) => (
               <li key={s.key} className="flex items-start gap-2">

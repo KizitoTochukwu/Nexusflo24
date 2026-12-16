@@ -15,6 +15,7 @@
 import { createServer } from "node:http";
 import { WebSocketServer, WebSocket } from "ws";
 import { platform } from "./platform.js";
+import { transferStarted } from "./transferResult.js";
 
 const PORT = Number(process.env.PORT || 8080);
 const REALTIME_MODEL = process.env.OPENAI_REALTIME_MODEL || "gpt-realtime";
@@ -23,7 +24,7 @@ const REALTIME_URL = `wss://api.openai.com/v1/realtime?model=${encodeURIComponen
 const server = createServer((req, res) => {
   if (req.url === "/healthz") {
     res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(JSON.stringify({ ok: true, service: "nexusflo-voice-gateway" }));
+    res.end(JSON.stringify({ ok: true, service: "nexusflo-voice-gateway", realtime_configured: !!process.env.OPENAI_REALTIME_API_KEY && !!process.env.PLATFORM_FUNCTIONS_URL }));
     return;
   }
   res.writeHead(404);
@@ -178,13 +179,19 @@ async function handleCall(twilioWs: WebSocket, token: string) {
       console.error(`[gateway] tool ${name} failed`, err);
     }
 
+    // Twilio owns the handoff after an accepted REST redirect. A rejected transfer
+    // stays in the conversation so the caller can request a callback.
+    if (transferStarted(name, output)) {
+      await finish();
+      return;
+    }
+    if (closed || openai?.readyState !== WebSocket.OPEN) return;
     openai!.send(JSON.stringify({
       type: "conversation.item.create",
       item: { type: "function_call_output", call_id: event.call_id, output: JSON.stringify(output) },
     }));
     openai!.send(JSON.stringify({ type: "response.create" }));
 
-    if (name === "transfer_call") await finish("transferred");
   };
 
   twilioWs.on("message", (raw) => {

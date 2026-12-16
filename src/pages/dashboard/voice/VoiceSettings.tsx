@@ -24,10 +24,10 @@ export default function VoiceSettings() {
     detail: s.detail,
     ready:
       s.key === "gateway"
-        ? status?.gateway_configured === true
+        ? status?.gateway_reachable === true
         : s.key === "telephony"
           ? status?.connected === true
-          : status?.live_calling_enabled === true,
+          : status?.realtime_configured === true,
   }));
 
   const [enabled, setEnabled] = useState(false);

@@ -58,3 +58,10 @@
 - [x] Wire text, image and video posting into immediate and scheduled publishing
 - [x] Test permissions, publishing and signed-in connection screen; deploy functions (32 tests passed; build OK; desktop/mobile checked; unrelated workspace rejected with 403)
 - [ ] Connect the real Page and confirm a real publication (waiting on secure credential entry and user-approved post)
+
+## Voice audit repairs
+- [x] Correct the tool argument contract and ensure failed transfers keep the conversation open
+- [x] Redirect active calls through Twilio before reporting transfer success
+- [x] Replace hard-coded readiness with actual service and telephone status; align auth checks
+- [x] Run regression tests, deploy functions and verify Voice screens (20 tests; gateway typecheck; desktop/mobile and connected-state fixture checked; actual service and Twilio both report disconnected)
+- [ ] Connect the deployed calling service and confirm a real call (waiting on Cloud Run deployment and working Twilio account)

@@ -23,7 +23,7 @@ import {
   useVoiceAssistant, useSaveVoiceAssistantDraft, usePublishVoiceAssistant,
   useVoiceAssistantVersions, useRollbackVoiceAssistant, useVoicePipelineOptions,
   useVoiceBookingPages, useVoiceNumbers, useVoiceKnowledge, useUpdateVoiceAssistant,
-  useVoiceAvailabilityPreview,
+  useVoiceAvailabilityPreview, useVoiceNumberStatus,
 } from "@/hooks/useVoice";
 import { VoiceSetupNotice, VoiceStatusBadge, VoiceSection } from "@/components/voice/VoicePrimitives";
 import ChipListEditor from "@/components/voice/ChipListEditor";
@@ -46,6 +46,7 @@ export default function VoiceAssistantEditor() {
   const { data: pipelineData } = useVoicePipelineOptions(workspaceId);
   const { data: bookingPages = [] } = useVoiceBookingPages(workspaceId);
   const { data: hosts = [] } = useWorkspaceHosts(workspaceId);
+  const { data: readiness } = useVoiceNumberStatus(workspaceId);
   const { data: numbers = [] } = useVoiceNumbers(workspaceId);
   const { data: knowledge = [] } = useVoiceKnowledge(workspaceId);
 
@@ -93,8 +94,9 @@ export default function VoiceAssistantEditor() {
       publishedVersion: assistant?.published_version ?? null,
       numbersAssigned: assignedNumbers,
       knowledgeCount: assistantKnowledge,
+      readiness,
     }),
-    [config, name, assistant?.published_version, assignedNumbers, assistantKnowledge],
+    [config, name, assistant?.published_version, assignedNumbers, assistantKnowledge, readiness],
   );
   const activationReady = canActivate(checks);
 

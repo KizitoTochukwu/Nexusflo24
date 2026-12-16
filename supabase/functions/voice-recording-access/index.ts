@@ -1,13 +1,10 @@
 // Protected access to a call recording: members get a short-lived link,
 // workspace admins can delete the recording and its stored file.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { requireInternalCaller } from "../_shared/internal-auth.ts";
 import { requireInternalOrWorkspaceMember } from "../_shared/caller-auth.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-internal-secret",
-};
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -41,16 +38,18 @@ Deno.serve(async (req) => {
     if (!rec || rec.deleted_at) return json({ error: "Recording not found" }, 404);
 
     const denied = await requireInternalOrWorkspaceMember(req, admin, rec.workspace_id);
-    if (denied) return denied;
+    if (denied) return new Response(denied.body, { status: denied.status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
     if (action === "delete") {
       // Deleting is an admin action; the row policy enforces this for members,
       // so check membership role explicitly here.
       const auth = req.headers.get("authorization") || "";
       const token = auth.toLowerCase().startsWith("bearer ") ? auth.slice(7).trim() : "";
-      if (token) {
-        const { data: userData } = await admin.auth.getUser(token);
-        const userId = userData?.user?.id;
+      if (requireInternalCaller(req) !== null) {
+        if (!token) return json({ error: "Unauthorized" }, 401);
+        const { data: userData, error: claimsError } = await admin.auth.getClaims(token);
+        const userId = userData?.claims?.sub;
+        if (claimsError || !userId) return json({ error: "Unauthorized" }, 401);
         if (userId) {
           const { data: isAdmin } = await admin.rpc("is_workspace_admin", {
             _user_id: userId,

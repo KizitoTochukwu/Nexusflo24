@@ -35,5 +35,5 @@ export const platform = {
     post("voice-gateway-session", token, { action: "event", event_type, payload, external_event_id }),
   end: (token: string, body: Record<string, unknown>) => post("voice-gateway-session", token, { action: "end", ...body }),
   tool: (token: string, callSessionId: string, tool: string, input: Record<string, unknown>, idempotencyKey?: string) =>
-    post("voice-tools", token, { call_session_id: callSessionId, tool, input, idempotency_key: idempotencyKey }),
+    post("voice-tools", token, { call_session_id: callSessionId, tool, args: input, idempotency_key: idempotencyKey }),
 };

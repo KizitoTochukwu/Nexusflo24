@@ -10,11 +10,20 @@ import { requireInternalOrWorkspaceMember } from "../_shared/caller-auth.ts";
 import { requireGatewayToken } from "../_shared/voice-gateway-token.ts";
 import { normalizePhoneE164 } from "../_shared/phone.ts";
 import { syncCallToCrm } from "../_shared/voiceCrm.ts";
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { resolveChannelCredentials } from "../_shared/channel-credentials.ts";
+import { redirectVoiceCall } from "../_shared/voiceTransfer.ts";
+import { toolArguments } from "./toolArguments.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-internal-secret",
-};
+import { z } from "npm:zod@3.25.76";
+
+export const voiceToolRequestSchema = z.object({
+  call_session_id: z.string().uuid(),
+  tool: z.enum(["check_availability", "book_appointment", "request_callback", "transfer_call"]),
+  args: z.record(z.unknown()).optional(),
+  input: z.record(z.unknown()).optional(),
+  idempotency_key: z.string().max(120).optional(),
+});
 
 const TOOLS = ["check_availability", "book_appointment", "request_callback", "transfer_call"] as const;
 type ToolName = (typeof TOOLS)[number];
@@ -86,10 +95,12 @@ Deno.serve(async (req) => {
   );
 
   try {
-    const body = await req.json().catch(() => ({}));
+    const parsed = voiceToolRequestSchema.safeParse(await req.json().catch(() => ({})));
+    if (!parsed.success) return toolError("Invalid tool request", "Sorry, something went wrong.", 400);
+    const body = parsed.data;
     const tool = String(body.tool || "") as ToolName;
     const callSessionId = String(body.call_session_id || "");
-    const args = (body.args ?? {}) as Record<string, unknown>;
+    const args = toolArguments(body);
     const idempotencyKey = body.idempotency_key ? String(body.idempotency_key).slice(0, 120) : null;
 
     if (!TOOLS.includes(tool)) return toolError("Unknown tool", "Sorry, I can't do that on this call.", 400);
@@ -115,7 +126,7 @@ Deno.serve(async (req) => {
       }
     } else {
       const denied = await requireInternalOrWorkspaceMember(req, admin, call.workspace_id);
-      if (denied) return denied;
+      if (denied) return new Response(denied.body, { status: denied.status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
 
@@ -137,7 +148,7 @@ Deno.serve(async (req) => {
           "I can't book appointments myself, but I can take your details and have someone call you back.",
         );
       }
-      const date = typeof args.date === "string" ? args.date : new Date().toISOString().slice(0, 10);
+      const date = typeof args.date === "string" && args.date.trim() ? args.date.trim() : new Date().toISOString().slice(0, 10);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
         return toolError("date must be YYYY-MM-DD", "Which day were you thinking of?");
       }
@@ -284,7 +295,17 @@ Deno.serve(async (req) => {
         );
       }
       const reason = typeof args.reason === "string" ? args.reason.slice(0, 500) : null;
-      const result = { transfer_to: number };
+      try {
+        const credentials = await resolveChannelCredentials(call.workspace_id, "sms", {
+          account_sid: Deno.env.get("TWILIO_ACCOUNT_SID"),
+          auth_token: Deno.env.get("TWILIO_AUTH_TOKEN"),
+        });
+        await redirectVoiceCall(call, number, credentials.config);
+      } catch (err) {
+        console.error("[voice-tools] transfer failed", err instanceof Error ? err.message : "Transfer failed");
+        return toolError("Transfer could not be completed", "I couldn't put you through just now. May I arrange a call back instead?");
+      }
+      const result = { transfer_to: number, transfer_started: true };
       await admin.from("voice_call_sessions").update({ outcome: "transferred" }).eq("id", call.id);
       await logEvent(admin, call, "tool.transfer_call", { result, reason }, idempotencyKey);
       return json({ ...result, ok: true, say: "Let me put you through now — one moment." });

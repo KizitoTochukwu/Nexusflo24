@@ -392,6 +392,8 @@ export type VoiceNumberStatus = {
   account_name: string | null;
   live_calling_enabled: boolean;
   gateway_configured?: boolean;
+  gateway_reachable?: boolean;
+  realtime_configured?: boolean;
   webhook_url: string;
   status_webhook_url?: string;
   max_numbers: number;
@@ -435,6 +437,8 @@ async function callVoiceNumbers<T>(payload: Record<string, unknown>): Promise<T>
 export function useVoiceNumberStatus(workspaceId?: string) {
   return useQuery({
     queryKey: key(workspaceId, "number-status"),
+    staleTime: 30_000,
+    refetchInterval: 60_000,
     enabled: !!workspaceId,
     queryFn: () => callVoiceNumbers<VoiceNumberStatus>({ action: "status", workspace_id: workspaceId }),
   });

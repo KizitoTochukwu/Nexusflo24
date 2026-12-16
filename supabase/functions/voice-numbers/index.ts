@@ -9,16 +9,8 @@
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { voiceServiceReadiness } from "../_shared/voiceReadiness.ts";
 import { resolveChannelCredentials } from "../_shared/channel-credentials.ts";
-
-/** Flipped on in Milestone 9, once the Cloud Run gateway is deployed. */
-// Live calling turns on by itself once the gateway and its signing key exist.
-const gatewayConfigured = () => {
-  const url = (Deno.env.get("VOICE_GATEWAY_URL") || "").trim();
-  const key = (Deno.env.get("VOICE_GATEWAY_SIGNING_KEY") || "").trim();
-  return url.length > 8 && key.length >= 16;
-};
-const VOICE_LIVE_CALLING_ENABLED = gatewayConfigured();
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -123,8 +115,8 @@ Deno.serve(async (req) => {
     const auth = req.headers.get("Authorization") || "";
     const token = auth.toLowerCase().startsWith("bearer ") ? auth.slice(7).trim() : "";
     if (!token) return json({ error: "Unauthorized" }, 401);
-    const { data: userData, error: userErr } = await admin.auth.getUser(token);
-    const userId = userData?.user?.id;
+    const { data: userData, error: userErr } = await admin.auth.getClaims(token);
+    const userId = userData?.claims?.sub;
     if (userErr || !userId) return json({ error: "Unauthorized" }, 401);
 
     const { data: platformAdmin } = await admin.rpc("has_role", { _user_id: userId, _role: "admin" });
@@ -162,6 +154,8 @@ Deno.serve(async (req) => {
     };
 
     const creds = await resolveTwilio(workspaceId);
+    const readiness = await voiceServiceReadiness(Deno.env.get("VOICE_GATEWAY_URL") || "", Deno.env.get("VOICE_GATEWAY_SIGNING_KEY") || "");
+    const VOICE_LIVE_CALLING_ENABLED = readiness.gateway_reachable && readiness.realtime_configured && creds?.reachable === true;
 
     // --- status ---------------------------------------------------------
     if (action === "status") {
@@ -172,7 +166,7 @@ Deno.serve(async (req) => {
         credentials_source: creds?.source ?? null,
         account_name: creds?.accountName ?? null,
         live_calling_enabled: VOICE_LIVE_CALLING_ENABLED,
-        gateway_configured: VOICE_LIVE_CALLING_ENABLED,
+        ...readiness,
         webhook_url: inboundWebhookUrl(),
         status_webhook_url: statusWebhookUrl(),
         max_numbers: maxNumbers,

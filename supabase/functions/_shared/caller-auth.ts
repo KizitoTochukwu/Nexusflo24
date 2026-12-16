@@ -29,9 +29,9 @@ export async function requireInternalOrWorkspaceMember(
 
   let userId: string | null = null;
   try {
-    const { data, error } = await adminClient.auth.getUser(token);
+    const { data, error } = await adminClient.auth.getClaims(token);
     if (error) throw error;
-    userId = data?.user?.id ?? null;
+    userId = data?.claims?.sub ?? null;
   } catch (_e) {
     return new Response(JSON.stringify({ error: "Invalid token" }), {
       status: 401,

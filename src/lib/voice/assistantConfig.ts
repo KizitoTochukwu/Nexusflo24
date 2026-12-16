@@ -7,7 +7,7 @@
  * always an exact, restorable snapshot.
  */
 
-import { VOICE_GATEWAY_LABEL, VOICE_LIVE_CALLING_ENABLED, VOICE_PROVIDER_LABEL, VOICE_REALTIME_LABEL } from "./constants";
+import { VOICE_GATEWAY_LABEL, type VoiceConnectionReadiness, VOICE_PROVIDER_LABEL, VOICE_REALTIME_LABEL } from "./constants";
 
 export type VoiceBusinessHours = {
   mode: "always" | "hours";
@@ -215,6 +215,7 @@ export function activationChecklist(input: {
   publishedVersion: number | null;
   numbersAssigned: number;
   knowledgeCount: number;
+  readiness?: VoiceConnectionReadiness;
 }): ActivationCheck[] {
   const { config, name, publishedVersion, numbersAssigned, knowledgeCount } = input;
   const setupSteps = VOICE_WIZARD_STEPS.filter((s) => s.key !== "review");
@@ -252,23 +253,23 @@ export function activationChecklist(input: {
     {
       key: "gateway",
       label: "Voice gateway connected",
-      ok: VOICE_LIVE_CALLING_ENABLED,
+      ok: input.readiness?.gateway_reachable === true,
       blocking: true,
-      detail: `${VOICE_GATEWAY_LABEL} — not connected yet.`,
+      detail: `${VOICE_GATEWAY_LABEL} — ${input.readiness?.gateway_reachable ? "reachable" : "not connected yet"}.`,
     },
     {
       key: "realtime",
       label: "Realtime voice AI connected",
-      ok: VOICE_LIVE_CALLING_ENABLED,
+      ok: input.readiness?.realtime_configured === true,
       blocking: true,
-      detail: `${VOICE_REALTIME_LABEL} — not connected yet.`,
+      detail: `${VOICE_REALTIME_LABEL} — ${input.readiness?.realtime_configured ? "configured" : "not connected yet"}.`,
     },
     {
       key: "telephony",
       label: "Telephone provider connected",
-      ok: VOICE_LIVE_CALLING_ENABLED,
+      ok: input.readiness?.connected === true,
       blocking: true,
-      detail: `${VOICE_PROVIDER_LABEL} — not connected yet.`,
+      detail: `${VOICE_PROVIDER_LABEL} — ${input.readiness?.connected ? "connected" : "not connected yet"}.`,
     },
   ];
 }

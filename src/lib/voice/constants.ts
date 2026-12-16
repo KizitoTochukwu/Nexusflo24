@@ -1,15 +1,18 @@
 /**
  * NexusFlo Voice — shared constants.
- * Live calling is not enabled yet: the gateway, provider and realtime model
- * are configured in later milestones. Every surface must state this truthfully.
+ * Connection readiness is read from voice-numbers, never assumed from a static flag.
  */
 
 export const VOICE_PROVIDER_LABEL = "Twilio Programmable Voice";
 export const VOICE_REALTIME_LABEL = "OpenAI Realtime";
 export const VOICE_GATEWAY_LABEL = "Google Cloud Run voice gateway";
 
-/** Live calling stays off until the gateway and realtime credentials exist. */
-export const VOICE_LIVE_CALLING_ENABLED = false;
+export type VoiceConnectionReadiness = {
+  gateway_reachable?: boolean;
+  realtime_configured?: boolean;
+  connected?: boolean;
+  live_calling_enabled?: boolean;
+};
 
 export const VOICE_SETUP_STEPS = [
   {
