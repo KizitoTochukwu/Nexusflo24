@@ -1,6 +1,7 @@
 # Architecture rules
 
 - Social calendar date shortcuts pass a browser-local date into the composer only for new posts; existing post times take precedence, and creation remains restricted to workspace managers.
+- Social calendar defaults to all statuses while preserving explicit filters; a selected composer time emphasizes Schedule and immediate publishing requires confirmation that it overrides that time, avoiding accidental sends.
 
 - AI funnel generation uses a validated copy blueprint and a deterministic renderer-compatible assembler in generate-funnel/landingBlueprint.ts; layouts and form anchors stay reliable independently of model wording, and generation verifies workspace access before inference. Generation preferences are validated in generate-funnel/preferences.ts and enforced by the assembler, not model inference, so colour, section and destination choices remain reliable.
 

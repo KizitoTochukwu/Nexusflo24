@@ -10,6 +10,10 @@ const DOT: Record<string, string> = {
   published: "bg-emerald-500", failed: "bg-destructive", partially_published: "bg-amber-500",
   scheduled: "bg-primary", publishing: "bg-accent", draft: "bg-muted-foreground", cancelled: "bg-muted-foreground/40",
 };
+const STATUS: Record<string, string> = {
+  published: "Published", scheduled: "Scheduled", publishing: "Publishing", partially_published: "Partly published",
+  failed: "Failed", draft: "Draft", cancelled: "Cancelled",
+};
 
 export function SocialCalendar({ posts, month, onMonth, onOpen, onCreate }: {
   posts: SocialPost[]; month: Date; onMonth: (d: Date) => void; onOpen: (p: SocialPost) => void;
@@ -28,6 +32,11 @@ export function SocialCalendar({ posts, month, onMonth, onOpen, onCreate }: {
         <span className="text-sm font-semibold">{format(month, "MMMM yyyy")}</span>
         <Button variant="ghost" size="icon" aria-label="Next month" onClick={() => onMonth(addMonths(month, 1))}><ChevronRight className="h-4 w-4" /></Button>
       </div>
+      <div className="flex flex-wrap gap-x-4 gap-y-1 border-b px-3 py-2 text-[11px] text-muted-foreground">
+        <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-primary" />Scheduled</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-emerald-500" />Published</span>
+        <span>Times shown in {Intl.DateTimeFormat().resolvedOptions().timeZone}</span>
+      </div>
       <div className="grid grid-cols-7 border-b text-center text-[11px] font-medium text-muted-foreground">
         {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <div key={d} className="py-1.5">{d}</div>)}
       </div>
@@ -44,9 +53,11 @@ export function SocialCalendar({ posts, month, onMonth, onOpen, onCreate }: {
               <div className="pointer-events-none relative space-y-0.5">
                 {items.slice(0, 3).map((p) => (
                   <button key={p.id} type="button" onClick={() => onOpen(p)}
-                    className="pointer-events-auto flex w-full items-center gap-1 truncate rounded px-1 py-0.5 text-left text-[11px] hover:bg-muted">
-                    <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${DOT[p.status] ?? DOT.draft}`} />
-                    <span className="truncate">{format(new Date(p.scheduled_at ?? p.published_at!), "HH:mm")} {p.caption}</span>
+                    aria-label={`${format(new Date(p.scheduled_at ?? p.published_at!), "HH:mm")} ${p.caption}`}
+                    title={`${STATUS[p.status] ?? p.status}: ${p.caption}`}
+                    className="pointer-events-auto block w-full rounded border border-border/50 bg-background/80 px-1 py-1 text-left text-[11px] hover:bg-muted">
+                    <span className="flex items-center gap-1 text-[10px] font-medium"><span className={`h-1.5 w-1.5 shrink-0 rounded-full ${DOT[p.status] ?? DOT.draft}`} /><span className="truncate">{STATUS[p.status] ?? p.status}</span></span>
+                    <span className="block truncate">{format(new Date(p.scheduled_at ?? p.published_at!), "HH:mm")} {p.caption}</span>
                   </button>
                 ))}
                 {items.length > 3 && <div className="px-1 text-[10px] text-muted-foreground">+{items.length - 3} more</div>}

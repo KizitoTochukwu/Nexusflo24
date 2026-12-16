@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { format } from "date-fns";
-import { ImagePlus, Loader2, Send, X, Facebook, Instagram, Linkedin, Globe } from "lucide-react";
+import { Clock, ImagePlus, Loader2, Send, X, Facebook, Instagram, Linkedin, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -78,7 +78,9 @@ export function SocialComposer({
   };
 
   const submit = (mode: "draft" | "schedule" | "now") => {
-    if (mode === "now" && !window.confirm(`Publish now to ${networks.filter((n) => !published.has(n)).length} channel(s)? This posts publicly straight away.`)) return;
+    if (mode === "now" && !window.confirm(when
+      ? `You chose ${format(new Date(when), "d MMMM yyyy 'at' HH:mm")} (${TZ}). Publish now ignores that time and posts publicly straight away to ${networks.filter((n) => !published.has(n)).length} channel(s). Publish immediately instead of scheduling?`
+      : `Publish now to ${networks.filter((n) => !published.has(n)).length} channel(s)? This posts publicly straight away.`)) return;
     save.mutate(
       { workspaceId, postId: post?.id, caption, overrides, linkUrl: link, mediaPaths: media, networks, mode, scheduledAt: scheduledIso, timezone: TZ },
       { onSuccess: () => onOpenChange(false) },
@@ -204,6 +206,7 @@ export function SocialComposer({
                 <Label htmlFor="sp-when">Publish time</Label>
                 <Input id="sp-when" type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} />
                 <p className="text-[11px] text-muted-foreground">Time zone: {TZ}</p>
+                {when && <p className="text-xs font-medium text-primary">Choose Schedule to queue this post for the selected time.</p>}
               </div>
             </div>
 
@@ -215,8 +218,8 @@ export function SocialComposer({
 
             <div className="flex flex-wrap justify-end gap-2 border-t pt-4">
               <Button variant="outline" disabled={busy || !networks.length} onClick={() => submit("draft")}>Save draft</Button>
-              <Button variant="outline" disabled={busy || problems.length > 0 || !when} onClick={() => submit("schedule")}>Schedule</Button>
-              <Button className="gap-2" disabled={busy || problems.length > 0} onClick={() => submit("now")}>
+              <Button variant={when ? "default" : "outline"} className="gap-2" disabled={busy || problems.length > 0 || !when} onClick={() => submit("schedule")}><Clock className="h-4 w-4" />Schedule</Button>
+              <Button variant={when ? "outline" : "default"} className="gap-2" disabled={busy || problems.length > 0} onClick={() => submit("now")}>
                 {save.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Publish now
               </Button>
             </div>

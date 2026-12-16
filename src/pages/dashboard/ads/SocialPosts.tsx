@@ -43,8 +43,8 @@ export default function SocialPosts() {
   const workspaceId = useWorkspaceId();
   const { canManage } = useWorkspaceRole();
   const [params, setParams] = useSearchParams();
-  const filter = params.get("view") ?? "upcoming";
   const layout = params.get("layout") ?? "list";
+  const filter = params.get("view") ?? (layout === "calendar" ? "all" : "upcoming");
   const { data: posts = [], isLoading, error } = useSocialPosts(workspaceId);
   const { data: meta } = useMetaPosting(workspaceId);
   const [open, setOpen] = useState(false);
@@ -100,7 +100,11 @@ export default function SocialPosts() {
             <TabsTrigger value="all">All</TabsTrigger>
           </TabsList>
         </Tabs>
-        <Tabs value={layout} onValueChange={(v) => setParam("layout", v)}>
+        <Tabs value={layout} onValueChange={(v) => setParams((p) => {
+          p.set("layout", v);
+          if (v === "calendar") p.set("view", "all");
+          return p;
+        }, { replace: true })}>
           <TabsList>
             <TabsTrigger value="list" className="gap-1.5"><List className="h-3.5 w-3.5" /> List</TabsTrigger>
             <TabsTrigger value="calendar" className="gap-1.5"><CalendarDays className="h-3.5 w-3.5" /> Calendar</TabsTrigger>

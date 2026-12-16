@@ -47,3 +47,8 @@
 - [x] Add explicit style, content and conversion choices to the generation popup
 - [x] Validate and assemble selected preferences server-side
 - [x] Test preference rules, deploy and check desktop/mobile generation (25 tests; live generation 200; unauthenticated 401; no funnel saved or published)
+
+## Social scheduling clarity
+- [ ] Emphasize Schedule and warn before overriding a chosen publish time
+- [ ] Default calendar to all statuses with readable status labels and retain filters
+- [ ] Test safeguards and check signed-in desktop/mobile without publishing
