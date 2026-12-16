@@ -47,6 +47,17 @@ export default function SocialPosts() {
   const filter = params.get("view") ?? (layout === "calendar" ? "all" : "upcoming");
   const { data: posts = [], isLoading, error } = useSocialPosts(workspaceId);
   const { data: meta } = useMetaPosting(workspaceId);
+  const { data: linkedin } = useQuery({
+    queryKey: ["social-linkedin-posting", workspaceId],
+    enabled: !!workspaceId,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("ad_connections").select("status, scopes, is_demo, token_expires_at, last_error")
+        .eq("workspace_id", workspaceId).eq("provider", "linkedin").maybeSingle();
+      if (error) throw error;
+      const expired = data?.token_expires_at && Date.parse(data.token_expires_at) <= Date.now();
+      return { ready: !!data && !data.is_demo && data.status === "connected" && !expired && data.scopes.includes("w_organization_social") };
+    },
+  });
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<SocialPost | null>(null);
   const [initialDate, setInitialDate] = useState<Date | null>(null);
@@ -88,7 +99,7 @@ export default function SocialPosts() {
         {canManage && <Button className="gap-2" onClick={() => openEditor(null)}><Plus className="h-4 w-4" /> New post</Button>}
       </div>
 
-      <ChannelReadiness meta={meta} workspaceId={workspaceId} />
+      <ChannelReadiness meta={meta} linkedInReady={linkedin?.ready ?? false} workspaceId={workspaceId} />
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Tabs value={filter} onValueChange={(v) => setParam("view", v)}>
@@ -144,12 +155,12 @@ export default function SocialPosts() {
         </div>
       )}
 
-      <SocialComposer open={open} onOpenChange={setOpen} workspaceId={workspaceId} post={editing} initialDate={initialDate} linkedInReady={false} />
+      <SocialComposer open={open} onOpenChange={setOpen} workspaceId={workspaceId} post={editing} initialDate={initialDate} linkedInReady={linkedin?.ready ?? false} />
     </div>
   );
 }
 
-function ChannelReadiness({ meta, workspaceId }: { meta?: { state: "missing" | "reconnect" | "ready"; error: string | null }; workspaceId: string }) {
+function ChannelReadiness({ meta, linkedInReady, workspaceId }: { meta?: { state: "missing" | "reconnect" | "ready"; error: string | null }; linkedInReady: boolean; workspaceId: string }) {
   if (!meta) return null;
   const accounts = `/dashboard/${workspaceId}/ads/accounts`;
   const rows = [
@@ -158,7 +169,7 @@ function ChannelReadiness({ meta, workspaceId }: { meta?: { state: "missing" | "
       ok: meta.state === "ready",
       text: meta.state === "ready" ? "Ready to post" : meta.state === "missing" ? "Connect Meta to post" : "Reconnect Meta to allow posting",
     },
-    { name: "LinkedIn", ok: false, text: "Posting not connected yet — LinkedIn posts will show as failed" },
+    { name: "LinkedIn", ok: linkedInReady, text: linkedInReady ? "Ready for scheduled Page posts" : "Connect or replace your Page token to publish" },
   ];
   return (
     <Card className="border-border/60">
@@ -169,7 +180,7 @@ function ChannelReadiness({ meta, workspaceId }: { meta?: { state: "missing" | "
             <span className="font-medium">{r.name}:</span> <span className="text-muted-foreground">{r.text}</span>
           </span>
         ))}
-        {meta.state !== "ready" && (
+        {(meta.state !== "ready" || !linkedInReady) && (
           <Button asChild size="sm" variant="outline" className="ml-auto h-7 text-xs"><Link to={accounts}>Connected accounts</Link></Button>
         )}
       </CardContent>

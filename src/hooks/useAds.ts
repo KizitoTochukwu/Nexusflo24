@@ -161,7 +161,7 @@ export function useAdConnections(workspaceId: string) {
     queryFn: async () => {
       const { data, error } = await db
         .from("ad_connections")
-        .select("*")
+        .select("id,workspace_id,provider,status,business_name,external_business_id,scopes,token_expires_at,last_sync_at,last_error,is_demo,created_at,updated_at")
         .eq("workspace_id", workspaceId);
       if (error) return soft<AdConnection[]>([])(error);
       return (data ?? []) as AdConnection[];
@@ -347,6 +347,7 @@ export function useDisconnectAdConnection() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["ad-connections"] });
       toast.success("Account disconnected");
+      qc.invalidateQueries({ queryKey: ["social-linkedin-posting"] });
     },
     onError: (e: any) => toast.error(e.message || "Could not disconnect"),
   });

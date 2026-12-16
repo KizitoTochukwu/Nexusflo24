@@ -32,7 +32,7 @@
 - [x] Click calendar dates to create posts with the selected date pre-filled (nine tests passed; desktop/mobile checked without saving or publishing)
 - [x] Phase 1: rename to Social & Ads, add campaign/metrics/attribution/social post storage, real Social Posts, Paid Campaigns and Lead Attribution screens, safe sample data
 - [x] Phase 2: composer (images, per-channel captions, previews), calendar, publish now/schedule/edit/cancel, per-network retry, scheduled publisher for Facebook and Instagram
-- [ ] LinkedIn Page posting (waits on LinkedIn Community Management API approval for the NexusFlo24 app)
+- [x] LinkedIn Page posting via workspace Page ID/token connection (requires the user's LinkedIn publishing permissions; real connection and publication still pending)
 - [ ] Meta posting permissions (pages_manage_posts, instagram_content_publish) need Meta App Review before ordinary subscribers can post
 - [x] Phase 3: guided Meta traffic campaign builder with spend review/launch approval, pause/resume/budget changes, 6-hourly live Meta sync, UTM lead attribution and cost per enquiry
 - [ ] Live test of launch and sync on a real ad account (waits on reconnecting Meta with ad management permission; Meta App Review for ads_management before ordinary subscribers)
@@ -52,3 +52,9 @@
 - [x] Emphasize Schedule and warn before overriding a chosen publish time
 - [x] Default calendar to all statuses with readable status labels and retain filters
 - [x] Test safeguards and check signed-in desktop/mobile without publishing (16 tests passed; build OK; no post saved or published)
+
+## LinkedIn Page connection
+- [x] Add secure workspace Page ID/token connection and permission verification
+- [x] Wire text, image and video posting into immediate and scheduled publishing
+- [x] Test permissions, publishing and signed-in connection screen; deploy functions (32 tests passed; build OK; desktop/mobile checked; unrelated workspace rejected with 403)
+- [ ] Connect the real Page and confirm a real publication (waiting on secure credential entry and user-approved post)

@@ -26,6 +26,7 @@ import { usePipelines } from "@/hooks/useDeals";
 import { AD_PROVIDER_LIST, type AdProvider } from "@/lib/ads/constants";
 import { StatusPill } from "@/components/ads/AdsPrimitives";
 import ConnectAccountDialog from "@/components/ads/ConnectAccountDialog";
+import LinkedInPageDialog from "@/components/ads/LinkedInPageDialog";
 
 export default function AdsAccounts() {
   const workspaceId = useWorkspaceId();
@@ -88,7 +89,7 @@ export default function AdsAccounts() {
         {AD_PROVIDER_LIST.map((meta) => {
           const connection = connections.find((c) => c.provider === meta.id);
           const linked = accounts.filter((a) => a.provider === meta.id);
-          const status = connection?.status ?? "disconnected";
+          const status = meta.id === "linkedin" && connection?.is_demo ? "disconnected" : connection?.status ?? "disconnected";
 
           return (
             <Card key={meta.id} className="flex flex-col border-border/60 shadow-sm">
@@ -99,8 +100,8 @@ export default function AdsAccounts() {
                       <Plug className="h-4 w-4" style={{ color: meta.color }} />
                     </span>
                     <div>
-                      <CardTitle className="text-base">{meta.label}</CardTitle>
-                      <CardDescription className="text-xs">{meta.subChannels.join(" · ")}</CardDescription>
+                      <CardTitle className="text-base">{meta.id === "linkedin" ? "LinkedIn Page" : meta.label}</CardTitle>
+                      <CardDescription className="text-xs">{meta.id === "linkedin" ? "Organic posts · Scheduling" : meta.subChannels.join(" · ")}</CardDescription>
                     </div>
                   </div>
                   <StatusPill status={status} />
@@ -108,17 +109,18 @@ export default function AdsAccounts() {
               </CardHeader>
 
               <CardContent className="flex flex-1 flex-col gap-3">
-                <p className="text-sm text-muted-foreground">{meta.blurb}</p>
+                <p className="text-sm text-muted-foreground">{meta.id === "linkedin" ? "Publish text, images and videos to your company Page automatically at the scheduled time. Paid ads are separate and are not enabled here." : meta.blurb}</p>
 
                 <dl className="space-y-1.5 text-sm">
                   <Row label="Business" value={connection?.business_name || "Not connected"} />
-                  <Row
+                  {meta.id === "linkedin" ? <Row label="Page ID" value={connection?.external_business_id || "Not connected"} /> : <Row
                     label="Last sync"
                     value={connection?.last_sync_at ? `${formatDistanceToNow(new Date(connection.last_sync_at))} ago` : "Never"}
-                  />
-                  <Row label="Linked ad accounts" value={String(linked.length)} />
+                  />}
+                  {meta.id !== "linkedin" && <Row label="Linked ad accounts" value={String(linked.length)} />}
                 </dl>
 
+                {meta.id === "linkedin" && connection?.is_demo && <p className="text-xs text-muted-foreground">Sample connection only — connect your real Page to publish.</p>}
                 {connection?.last_error && status === "needs_attention" && (
                   <p className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-2 text-xs text-amber-700">
                     {connection.last_error}
@@ -134,7 +136,7 @@ export default function AdsAccounts() {
                   >
                     {status === "connected" ? "Manage connection" : status === "needs_attention" ? "Reconnect" : "Connect account"}
                   </Button>
-                  <Button
+                  {meta.id !== "linkedin" && <Button
                     size="sm"
                     variant="ghost"
                     className="gap-1.5"
@@ -142,7 +144,7 @@ export default function AdsAccounts() {
                     onClick={() => sync.mutate({ workspaceId, provider: meta.id })}
                   >
                     <RefreshCw className={`h-3.5 w-3.5 ${sync.isPending ? "animate-spin" : ""}`} /> Sync now
-                  </Button>
+                  </Button>}
                   {connection && status !== "disconnected" && (
                     <Button size="sm" variant="ghost" className="text-destructive" disabled={!canManage} onClick={() => disconnect.mutate(connection.id)}>
                       Disconnect
@@ -244,7 +246,8 @@ export default function AdsAccounts() {
         tokens stay encrypted on the server.
       </p>
 
-      {dialogProvider && (
+      {dialogProvider === "linkedin" && <LinkedInPageDialog open onOpenChange={(v) => !v && setDialogProvider(null)} workspaceId={workspaceId} />}
+      {dialogProvider && dialogProvider !== "linkedin" && (
         <ConnectAccountDialog
           provider={dialogProvider}
           open={!!dialogProvider}

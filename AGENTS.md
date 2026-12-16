@@ -1,5 +1,7 @@
 # Architecture rules
 
+- LinkedIn organic publishing uses a workspace-encrypted Page token in `ad_connections`, verified through a non-public image-upload initialization; both immediate and scheduled publishing share `linkedinPublish.ts`, never the platform personal-profile token.
+
 - Social calendar date shortcuts pass a browser-local date into the composer only for new posts; existing post times take precedence, and creation remains restricted to workspace managers.
 - Social calendar defaults to all statuses while preserving explicit filters; a selected composer time emphasizes Schedule and immediate publishing requires confirmation that it overrides that time, avoiding accidental sends.
 

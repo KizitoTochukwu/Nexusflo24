@@ -61,6 +61,7 @@ export function SocialComposer({
   const { data: urls = {} } = useSocialMediaUrls(media);
   const scheduledIso = when ? new Date(when).toISOString() : null;
   const problems = validateSocialPost({ caption, overrides, networks, hasImage: media.length > 0, scheduledAt: scheduledIso });
+  if (networks.includes("linkedin") && !published.has("linkedin") && !linkedInReady) problems.push("Connect your LinkedIn Page in Connected Accounts before scheduling or publishing. You can still save a draft.");
   const busy = save.isPending || uploading;
 
   const onFile = async (f: File | undefined) => {
@@ -78,6 +79,7 @@ export function SocialComposer({
   };
 
   const submit = (mode: "draft" | "schedule" | "now") => {
+    if (mode !== "draft" && problems.length) return;
     if (mode === "now" && !window.confirm(when
       ? `You chose ${format(new Date(when), "d MMMM yyyy 'at' HH:mm")} (${TZ}). Publish now ignores that time and posts publicly straight away to ${networks.filter((n) => !published.has(n)).length} channel(s). Publish immediately instead of scheduling?`
       : `Publish now to ${networks.filter((n) => !published.has(n)).length} channel(s)? This posts publicly straight away.`)) return;

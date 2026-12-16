@@ -2,6 +2,7 @@
 // Each destination is claimed atomically before calling the provider, so a retry or a
 // parallel cron run can never post the same destination twice.
 import { decryptMeta } from "./meta-crypto.ts";
+import { LinkedInError, publishLinkedIn } from "./linkedinPublish.ts";
 
 const GRAPH = "https://graph.facebook.com/v22.0";
 const MEDIA_BUCKET = "social-media";
@@ -177,7 +178,8 @@ export async function publishDestination(admin: Admin, dest: DestinationRow) {
     if (!post || post.status === "cancelled") throw new PublishError("This post was cancelled.");
     let result;
     if (dest.network === "facebook" || dest.network === "instagram") result = await publishMeta(admin, post, dest);
-    else throw new PublishError("LinkedIn Page posting isn't connected yet. This channel will be enabled once LinkedIn approves NexusFlo24's posting access.");
+    else if (dest.network === "linkedin") result = await publishLinkedIn(admin, post, dest);
+    else throw new PublishError("This publishing channel is not supported.");
     await admin.from("social_post_destinations").update({
       status: "published", published_at: now(), last_error: null, updated_at: now(), ...result,
     }).eq("id", dest.id);
@@ -187,6 +189,9 @@ export async function publishDestination(admin: Admin, dest: DestinationRow) {
     await admin.from("social_post_destinations").update({ status: "failed", last_error: message, updated_at: now() }).eq("id", dest.id);
     if (e instanceof PublishError && e.needsReconnect) {
       await admin.from("ad_connections").update({ last_error: message }).eq("workspace_id", dest.workspace_id).eq("provider", "meta");
+    }
+    if (e instanceof LinkedInError && e.needsReconnect) {
+      await admin.from("ad_connections").update({ status: "needs_attention", last_error: message, updated_at: now() }).eq("workspace_id", dest.workspace_id).eq("provider", "linkedin");
     }
     return "failed";
   } finally {

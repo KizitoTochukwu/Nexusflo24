@@ -43,4 +43,21 @@ describe("Social scheduling intent", () => {
     fireEvent.click(screen.getByRole("button", { name: "Schedule" }));
     expect(mutate).not.toHaveBeenCalled();
   });
+  it("keeps disconnected LinkedIn as draft-only", () => {
+    composer();
+    fireEvent.click(screen.getByRole("checkbox", { name: /LinkedIn Page/ }));
+    expect(screen.getByRole("button", { name: "Schedule" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Publish now" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Save draft" }));
+    expect(mutate).toHaveBeenCalledWith(expect.objectContaining({ mode: "draft", networks: ["facebook", "linkedin"] }), expect.any(Object));
+  });
+  it("schedules a connected LinkedIn Page with no manual publish", () => {
+    render(<SocialComposer open onOpenChange={vi.fn()} workspaceId="workspace" post={null} linkedInReady initialDate={new Date(2099, 11, 24)} />);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Instagram" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Facebook Page" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "LinkedIn Page" }));
+    fireEvent.change(screen.getByLabelText("Caption"), { target: { value: "LinkedIn workshop" } });
+    fireEvent.click(screen.getByRole("button", { name: "Schedule" }));
+    expect(mutate).toHaveBeenCalledWith(expect.objectContaining({ mode: "schedule", networks: ["linkedin"] }), expect.any(Object));
+  });
 });
