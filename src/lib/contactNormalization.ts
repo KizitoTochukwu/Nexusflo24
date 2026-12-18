@@ -37,9 +37,9 @@ export type ContactMatchKey = (typeof CONTACT_MATCH_ORDER)[number];
 
 /** Decides which identifiers a payload can match on, in priority order. */
 export function matchKeysFor(payload: {
-  externalId?: string | null;
-  email?: string | null;
-  phone?: string | null;
+  externalId?: string | null | undefined;
+  email?: string | null | undefined;
+  phone?: string | null | undefined;
 }): ContactMatchKey[] {
   const keys: ContactMatchKey[] = [];
   if (payload.externalId?.trim()) keys.push("external_id");

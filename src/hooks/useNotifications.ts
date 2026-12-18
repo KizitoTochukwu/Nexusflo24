@@ -177,7 +177,7 @@ export function useNotificationWatcher() {
   useEffect(() => {
     if (!notifications || notifications.length === 0) return;
 
-    const latestTs = notifications[0].created_at;
+    const latestTs = notifications[0]!.created_at;
 
     // First mount — seed the ref without firing
     if (lastSeenRef.current === null) {

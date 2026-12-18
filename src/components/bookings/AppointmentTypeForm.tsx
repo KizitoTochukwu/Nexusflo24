@@ -20,8 +20,8 @@ const NONE = "__none__";
 interface Props {
   workspaceId: string;
   pages: BookingPage[];
-  initial?: Partial<AppointmentType>;
-  loading?: boolean;
+  initial?: Partial<AppointmentType> | undefined;
+  loading?: boolean | undefined;
   onSubmit: (values: Partial<AppointmentType>) => void;
 }
 
@@ -77,7 +77,7 @@ export default function AppointmentTypeForm({ workspaceId, pages, initial, loadi
   const removeReminder = (i: number) => set("reminder_sequence", reminders.filter((_, idx) => idx !== i) as any);
 
   const handleSubmit = (publish: boolean) => {
-    onSubmit({ ...v, workspace_id: workspaceId, is_published: publish ? true : v.is_published });
+    onSubmit({ ...v, workspace_id: workspaceId, ...(publish ? { is_published: true } : {}) });
   };
 
   return (
@@ -156,15 +156,15 @@ export default function AppointmentTypeForm({ workspaceId, pages, initial, loadi
 
         <TabsContent value="scheduling" className="mt-4 space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <NumberField label="Duration (minutes)" value={v.duration_minutes} onChange={(n) => set("duration_minutes", n)} />
-            <NumberField label="Slot interval (minutes)" value={v.slot_interval_minutes} onChange={(n) => set("slot_interval_minutes", n)} />
-            <NumberField label="Buffer before (minutes)" value={v.buffer_before_minutes} onChange={(n) => set("buffer_before_minutes", n)} />
-            <NumberField label="Buffer after (minutes)" value={v.buffer_after_minutes} onChange={(n) => set("buffer_after_minutes", n)} />
-            <NumberField label="Minimum notice (minutes)" value={v.min_notice_minutes} onChange={(n) => set("min_notice_minutes", n)} />
-            <NumberField label="Bookable days ahead" value={v.max_days_ahead} onChange={(n) => set("max_days_ahead", n)} />
+            <NumberField label="Duration (minutes)" value={v.duration_minutes} onChange={(n) => set("duration_minutes", n!)} />
+            <NumberField label="Slot interval (minutes)" value={v.slot_interval_minutes} onChange={(n) => set("slot_interval_minutes", n!)} />
+            <NumberField label="Buffer before (minutes)" value={v.buffer_before_minutes} onChange={(n) => set("buffer_before_minutes", n!)} />
+            <NumberField label="Buffer after (minutes)" value={v.buffer_after_minutes} onChange={(n) => set("buffer_after_minutes", n!)} />
+            <NumberField label="Minimum notice (minutes)" value={v.min_notice_minutes} onChange={(n) => set("min_notice_minutes", n!)} />
+            <NumberField label="Bookable days ahead" value={v.max_days_ahead} onChange={(n) => set("max_days_ahead", n!)} />
             <NumberField label="Max bookings per day (blank = unlimited)" value={v.max_per_day ?? undefined} allowEmpty onChange={(n) => set("max_per_day", (n ?? null) as any)} />
             {v.kind === "group" && (
-              <NumberField label="Capacity (guests per slot)" value={v.capacity} onChange={(n) => set("capacity", n)} />
+              <NumberField label="Capacity (guests per slot)" value={v.capacity} onChange={(n) => set("capacity", n!)} />
             )}
           </div>
           <div className="space-y-1.5">
@@ -293,9 +293,9 @@ export default function AppointmentTypeForm({ workspaceId, pages, initial, loadi
 
         <TabsContent value="policies" className="mt-4 space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <NumberField label="Cancellation cut-off (minutes before)" value={v.cancel_cutoff_minutes} onChange={(n) => set("cancel_cutoff_minutes", n)} />
-            <NumberField label="Reschedule cut-off (minutes before)" value={v.reschedule_cutoff_minutes} onChange={(n) => set("reschedule_cutoff_minutes", n)} />
-            <NumberField label="Maximum reschedules" value={v.max_reschedules} onChange={(n) => set("max_reschedules", n)} />
+            <NumberField label="Cancellation cut-off (minutes before)" value={v.cancel_cutoff_minutes} onChange={(n) => set("cancel_cutoff_minutes", n!)} />
+            <NumberField label="Reschedule cut-off (minutes before)" value={v.reschedule_cutoff_minutes} onChange={(n) => set("reschedule_cutoff_minutes", n!)} />
+            <NumberField label="Maximum reschedules" value={v.max_reschedules} onChange={(n) => set("max_reschedules", n!)} />
           </div>
           <label className="flex items-center justify-between rounded-xl border border-border/60 p-3">
             <span className="text-sm">
@@ -335,7 +335,7 @@ export default function AppointmentTypeForm({ workspaceId, pages, initial, loadi
 }
 
 function NumberField({ label, value, onChange, allowEmpty }: {
-  label: string; value?: number; onChange: (n: number | undefined) => void; allowEmpty?: boolean;
+  label: string; value?: number | undefined; onChange: (n: number | undefined) => void; allowEmpty?: boolean | undefined;
 }) {
   return (
     <div className="space-y-1.5">

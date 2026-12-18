@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowRight, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,7 @@ export default function ProductCard({
   onConfigure,
 }: {
   product: StoreProduct;
-  onConfigure?: (product: StoreProduct) => void;
+  onConfigure?: ((product: StoreProduct) => void) | undefined;
 }) {
   const { format } = useStorePrice();
 

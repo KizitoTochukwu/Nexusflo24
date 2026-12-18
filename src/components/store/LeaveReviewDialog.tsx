@@ -16,7 +16,7 @@ interface Props {
   productSlug: string;
   projectId: string;
   productName: string;
-  defaultName?: string;
+  defaultName?: string | undefined;
 }
 
 export default function LeaveReviewDialog({

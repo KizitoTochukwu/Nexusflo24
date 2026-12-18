@@ -36,21 +36,21 @@ function defaultsEditorFields(action: string, defaults: Record<string, unknown>,
     case "send_email":
       return (
         <div className="grid gap-2">
-          <Input placeholder="Subject" value={(defaults.subject as string) || ""} onChange={(e) => set("subject", e.target.value)} />
-          <Textarea placeholder="Message body (optional, supports {{first_name}})" value={(defaults.message as string) || ""} onChange={(e) => set("message", e.target.value)} className="min-h-[80px]" />
+          <Input placeholder="Subject" value={(defaults["subject"] as string) || ""} onChange={(e) => set("subject", e.target.value)} />
+          <Textarea placeholder="Message body (optional, supports {{first_name}})" value={(defaults["message"] as string) || ""} onChange={(e) => set("message", e.target.value)} className="min-h-[80px]" />
         </div>
       );
     case "send_whatsapp":
     case "send_sms":
       return (
-        <Textarea placeholder="Message body (supports {{first_name}})" value={(defaults.message as string) || ""} onChange={(e) => set("message", e.target.value)} className="min-h-[70px]" />
+        <Textarea placeholder="Message body (supports {{first_name}})" value={(defaults["message"] as string) || ""} onChange={(e) => set("message", e.target.value)} className="min-h-[70px]" />
       );
     case "add_tag":
     case "remove_tag":
-      return <Input placeholder="Tag name" value={(defaults.tag as string) || ""} onChange={(e) => set("tag", e.target.value)} />;
+      return <Input placeholder="Tag name" value={(defaults["tag"] as string) || ""} onChange={(e) => set("tag", e.target.value)} />;
     case "update_status":
       return (
-        <Select value={(defaults.new_status as string) || ""} onValueChange={(v) => set("new_status", v)}>
+        <Select value={(defaults["new_status"] as string) || ""} onValueChange={(v) => set("new_status", v)}>
           <SelectTrigger><SelectValue placeholder="Pipeline stage" /></SelectTrigger>
           <SelectContent>
             {PIPELINE_STAGES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
@@ -58,7 +58,7 @@ function defaultsEditorFields(action: string, defaults: Record<string, unknown>,
         </Select>
       );
     case "notify_sales":
-      return <Input placeholder="Note for sales (optional)" value={(defaults.message as string) || ""} onChange={(e) => set("message", e.target.value)} />;
+      return <Input placeholder="Note for sales (optional)" value={(defaults["message"] as string) || ""} onChange={(e) => set("message", e.target.value)} />;
     default:
       return null;
   }
@@ -102,7 +102,7 @@ export default function AdminSmartActions() {
     if (to < 0 || to >= draft.length) return;
     const next = [...draft];
     const [m] = next.splice(from, 1);
-    next.splice(to, 0, m);
+    next.splice(to, 0, m!);
     setDraft(next);
   };
 

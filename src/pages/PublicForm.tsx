@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams, useSearchParams } from "react-router-dom";
+import { useParams, useSearchParams } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import PublicFormRenderer from "@/components/forms/PublicFormRenderer";
 import type { FormRecord } from "@/hooks/useForms";

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams } from "@/lib/router-compat";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -443,7 +443,7 @@ export default function CfCampaign() {
               disabled={action.isPending}
               onClick={async () => {
                 const ids = Object.keys(enrolPick).filter((k) => enrolPick[k]);
-                if (!ids.length) return toast.error("Select at least one prospect");
+                if (!ids.length) { toast.error("Select at least one prospect"); return; }
                 const res: any = await runAction({ action: "enrol", contact_ids: ids });
                 toast.success(`Enrolled ${res.added} prospects (${res.skipped?.length ?? 0} skipped)`);
                 setEnrolPick({});

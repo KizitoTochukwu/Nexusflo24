@@ -92,22 +92,22 @@ async function publishMeta(admin: Admin, post: any, dest: DestinationRow) {
   if (!page) throw new PublishError("No Instagram professional account is linked to your Facebook Pages.", true);
   const paths: string[] = post.media_urls ?? [];
   const media = await signedMedia(admin, paths);
-  const isVideo = paths.length > 0 && /\.(mp4|mov)$/i.test(paths[0]);
+  const isVideo = paths.length > 0 && /\.(mp4|mov)$/i.test(paths[0]!);
   const caption = captionFor(post, dest);
 
   if (dest.network === "facebook") {
     const message = post.link_url && media.length ? `${caption}\n\n${post.link_url}` : caption;
     if (media.length && isVideo) {
-      const r = await graph(`${page.id}/videos`, { file_url: media[0], description: message, access_token: page.access_token }, "POST");
+      const r = await graph(`${page.id}/videos`, { file_url: media[0]!, description: message, access_token: page.access_token }, "POST");
       return { external_post_id: r.id, external_url: `https://www.facebook.com/${r.id}`, target_id: page.id, target_name: page.name };
     }
     if (media.length) {
-      const r = await graph(`${page.id}/photos`, { url: media[0], caption: message, access_token: page.access_token }, "POST");
+      const r = await graph(`${page.id}/photos`, { url: media[0]!, caption: message, access_token: page.access_token }, "POST");
       const id = r.post_id || r.id;
       return { external_post_id: id, external_url: `https://www.facebook.com/${id}`, target_id: page.id, target_name: page.name };
     }
     const params: Record<string, string> = { message, access_token: page.access_token };
-    if (post.link_url) params.link = post.link_url;
+    if (post.link_url) params["link"] = post.link_url;
     const r = await graph(`${page.id}/feed`, params, "POST");
     return { external_post_id: r.id, external_url: `https://www.facebook.com/${r.id}`, target_id: page.id, target_name: page.name };
   }
@@ -116,8 +116,8 @@ async function publishMeta(admin: Admin, post: any, dest: DestinationRow) {
   const ig = page.instagram_business_account!;
   if (!media.length) throw new PublishError("Instagram needs an image or video. Add one to this post and retry Instagram.");
   const container = await graph(`${ig.id}/media`, isVideo
-    ? { media_type: "REELS", video_url: media[0], caption, share_to_feed: "true", access_token: page.access_token }
-    : { image_url: media[0], caption, access_token: page.access_token }, "POST");
+    ? { media_type: "REELS", video_url: media[0]!, caption, share_to_feed: "true", access_token: page.access_token }
+    : { image_url: media[0]!, caption, access_token: page.access_token }, "POST");
   // Videos take longer for Instagram to process than images.
   const tries = isVideo ? 40 : 6;
   let ready = false;
@@ -164,7 +164,7 @@ export async function rollupPost(admin: Admin, postId: string) {
   else if (s.includes("published")) status = "partially_published";
   else if (s.every((x: string) => x === "failed")) status = "failed";
   const patch: Record<string, unknown> = { status, updated_at: new Date().toISOString() };
-  if (status === "published" || status === "partially_published") patch.published_at = new Date().toISOString();
+  if (status === "published" || status === "partially_published") patch["published_at"] = new Date().toISOString();
   await admin.from("social_posts").update(patch).eq("id", postId);
 }
 

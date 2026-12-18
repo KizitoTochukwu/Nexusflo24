@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "@/lib/router-compat";
 import {
   ArrowLeft, ArrowRight, Check, CircleAlert, History, RotateCcw, Save, Sparkles,
 } from "lucide-react";
@@ -221,9 +221,9 @@ export default function VoiceAssistantEditor() {
 
         {/* Step body */}
         <div className="space-y-4">
-          <VoiceSection title={`${stepIndex + 1}. ${step.title}`} description={step.description}>
+          <VoiceSection title={`${stepIndex + 1}. ${step!.title}`} description={step!.description}>
             <div className="space-y-4">
-              {step.key === "identity" && (
+              {step!.key === "identity" && (
                 <>
                   <Field label="Assistant name" hint="Only you see this.">
                     <Input value={name} onChange={(e) => { setName(e.target.value); setDirty(true); }} placeholder="Front desk receptionist" />
@@ -237,7 +237,7 @@ export default function VoiceAssistantEditor() {
                 </>
               )}
 
-              {step.key === "voice" && (
+              {step!.key === "voice" && (
                 <>
                   <Field label="Language">
                     <Choice value={config.language} onChange={(v) => patch({ language: v })} options={VOICE_LANGUAGES} />
@@ -261,7 +261,7 @@ export default function VoiceAssistantEditor() {
                 </>
               )}
 
-              {step.key === "greeting" && (
+              {step!.key === "greeting" && (
                 <>
                   <Field label="Opening line" hint="The first thing every caller hears.">
                     <Textarea rows={3} value={config.greeting} onChange={(e) => patch({ greeting: e.target.value })}
@@ -276,7 +276,7 @@ export default function VoiceAssistantEditor() {
                 </>
               )}
 
-              {step.key === "persona" && (
+              {step!.key === "persona" && (
                 <>
                   <Field label="Tone and manner">
                     <Textarea rows={4} value={config.persona} onChange={(e) => patch({ persona: e.target.value })} />
@@ -288,7 +288,7 @@ export default function VoiceAssistantEditor() {
                 </>
               )}
 
-              {step.key === "availability" && (
+              {step!.key === "availability" && (
                 <>
                   <Field label="When does it answer?">
                     <Choice
@@ -348,7 +348,7 @@ export default function VoiceAssistantEditor() {
                 </>
               )}
 
-              {step.key === "services" && (
+              {step!.key === "services" && (
                 <>
                   <Field label="Services it can discuss">
                     <ChipListEditor value={config.services} onChange={(v) => patch({ services: v })}
@@ -360,14 +360,14 @@ export default function VoiceAssistantEditor() {
                 </>
               )}
 
-              {step.key === "intake" && (
+              {step!.key === "intake" && (
                 <Field label="Details to capture from every caller">
                   <ChipListEditor value={config.intakeQuestions} onChange={(v) => patch({ intakeQuestions: v })}
                     placeholder="e.g. Postcode" emptyHint="Add at least one detail." />
                 </Field>
               )}
 
-              {step.key === "booking" && (
+              {step!.key === "booking" && (
                 <>
                   <Toggle label="Can book appointments" hint="It checks your real availability before offering a time."
                     checked={config.bookingEnabled} onChange={(v) => patch({ bookingEnabled: v })} />
@@ -435,7 +435,7 @@ export default function VoiceAssistantEditor() {
                 </>
               )}
 
-              {step.key === "transfer" && (
+              {step!.key === "transfer" && (
                 <>
                   <Toggle label="Can transfer to a person" checked={config.transferEnabled}
                     onChange={(v) => patch({ transferEnabled: v })} />
@@ -464,7 +464,7 @@ export default function VoiceAssistantEditor() {
               )}
 
 
-              {step.key === "crm" && (
+              {step!.key === "crm" && (
                 <>
                   <Field label="Pipeline">
                     <Choice
@@ -495,7 +495,7 @@ export default function VoiceAssistantEditor() {
                 </>
               )}
 
-              {step.key === "compliance" && (
+              {step!.key === "compliance" && (
                 <>
                   <Toggle
                     label="Record calls for this assistant"
@@ -517,7 +517,7 @@ export default function VoiceAssistantEditor() {
                 </>
               )}
 
-              {step.key === "review" && (
+              {step!.key === "review" && (
                 <div className="space-y-4">
                   <div className="space-y-2">
                     {checks.map((c) => (
@@ -638,7 +638,7 @@ export default function VoiceAssistantEditor() {
   );
 }
 
-function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+function Field({ label, hint, children }: { label: string; hint?: string | undefined; children: React.ReactNode }) {
   return (
     <div className="space-y-1.5">
       <Label>{label}</Label>
@@ -650,7 +650,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 
 function Toggle({
   label, hint, checked, onChange,
-}: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void }) {
+}: { label: string; hint?: string | undefined; checked: boolean; onChange: (v: boolean) => void }) {
   return (
     <div className="flex items-start justify-between gap-3 rounded-xl border p-3">
       <div>

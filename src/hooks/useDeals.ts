@@ -13,8 +13,8 @@ export type Pipeline = {
   position: number;
   created_at: string;
   updated_at: string;
-  reference_number?: string | null;
-  priority?: string | null;
+  reference_number?: string | null | undefined;
+  priority?: string | null | undefined;
 };
 
 export type PipelineStage = {
@@ -54,9 +54,9 @@ export type Deal = {
 };
 
 export type DealFilters = {
-  search?: string;
-  owner_user_id?: string;
-  status?: string;
+  search?: string | undefined;
+  owner_user_id?: string | undefined;
+  status?: string | undefined;
 };
 
 /** Loads the workspace pipelines, creating the default one on first use. */
@@ -146,7 +146,7 @@ export function useDealStageHistory(dealId?: string) {
 }
 
 
-export function useDeals(workspaceId: string, pipelineId?: string, filters: DealFilters = {}) {
+export function useDeals(workspaceId: string, pipelineId?: string | undefined, filters: DealFilters = {}) {
   return useQuery({
     queryKey: ["crm-deals", workspaceId, pipelineId, filters],
     queryFn: async () => {
@@ -236,7 +236,7 @@ export function useUpdateDeal() {
   const { user } = useAuth();
 
   return useMutation({
-    mutationFn: async ({ id, prev, silent, ...updates }: Partial<Deal> & { id: string; prev?: Deal; silent?: boolean }) => {
+    mutationFn: async ({ id, prev, silent, ...updates }: Partial<Deal> & { id: string; prev?: Deal | undefined; silent?: boolean | undefined }) => {
       const { data, error } = await supabase
         .from("crm_deals" as any)
         .update(updates as any)

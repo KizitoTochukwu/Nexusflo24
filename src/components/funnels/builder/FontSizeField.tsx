@@ -9,15 +9,15 @@ interface FontSizeFieldProps {
   value: string;
   onChange: (next: string) => void;
   /** Preset map: label → CSS size string */
-  presets?: { label: string; value: string }[];
+  presets?: { label: string; value: string }[] | undefined;
   /** Step amount when using +/- buttons (in px). Default: 2 */
-  step?: number;
+  step?: number | undefined;
   /** Min px value. Default: 8 */
-  min?: number;
+  min?: number | undefined;
   /** Max px value. Default: 200 */
-  max?: number;
+  max?: number | undefined;
   /** Default fallback when value is empty and user clicks +/-. Default: 16 */
-  fallbackPx?: number;
+  fallbackPx?: number | undefined;
 }
 
 /**
@@ -28,7 +28,7 @@ function parseSize(value: string): { num: number; unit: string } | null {
   if (!value) return null;
   const m = value.trim().match(/^(-?\d*\.?\d+)\s*(px|rem|em|%|vw|vh)?$/i);
   if (!m) return null;
-  const num = parseFloat(m[1]);
+  const num = parseFloat(m[1]!);
   if (isNaN(num)) return null;
   return { num, unit: (m[2] || "px").toLowerCase() };
 }

@@ -1,4 +1,4 @@
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link } from "@/lib/router-compat";
 import DOMPurify from "dompurify";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -206,12 +206,12 @@ const BlogArticle = () => {
           {article.category}
         </Badge>
 
-        <h1 className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-foreground leading-[1.15] tracking-tight mb-5">
+        <h1 className="text-3xl md:text-4xl md:leading-10 lg:text-5xl lg:leading-none font-extrabold text-foreground leading-[1.15] tracking-tight mb-5">
           {article.title}
         </h1>
 
         {article.excerpt && (
-          <p className="text-base md:text-lg text-muted-foreground leading-relaxed mb-6">
+          <p className="text-base md:text-lg md:leading-7 text-muted-foreground leading-relaxed mb-6">
             {article.excerpt}
           </p>
         )}

@@ -119,9 +119,9 @@ export function useCreateFunnel() {
     mutationFn: async (input: {
       workspace_id: string;
       name: string;
-      description?: string;
+      description?: string | undefined;
       objective: string;
-      steps: { step_type: string; page_content?: Record<string, unknown> }[];
+      steps: { step_type: string; page_content?: Record<string, unknown> | undefined }[];
     }) => {
       // Check funnel limit
       const { count } = await supabase
@@ -173,7 +173,7 @@ export function useUpdateFunnel() {
     }: Partial<Funnel> & {
       id: string;
       workspace_id: string;
-      steps?: { step_type: string; page_content?: Record<string, unknown> }[];
+      steps?: { step_type: string; page_content?: Record<string, unknown> | undefined }[] | undefined;
     }) => {
       // Only call update if there are actual field changes
       const hasFieldUpdates = Object.keys(updates).length > 0;

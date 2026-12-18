@@ -35,14 +35,14 @@ describe("LinkedIn workspace Page publishing", () => {
     fetchMock.mockResolvedValue(response({ value: { image: "urn:li:image:test", uploadUrl: "https://www.linkedin.com/upload" } }));
     await verifyLinkedInPage("fixture-only", "123");
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock.mock.calls[0][0]).toContain("images?action=initializeUpload");
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ initializeUploadRequest: { owner: "urn:li:organization:123" } });
+    expect(fetchMock.mock.calls[0]![0]).toContain("images?action=initializeUpload");
+    expect(JSON.parse(fetchMock.mock.calls[0]![1].body)).toEqual({ initializeUploadRequest: { owner: "urn:li:organization:123" } });
   });
   it("publishes with Page author, caption override, link and confirmed remote ID", async () => {
     fetchMock.mockResolvedValue(response({}, 201, { "x-restli-id": "urn:li:share:123" }));
     const result = await publishLinkedIn(admin(), post, dest);
     expect(result.external_post_id).toBe("urn:li:share:123");
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ author: "urn:li:organization:123", commentary: "Page caption\n\nhttps://nexusflo24.com", lifecycleState: "PUBLISHED" });
+    expect(JSON.parse(fetchMock.mock.calls[0]![1].body)).toMatchObject({ author: "urn:li:organization:123", commentary: "Page caption\n\nhttps://nexusflo24.com", lifecycleState: "PUBLISHED" });
   });
   it.each(["disconnected", "needs_attention"])("rejects %s connections before sending", async status => {
     connection.status = status;
@@ -71,8 +71,8 @@ describe("LinkedIn workspace Page publishing", () => {
       .mockResolvedValueOnce(response({ status: "AVAILABLE" }))
       .mockResolvedValueOnce(response({}, 201, { "x-restli-id": "urn:li:share:123" }));
     await publishLinkedIn(admin(), { ...post, media_urls: ["workspace/photo.jpg"] }, dest);
-    expect(fetchMock.mock.calls[1][1].method).toBe("PUT");
-    expect(JSON.parse(fetchMock.mock.calls[3][1].body).content.media.id).toBe("urn:li:image:123");
+    expect(fetchMock.mock.calls[1]![1].method).toBe("PUT");
+    expect(JSON.parse(fetchMock.mock.calls[3]![1].body).content.media.id).toBe("urn:li:image:123");
   });
   it("uploads and finalizes video parts before creating the post", async () => {
     fetchMock.mockResolvedValueOnce(response({ value: { video: "urn:li:video:123", uploadToken: "", uploadInstructions: [{ uploadUrl: "https://www.linkedin.com/upload", firstByte: 0, lastByte: 12 }] } }))
@@ -81,8 +81,8 @@ describe("LinkedIn workspace Page publishing", () => {
       .mockResolvedValueOnce(response({ status: "AVAILABLE" }))
       .mockResolvedValueOnce(response({}, 201, { "x-restli-id": "urn:li:share:123" }));
     await publishLinkedIn(admin(), { ...post, media_urls: ["workspace/video.mp4"] }, dest);
-    expect(JSON.parse(fetchMock.mock.calls[2][1].body).finalizeUploadRequest.uploadedPartIds).toEqual(["part-one"]);
-    expect(JSON.parse(fetchMock.mock.calls[4][1].body).content.media.id).toBe("urn:li:video:123");
+    expect(JSON.parse(fetchMock.mock.calls[2]![1].body).finalizeUploadRequest.uploadedPartIds).toEqual(["part-one"]);
+    expect(JSON.parse(fetchMock.mock.calls[4]![1].body).content.media.id).toBe("urn:li:video:123");
   });
   it("does not expose provider error content", async () => {
     fetchMock.mockResolvedValue(response({ message: "provider-echo-must-not-be-exposed" }, 403));

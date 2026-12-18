@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowRight, Clock, Sparkles } from "lucide-react";
 import Layout from "@/components/layout/Layout";
 import Seo from "@/components/seo/Seo";
@@ -43,7 +43,7 @@ export default function StoreIndex() {
               <Sparkles className="h-3.5 w-3.5" />
               Automation Store
             </span>
-            <h1 className="text-4xl font-bold leading-tight text-white md:text-5xl lg:text-6xl">
+            <h1 className="text-4xl font-bold leading-tight text-white md:text-5xl md:leading-none lg:text-6xl lg:leading-none">
               Buy Ready-Made Automations for Your Business
             </h1>
             <p className="mt-6 max-w-xl text-lg text-white/70">

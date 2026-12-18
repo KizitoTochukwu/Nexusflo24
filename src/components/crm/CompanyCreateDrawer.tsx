@@ -13,7 +13,7 @@ type Props = {
   onOpenChange: (v: boolean) => void;
   workspaceId: string;
   members: any[];
-  onCreated?: (id: string) => void;
+  onCreated?: ((id: string) => void) | undefined;
 };
 
 const empty = {

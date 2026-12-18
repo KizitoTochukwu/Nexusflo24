@@ -9,7 +9,7 @@ import { CREDIT_PACKS, type CreditChannel } from "@/lib/stripe/creditPacks";
 import { formatPrice } from "@/lib/currency/config";
 import { startCreditCheckout } from "@/lib/billing/checkout";
 import { toast } from "sonner";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { fbqTrack } from "@/lib/analytics/metaPixel";
 
 const channels: CreditChannel[] = ["email", "sms", "whatsapp"];

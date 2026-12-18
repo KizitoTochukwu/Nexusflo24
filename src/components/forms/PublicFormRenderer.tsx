@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import { useMemo, useRef, useState } from "react";
 import type { FormRecord, FormField } from "@/hooks/useForms";
 import { Button } from "@/components/ui/button";
@@ -41,9 +42,9 @@ function normalizeRedirectUrl(raw?: string | null): string | null {
 interface Props {
   form: FormRecord;
   /** When true, the renderer simulates submit instead of calling capture-lead. */
-  preview?: boolean;
+  preview?: boolean | undefined;
   /** Condenses spacing and controls for the popup embed. */
-  compact?: boolean;
+  compact?: boolean | undefined;
 }
 
 export default function PublicFormRenderer({ form, preview, compact = false }: Props) {
@@ -120,11 +121,11 @@ export default function PublicFormRenderer({ form, preview, compact = false }: P
         if (f.map_to && f.map_to !== "meta") {
           lead[f.map_to] = v;
         } else {
-          lead.meta[f.name] = v;
+          lead["meta"][f.name] = v;
         }
       }
-      lead.meta.form_id = form.id;
-      lead.meta.form_name = form.name;
+      lead["meta"].form_id = form.id;
+      lead["meta"].form_name = form.name;
 
       const { error } = await supabase.functions.invoke("capture-lead", {
         body: {
@@ -163,8 +164,8 @@ export default function PublicFormRenderer({ form, preview, compact = false }: P
             workspace_id: form.workspace_id,
             values: submittedValues,
 
-            lead_email: lead.email ?? null,
-            lead_name: lead.full_name ?? null,
+            lead_email: lead["email"] ?? null,
+            lead_name: lead["full_name"] ?? null,
           },
         });
       } catch (notifyErr) {
@@ -305,9 +306,9 @@ function FieldRenderer({
   value: any;
   onChange: (v: any) => void;
   accent: string;
-  formId?: string;
-  preview?: boolean;
-  compact?: boolean;
+  formId?: string | undefined;
+  preview?: boolean | undefined;
+  compact?: boolean | undefined;
 }) {
 
   const styledLabel = (extra?: React.CSSProperties) => (
@@ -585,8 +586,8 @@ function FileFieldRenderer({
   value: any;
   onChange: (v: any) => void;
   labelEl: React.ReactNode;
-  formId?: string;
-  preview?: boolean;
+  formId?: string | undefined;
+  preview?: boolean | undefined;
 }) {
   const [busy, setBusy] = useState(false);
   const files: { path: string; name: string; size: number }[] = Array.isArray(value) ? value : [];

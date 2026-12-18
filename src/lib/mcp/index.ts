@@ -39,5 +39,7 @@ export default defineMcp({
     listAutomationsTool,
     getWorkspaceAnalyticsTool,
     createLeadTool,
-  ],
+    // The library's tool types don't line up under exactOptionalPropertyTypes (outputSchema?: undefined
+    // vs outputSchema?: ZodRawShape); the runtime shape is correct.
+  ] as unknown as Parameters<typeof defineMcp>[0]["tools"],
 });

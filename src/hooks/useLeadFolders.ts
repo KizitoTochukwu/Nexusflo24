@@ -11,8 +11,8 @@ export type LeadFolder = {
   name: string;
   color: string | null;
   created_at: string;
-  is_default?: boolean;
-  lead_count?: number;
+  is_default?: boolean | undefined;
+  lead_count?: number | undefined;
 };
 
 /** The folder new leads land in when nothing else routes them. */
@@ -59,7 +59,7 @@ export function useCreateFolder() {
   const { user } = useAuth();
 
   return useMutation({
-    mutationFn: async ({ name, color, workspace_id }: { name: string; color?: string; workspace_id: string }) => {
+    mutationFn: async ({ name, color, workspace_id }: { name: string; color?: string | undefined; workspace_id: string }) => {
       const { data, error } = await supabase
         .from("lead_folders")
         .insert({ name, color: color || null, workspace_id, user_id: user!.id } as any)
@@ -100,7 +100,7 @@ export function useSetDefaultFolder() {
   const qc = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ id, workspaceId, enabled = true }: { id: string; workspaceId: string; enabled?: boolean }) => {
+    mutationFn: async ({ id, workspaceId, enabled = true }: { id: string; workspaceId: string; enabled?: boolean | undefined }) => {
       const { error: clearErr } = await supabase
         .from("lead_folders")
         .update({ is_default: false } as any)
@@ -276,7 +276,7 @@ export function useDeleteAllLeads() {
   const qc = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ workspaceId, folderId }: { workspaceId: string; folderId?: string }) => {
+    mutationFn: async ({ workspaceId, folderId }: { workspaceId: string; folderId?: string | undefined }) => {
       if (folderId) {
         // Get lead IDs in folder, then delete them
         const { data: joins, error: jErr } = await supabase

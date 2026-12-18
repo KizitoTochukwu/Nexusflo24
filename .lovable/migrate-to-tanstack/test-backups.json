@@ -1,0 +1,8 @@
+{
+  "files": [
+    "academyPrice.test.ts",
+    "example.test.ts",
+    "setup.ts",
+    "smsConsent.test.ts"
+  ]
+}

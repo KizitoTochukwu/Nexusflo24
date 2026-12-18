@@ -15,24 +15,24 @@ import { useWorkspaceBranding, useUpsertBranding } from "@/hooks/useWorkspaceBra
 
 export interface TemplateSettings {
   /** Brand name — used for logo alt text and default footer wording. */
-  brandName?: string;
+  brandName?: string | undefined;
   /** Inbox preview line shown next to the subject. */
-  preheader?: string;
+  preheader?: string | undefined;
   /** Button / link colour used inside the email. */
-  accentColor?: string;
+  accentColor?: string | undefined;
   /** Page background colour behind the email card. */
-  backgroundColor?: string;
+  backgroundColor?: string | undefined;
   /** Sender postal address shown under the unsubscribe line. */
-  address?: string;
+  address?: string | undefined;
   header: {
     color: string;
     /** Show the coloured brand band above the email card. */
-    showBar?: boolean;
+    showBar?: boolean | undefined;
   };
   logo: {
     url: string;
     alignment: "left" | "center" | "right";
-    size?: number; // deprecated, kept for backward compat
+    size?: number | undefined; // deprecated, kept for backward compat
     width: number;
     height: number;
     autoHeight: boolean;
@@ -109,10 +109,10 @@ export function normalizeTemplateSettings(raw?: Partial<TemplateSettings> | null
 
 /** Build starting settings from the workspace's saved brand. */
 export function templateSettingsFromBranding(branding?: {
-  logo_url?: string | null;
-  brand_color?: string | null;
-  brand_name?: string | null;
-  email_template_settings?: unknown;
+  logo_url?: string | null | undefined;
+  brand_color?: string | null | undefined;
+  brand_name?: string | null | undefined;
+  email_template_settings?: unknown | undefined;
 } | null): TemplateSettings {
   if (!branding) return DEFAULT_TEMPLATE_SETTINGS;
   const saved = branding.email_template_settings as Partial<TemplateSettings> | null | undefined;
@@ -144,7 +144,7 @@ interface Props {
   settings: TemplateSettings;
   onChange: (settings: TemplateSettings) => void;
   /** When provided, shows "Apply to every email step in this automation". */
-  onApplyToAll?: (settings: TemplateSettings) => void;
+  onApplyToAll?: ((settings: TemplateSettings) => void) | undefined;
 }
 
 function ColorField({
@@ -156,7 +156,7 @@ function ColorField({
   label: string;
   value: string;
   onChange: (v: string) => void;
-  placeholder?: string;
+  placeholder?: string | undefined;
 }) {
   const invalid = value.trim().length > 0 && !isValidHex(value);
   return (
@@ -469,7 +469,7 @@ export default function EmailTemplateSettings({ settings: rawSettings, onChange,
                     max={300}
                     step={4}
                     value={[logoWidth]}
-                    onValueChange={([v]) => update("logo", { width: v })}
+                    onValueChange={([v]) => update("logo", { width: v! })}
                     className="mt-1"
                   />
                 </div>
@@ -495,7 +495,7 @@ export default function EmailTemplateSettings({ settings: rawSettings, onChange,
                       max={200}
                       step={4}
                       value={[settings.logo.height ?? settings.logo.size ?? 56]}
-                      onValueChange={([v]) => update("logo", { height: v })}
+                      onValueChange={([v]) => update("logo", { height: v! })}
                       className="mt-1"
                     />
                   </div>

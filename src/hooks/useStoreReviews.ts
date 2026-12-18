@@ -76,12 +76,12 @@ export function useSubmitReview() {
   return useMutation({
     mutationFn: async (input: {
       product_slug: string;
-      project_id?: string | null;
+      project_id?: string | null | undefined;
       author_name: string;
-      business_name?: string | null;
+      business_name?: string | null | undefined;
       rating: number;
-      title?: string | null;
-      body?: string | null;
+      title?: string | null | undefined;
+      body?: string | null | undefined;
     }) => {
       const { data: auth } = await supabase.auth.getSession();
       const userId = auth.session?.user?.id;

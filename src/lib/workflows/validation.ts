@@ -1,7 +1,7 @@
 import type { WorkflowCanvasJSON } from "./types";
 
 export interface ValidationIssue {
-  nodeId?: string;
+  nodeId?: string | undefined;
   level: "error" | "warning";
   message: string;
 }
@@ -43,19 +43,19 @@ export function validateWorkflow(canvas: WorkflowCanvasJSON): ValidationIssue[] 
     }
     if (n.data.kind === "action" && n.data.subType === "send_email") {
       const cfg = (n.data.config ?? {}) as Record<string, unknown>;
-      if (!cfg.subject || !cfg.body) {
+      if (!cfg["subject"] || !cfg["body"]) {
         issues.push({ nodeId: n.id, level: "error", message: "Send Email step is missing subject or body." });
       }
     }
     if (n.data.kind === "action" && (n.data.subType === "send_sms" || n.data.subType === "send_whatsapp")) {
       const cfg = (n.data.config ?? {}) as Record<string, unknown>;
-      if (!cfg.message) {
+      if (!cfg["message"]) {
         issues.push({ nodeId: n.id, level: "error", message: "Message body is required." });
       }
     }
     if (n.data.kind === "delay") {
       const cfg = (n.data.config ?? {}) as Record<string, unknown>;
-      if (!cfg.duration && !cfg.untilWeekday && !cfg.untilProperty) {
+      if (!cfg["duration"] && !cfg["untilWeekday"] && !cfg["untilProperty"]) {
         issues.push({ nodeId: n.id, level: "error", message: "Delay step needs a duration." });
       }
     }

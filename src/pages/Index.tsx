@@ -1,6 +1,6 @@
 import Layout from "@/components/layout/Layout";
 import Seo from "@/components/seo/Seo";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import TypewriterText from "@/components/TypewriterText";
@@ -146,7 +146,7 @@ const Index = () => {
 
       {/* Content */}
       <div className="container relative z-10 flex flex-col items-center justify-center py-24 md:py-36 text-center">
-        <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-primary-foreground md:text-5xl lg:text-6xl max-w-4xl">
+        <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-primary-foreground md:text-5xl md:leading-none lg:text-6xl lg:leading-none max-w-4xl">
           <TypewriterText
             speed={40}
             segments={[
@@ -348,7 +348,7 @@ const Index = () => {
                 <span className="h-px w-8 bg-accent/60" />
                 See It In Action
               </span>
-              <h2 className="text-4xl font-bold leading-[1.1] tracking-tight text-primary md:text-5xl">
+              <h2 className="text-4xl font-bold leading-[1.1] tracking-tight text-primary md:text-5xl md:leading-none">
                 Your Marketing<br className="hidden md:block" /> Command Center
               </h2>
               <p className="max-w-md text-base text-slate-600">

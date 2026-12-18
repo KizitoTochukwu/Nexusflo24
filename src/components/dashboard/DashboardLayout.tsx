@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import SidebarLogo from "@/components/brand/SidebarLogo";
 import { useRouteMemory } from "@/hooks/useRouteMemory";
 import SidebarCreditWidget from "@/components/dashboard/SidebarCreditWidget";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "@/lib/router-compat";
 import { useLowCreditAlert } from "@/hooks/useLowCreditAlert";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -41,7 +41,7 @@ const MaintenanceBanner = () => {
         .select("value")
         .eq("key", "maintenance")
         .maybeSingle();
-      return (data?.value ?? null) as { enabled?: boolean; message?: string } | null;
+      return (data?.value ?? null) as { enabled?: boolean | undefined; message?: string | undefined } | null;
     },
   });
   if (!data?.enabled) return null;
@@ -125,7 +125,7 @@ const DashboardLayout = ({ children }: {children: React.ReactNode;}) => {
     navigate(`/dashboard/${wsId}/overview`);
   };
 
-  const initials = user?.user_metadata?.full_name?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase() || "?";
+  const initials = user?.user_metadata?.["full_name"]?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase() || "?";
 
   // Sidebar sizing / visibility
   // - Mobile: full drawer (w-72), slides in from left, backdrop behind it.

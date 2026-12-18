@@ -14,7 +14,7 @@ type Props = {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   workspaceId: string;
-  pipeline?: Pipeline;
+  pipeline?: Pipeline | undefined;
   stages: PipelineStage[];
 };
 

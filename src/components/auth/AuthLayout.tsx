@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ReactNode } from "react";
 import { Bot, Zap, TrendingUp, BarChart3 } from "lucide-react";
 import nexusLogoWhite from "@/assets/brand-logo-white.png.asset.json";
@@ -30,7 +30,7 @@ const AuthLayout = ({ children }: {children: ReactNode;}) => {
 
         <div className="relative z-10 space-y-8">
           <div className="space-y-4">
-            <h1 className="text-3xl xl:text-4xl font-extrabold leading-tight text-primary-foreground">
+            <h1 className="text-3xl xl:text-4xl xl:leading-10 font-extrabold leading-tight text-primary-foreground">
               Automate Your Marketing.{" "}
               <span className="text-gradient-gold">Convert Smarter.</span>{" "}
               Grow Faster — with AI.
@@ -47,7 +47,7 @@ const AuthLayout = ({ children }: {children: ReactNode;}) => {
               className="flex items-center gap-3 rounded-xl bg-primary-foreground/5 backdrop-blur-sm border border-primary-foreground/10 px-4 py-3">
               
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent/20">
-                  <f.icon className="h-4.5 w-4.5 text-accent" />
+                  <f.icon className="text-accent" />
                 </div>
                 <span className="text-sm font-medium text-primary-foreground/90">{f.text}</span>
               </div>

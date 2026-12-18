@@ -21,7 +21,7 @@ export function formatEmailBody(raw: string): string {
   let i = 0;
 
   while (i < lines.length) {
-    const line = lines[i].trim();
+    const line = lines[i]!.trim();
 
     if (!line) { i++; continue; }
 
@@ -32,8 +32,8 @@ export function formatEmailBody(raw: string): string {
 
     if (/^[•\-]\s+/.test(line)) {
       const items: string[] = [];
-      while (i < lines.length && /^[•\-]\s+/.test(lines[i].trim())) {
-        items.push(lines[i].trim().replace(/^[•\-]\s+/, ""));
+      while (i < lines.length && /^[•\-]\s+/.test(lines[i]!.trim())) {
+        items.push(lines[i]!.trim().replace(/^[•\-]\s+/, ""));
         i++;
       }
       blocks.push(
@@ -46,8 +46,8 @@ export function formatEmailBody(raw: string): string {
 
     if (/^\d+\.\s+/.test(line)) {
       const items: string[] = [];
-      while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
-        items.push(lines[i].trim().replace(/^\d+\.\s+/, ""));
+      while (i < lines.length && /^\d+\.\s+/.test(lines[i]!.trim())) {
+        items.push(lines[i]!.trim().replace(/^\d+\.\s+/, ""));
         i++;
       }
       blocks.push(
@@ -60,7 +60,7 @@ export function formatEmailBody(raw: string): string {
 
     const headingMatch = line.match(/^(#{1,3})\s+(.+)$/);
     if (headingMatch) {
-      const level = headingMatch[1].length;
+      const level = headingMatch[1]!.length;
       const sizes: Record<number, string> = { 1: "24px", 2: "20px", 3: "17px" };
       blocks.push(
         `<h${level} style="margin:0 0 12px;font-size:${sizes[level]};font-weight:bold;color:#0B1F3B;">${headingMatch[2]}</h${level}>`
@@ -71,13 +71,13 @@ export function formatEmailBody(raw: string): string {
     const paragraphLines: string[] = [];
     while (
       i < lines.length &&
-      lines[i].trim() &&
-      !/^[•\-]\s+/.test(lines[i].trim()) &&
-      !/^\d+\.\s+/.test(lines[i].trim()) &&
-      !/^-{3,}$/.test(lines[i].trim()) &&
-      !/^#{1,3}\s+/.test(lines[i].trim())
+      lines[i]!.trim() &&
+      !/^[•\-]\s+/.test(lines[i]!.trim()) &&
+      !/^\d+\.\s+/.test(lines[i]!.trim()) &&
+      !/^-{3,}$/.test(lines[i]!.trim()) &&
+      !/^#{1,3}\s+/.test(lines[i]!.trim())
     ) {
-      paragraphLines.push(lines[i].trim());
+      paragraphLines.push(lines[i]!.trim());
       i++;
     }
 
@@ -95,7 +95,7 @@ export function buildPreviewHtml(
   rawBody: string,
   subject: string,
   previewValues: Record<string, string>,
-  templateSettings?: Partial<TemplateSettings>
+  templateSettings?: Partial<TemplateSettings> | undefined
 ): string {
   const ts = normalizeTemplateSettings(templateSettings);
 

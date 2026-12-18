@@ -38,11 +38,11 @@ const DEFAULT_AVAILABILITY: Record<string, { start: string; end: string }[]> = {
 };
 
 interface Props {
-  initial?: Partial<BookingPage>;
+  initial?: Partial<BookingPage> | undefined;
   onSubmit: (data: Partial<BookingPage>) => void;
-  loading?: boolean;
-  publicUrl?: string;
-  workspaceId?: string;
+  loading?: boolean | undefined;
+  publicUrl?: string | undefined;
+  workspaceId?: string | undefined;
 }
 
 export default function BookingPageForm({ initial, onSubmit, loading, publicUrl, workspaceId }: Props) {
@@ -80,7 +80,7 @@ export default function BookingPageForm({ initial, onSubmit, loading, publicUrl,
     setAvailability((prev) => {
       const updated = { ...prev };
       updated[day] = [...(updated[day] || [])];
-      updated[day][idx] = { ...updated[day][idx], [field]: value };
+      updated[day][idx] = { ...updated[day][idx]!, [field]: value };
       return updated;
     });
   };

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "@/lib/router-compat";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -107,7 +107,7 @@ const ContactProfile = () => {
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
                 <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${stage.color}`}>{stage.label}</span>
-                <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${band.color}`}>Score {contact.score ?? 0} · {band.label}</span>
+                <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${band!.color}`}>Score {contact.score ?? 0} · {band!.label}</span>
                 <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${consent.color}`}>{consent.label}</span>
                 {contact.archived_at && <Badge variant="outline">Archived</Badge>}
               </div>
@@ -183,7 +183,7 @@ const ContactProfile = () => {
               <Label className="text-xs">Owner</Label>
               <Select
                 disabled={!canEdit}
-                value={draft.owner_user_id ?? contact.owner_user_id ?? "none"}
+                value={draft["owner_user_id"] ?? contact.owner_user_id ?? "none"}
                 onValueChange={(v) => setField("owner_user_id", v === "none" ? "" : v)}
               >
                 <SelectTrigger><SelectValue /></SelectTrigger>

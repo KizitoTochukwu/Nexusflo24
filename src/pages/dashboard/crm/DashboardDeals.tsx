@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -109,7 +109,7 @@ const DashboardDeals = () => {
             recordType="deal"
             filters={{ search, status, pipelineId: activePipelineId }}
             onApplyView={(view) => {
-              const f = view.filters as { search?: string; status?: string; pipelineId?: string };
+              const f = view.filters as { search?: string | undefined; status?: string | undefined; pipelineId?: string | undefined };
               setSearch(f.search ?? "");
               setStatus(f.status ?? "all");
               if (f.pipelineId) setPipelineId(f.pipelineId);

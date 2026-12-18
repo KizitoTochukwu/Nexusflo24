@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useParams } from "react-router-dom";
+import { useParams } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -61,7 +61,7 @@ export default function PublicBooking() {
   const [smsConsent, setSmsConsent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
-  const [confirmedBooking, setConfirmedBooking] = useState<{ id: string; reschedule_token: string; meeting_url?: string | null; meeting_location?: string | null } | null>(null);
+  const [confirmedBooking, setConfirmedBooking] = useState<{ id: string; reschedule_token: string; meeting_url?: string | null | undefined; meeting_location?: string | null | undefined } | null>(null);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
   const [cancelling, setCancelling] = useState(false);
@@ -368,7 +368,7 @@ export default function PublicBooking() {
                   <CalendarDays className="h-7 w-7 text-white" />
                 </div>
 
-                <h1 className="text-3xl md:text-4xl font-extrabold leading-tight tracking-tight text-white drop-shadow-sm">{page.name}</h1>
+                <h1 className="text-3xl md:text-4xl md:leading-10 font-extrabold leading-tight tracking-tight text-white drop-shadow-sm">{page.name}</h1>
 
                 {page.description && (
                   <p className="mt-3 text-sm leading-relaxed text-white/70 line-clamp-[10]">{page.description}</p>

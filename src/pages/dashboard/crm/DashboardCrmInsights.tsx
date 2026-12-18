@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -131,7 +131,7 @@ const DashboardCrmInsights = () => {
                   return {
                     label: s.name,
                     value: s.value,
-                    caption: `${s.count} deal${s.count === 1 ? "" : "s"}${conv != null ? ` · ${conv}% from ${prev.name}` : ""}`,
+                    caption: `${s.count} deal${s.count === 1 ? "" : "s"}${conv != null ? ` · ${conv}% from ${prev!.name}` : ""}`,
                   };
                 })}
                 formatValue={money}

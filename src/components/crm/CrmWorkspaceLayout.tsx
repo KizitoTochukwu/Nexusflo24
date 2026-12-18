@@ -1,4 +1,4 @@
-import { Outlet, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Outlet, NavLink, useLocation, useNavigate } from "@/lib/router-compat";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { ChevronDown, Users2 } from "lucide-react";
 import { useWorkspaceId } from "@/hooks/useWorkspaceId";
@@ -100,7 +100,7 @@ const CrmWorkspaceLayout = () => {
                     key={item.key}
                     to={to(item.path)}
                     aria-current={isActive ? "page" : undefined}
-                    className={`group relative flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-[12.5px] font-semibold uppercase tracking-[0.08em] transition-all duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70 focus-visible:ring-offset-0 ${
+                    className={`group relative flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-[12.5px] font-semibold uppercase tracking-[0.08em] transition-all duration-300 ease-out focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/70 focus-visible:ring-offset-0 ${
                       isActive
                         ? "bg-[image:var(--gradient-gold)] text-accent-foreground shadow-[var(--shadow-crm-pill)]"
                         : "text-primary-foreground/65 hover:-translate-y-px hover:bg-primary-foreground/10 hover:text-primary-foreground"

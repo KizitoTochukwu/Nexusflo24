@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle2, AlertTriangle, XCircle } from "lucide-react";
 
-function StatusIcon({ ok, warn }: { ok: boolean; warn?: boolean }) {
+function StatusIcon({ ok, warn }: { ok: boolean; warn?: boolean | undefined }) {
   if (ok) return <CheckCircle2 className="h-4 w-4 text-emerald-600" />;
   if (warn) return <AlertTriangle className="h-4 w-4 text-amber-500" />;
   return <XCircle className="h-4 w-4 text-destructive" />;

@@ -27,7 +27,7 @@ import BulkActionBar from "@/components/leads/BulkActionBar";
 import DeleteAllDialog from "@/components/leads/DeleteAllDialog";
 import PipelineView from "@/components/leads/PipelineView";
 import SmartListPanel from "@/components/leads/SmartListPanel";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { useWorkspaceId } from "@/hooks/useWorkspaceId";
 
 const STATUSES = ["All", "New", "Warm", "Hot", "Won", "Lost"];
@@ -220,7 +220,7 @@ const DashboardLeads = () => {
     setQualifyProgress({ done: 0, total: ids.length });
     for (let i = 0; i < ids.length; i++) {
       try {
-        await qualifyLead.mutateAsync({ leadId: ids[i], workspaceId });
+        await qualifyLead.mutateAsync({ leadId: ids[i]!, workspaceId });
       } catch {
         // individual errors already toasted
       }
@@ -256,11 +256,11 @@ const DashboardLeads = () => {
             workspaceId={workspaceId}
             currentFilters={{ status, source, pipeline_stage: pipelineStage, ai_verdict: aiVerdict, sort: sort || "newest" }}
             onApply={(filters) => {
-              setStatus(filters.status || "All");
-              setSource(filters.source || "All");
-              setPipelineStage(filters.pipeline_stage || "All");
-              setAiVerdict(filters.ai_verdict || "All");
-              setSort((filters.sort as any) || "newest");
+              setStatus(filters["status"] || "All");
+              setSource(filters["source"] || "All");
+              setPipelineStage(filters["pipeline_stage"] || "All");
+              setAiVerdict(filters["ai_verdict"] || "All");
+              setSort((filters["sort"] as any) || "newest");
             }}
           />
         </div>

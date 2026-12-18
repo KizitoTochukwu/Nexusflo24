@@ -17,7 +17,7 @@ type Props = {
   recordType: "contact" | "company" | "deal";
   /** Current filter state that gets stored when the user saves a view. */
   filters: Record<string, unknown>;
-  columns?: string[];
+  columns?: string[] | undefined;
   onApplyView: (view: CrmSavedView) => void;
 };
 

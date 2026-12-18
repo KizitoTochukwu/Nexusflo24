@@ -38,7 +38,7 @@ export function useCreateLeadTask() {
   const { user } = useAuth();
 
   return useMutation({
-    mutationFn: async (task: { lead_id: string; workspace_id: string; title: string; description?: string; due_date?: string }) => {
+    mutationFn: async (task: { lead_id: string; workspace_id: string; title: string; description?: string | undefined; due_date?: string | undefined }) => {
       const { data, error } = await supabase
         .from("lead_tasks")
         .insert({ ...task, user_id: user!.id } as any)

@@ -52,8 +52,8 @@ export type CrmFile = {
 
 export function useCrmActivities(
   recordType: CrmRecordType,
-  recordId?: string,
-  opts: { types?: string[]; from?: string; to?: string } = {}
+  recordId?: string | undefined,
+  opts: { types?: string[] | undefined; from?: string | undefined; to?: string | undefined } = {}
 ) {
   return useQuery({
     queryKey: ["crm-activities", recordType, recordId, opts],
@@ -99,7 +99,7 @@ export function useAddCrmNote() {
   const qc = useQueryClient();
   const { user } = useAuth();
   return useMutation({
-    mutationFn: async (input: { workspaceId: string; recordType: CrmRecordType; recordId: string; body: string; isInternal?: boolean }) => {
+    mutationFn: async (input: { workspaceId: string; recordType: CrmRecordType; recordId: string; body: string; isInternal?: boolean | undefined }) => {
       const { data, error } = await supabase
         .from("crm_notes" as any)
         .insert({
@@ -137,14 +137,14 @@ export function useAddCrmNote() {
 export function useUpdateCrmNote() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { id: string; recordType: CrmRecordType; recordId: string; body?: string; is_pinned?: boolean; archive?: boolean }) => {
+    mutationFn: async (input: { id: string; recordType: CrmRecordType; recordId: string; body?: string | undefined; is_pinned?: boolean | undefined; archive?: boolean | undefined }) => {
       const patch: Record<string, unknown> = {};
       if (input.body !== undefined) {
-        patch.body = input.body;
-        patch.edited_at = new Date().toISOString();
+        patch["body"] = input.body;
+        patch["edited_at"] = new Date().toISOString();
       }
-      if (input.is_pinned !== undefined) patch.is_pinned = input.is_pinned;
-      if (input.archive) patch.archived_at = new Date().toISOString();
+      if (input.is_pinned !== undefined) patch["is_pinned"] = input.is_pinned;
+      if (input.archive) patch["archived_at"] = new Date().toISOString();
       const { error } = await supabase.from("crm_notes" as any).update(patch as any).eq("id", input.id);
       if (error) throw error;
     },

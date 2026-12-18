@@ -86,12 +86,12 @@ export type Capability = {
 
 type ManifestTool = {
   name: string;
-  title?: string;
-  description?: string;
-  annotations?: { readOnlyHint?: boolean };
+  title?: string | undefined;
+  description?: string | undefined;
+  annotations?: { readOnlyHint?: boolean | undefined } | undefined;
 };
 
-const manifestTools = ((manifest as { mcp?: { tools?: ManifestTool[] } }).mcp?.tools ?? []) as ManifestTool[];
+const manifestTools = ((manifest as { mcp?: { tools?: ManifestTool[] | undefined } }).mcp?.tools ?? []) as ManifestTool[];
 
 /** Live capability list read from the deployed MCP tool manifest. */
 export const CAPABILITIES: Capability[] = manifestTools.map((t) => {
@@ -127,7 +127,7 @@ export function mcpServerUrl(): string {
   return `https://${ref}.supabase.co/functions/v1/mcp`;
 }
 
-export const EXAMPLE_COMMANDS: { text: string; comingSoon?: boolean }[] = [
+export const EXAMPLE_COMMANDS: { text: string; comingSoon?: boolean | undefined }[] = [
   { text: "Show my hot leads." },
   { text: "Which leads have not been followed up?" },
   { text: "List my appointments for this week." },

@@ -22,7 +22,7 @@ type Props = {
   onOpenChange: (open: boolean) => void;
   workspaceId: string;
   existingNames: string[];
-  onInstalled?: (automationId: string) => void;
+  onInstalled?: ((automationId: string) => void) | undefined;
 };
 
 const CHANNEL_ICON: Record<string, typeof Mail> = {
@@ -38,28 +38,28 @@ function triggerLabel(type: string) {
 function describeStep(step: AutomationTemplate["steps"][number]): { text: string; kind: "action" | "delay" | "condition" | "branch" } {
   const cfg = step.config as Record<string, unknown>;
   if (step.step_type === "delay") {
-    return { text: `Wait ${cfg.duration} ${cfg.unit}`, kind: "delay" };
+    return { text: `Wait ${cfg["duration"]} ${cfg["unit"]}`, kind: "delay" };
   }
   if (step.step_type === "condition") {
-    const label = CONDITION_OPTIONS.find((c) => c.value === cfg.condition)?.label ?? String(cfg.condition ?? "");
-    const op = String(cfg.operator ?? "").replace(/_/g, " ");
-    const value = cfg.value !== undefined ? ` ${cfg.value}` : "";
+    const label = CONDITION_OPTIONS.find((c) => c.value === cfg["condition"])?.label ?? String(cfg["condition"] ?? "");
+    const op = String(cfg["operator"] ?? "").replace(/_/g, " ");
+    const value = cfg["value"] !== undefined ? ` ${cfg["value"]}` : "";
     return { text: `If ${label} ${op}${value}`.trim(), kind: "condition" };
   }
   if (step.step_type.startsWith("branch_")) {
     const side = step.step_type.includes("yes") ? "Yes" : "No";
-    const label = cfg.label ? `: ${cfg.label}` : "";
+    const label = cfg["label"] ? `: ${cfg["label"]}` : "";
     return { text: `${side} branch${label}`, kind: "branch" };
   }
-  const action = String(cfg.action ?? "");
+  const action = String(cfg["action"] ?? "");
   const label = ACTION_OPTIONS.find((a) => a.value === action)?.label ?? action;
   let detail = "";
-  if (action === "send_email") detail = ` — "${cfg.subject}"`;
-  else if (action === "send_whatsapp" || action === "send_sms") detail = ` — "${String(cfg.message ?? "").slice(0, 60)}…"`;
-  else if (action === "add_tag" || action === "remove_tag") detail = ` — ${cfg.tag}`;
-  else if (action === "update_status") detail = ` — ${cfg.new_status}`;
-  else if (action === "adjust_score") detail = ` — ${Number(cfg.score_delta) > 0 ? "+" : ""}${cfg.score_delta} points`;
-  else if (action === "notify_sales") detail = ` — ${cfg.title}`;
+  if (action === "send_email") detail = ` — "${cfg["subject"]}"`;
+  else if (action === "send_whatsapp" || action === "send_sms") detail = ` — "${String(cfg["message"] ?? "").slice(0, 60)}…"`;
+  else if (action === "add_tag" || action === "remove_tag") detail = ` — ${cfg["tag"]}`;
+  else if (action === "update_status") detail = ` — ${cfg["new_status"]}`;
+  else if (action === "adjust_score") detail = ` — ${Number(cfg["score_delta"]) > 0 ? "+" : ""}${cfg["score_delta"]} points`;
+  else if (action === "notify_sales") detail = ` — ${cfg["title"]}`;
   return { text: `${label}${detail}`, kind: "action" };
 }
 

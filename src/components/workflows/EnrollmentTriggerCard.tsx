@@ -21,23 +21,23 @@ import {
 } from "@/lib/workflows/triggerCatalog";
 
 export interface EnrollmentTriggerRecord {
-  id?: string;
-  workspace_id?: string;
-  name?: string;
-  enrollment_object_type?: string | null;
-  enrollment_method?: string | null;
-  trigger_source?: string | null;
-  trigger_event?: string | null;
-  trigger_config?: Record<string, any> | null;
-  filter_groups?: any[] | null;
-  reenrollment_config?: { mode?: string; wait_amount?: number; wait_unit?: string } | null;
-  trigger_summary?: string | null;
+  id?: string | undefined;
+  workspace_id?: string | undefined;
+  name?: string | undefined;
+  enrollment_object_type?: string | null | undefined;
+  enrollment_method?: string | null | undefined;
+  trigger_source?: string | null | undefined;
+  trigger_event?: string | null | undefined;
+  trigger_config?: Record<string, any> | null | undefined;
+  filter_groups?: any[] | null | undefined;
+  reenrollment_config?: { mode?: string | undefined; wait_amount?: number | undefined; wait_unit?: string | undefined } | null | undefined;
+  trigger_summary?: string | null | undefined;
 }
 
 interface Props {
   record: EnrollmentTriggerRecord;
   enrollmentObject: EnrollmentObject;
-  recordKind?: "workflow" | "automation";
+  recordKind?: "workflow" | "automation" | undefined;
   onChange: (patch: EnrollmentTriggerPatch) => Promise<void> | void;
 }
 
@@ -71,8 +71,8 @@ export default function EnrollmentTriggerCard({
         workspace_id: record.workspace_id,
       };
       if (record.id) {
-        if (recordKind === "automation") body.automation_id = record.id;
-        else body.workflow_id = record.id;
+        if (recordKind === "automation") body["automation_id"] = record.id;
+        else body["workflow_id"] = record.id;
       }
       const { data, error } = await supabase.functions.invoke("test-workflow-trigger", { body });
       if (error) throw error;

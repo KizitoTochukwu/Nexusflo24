@@ -26,7 +26,7 @@ const PipelineView = ({ leads, onLeadClick, workspaceId }: Props) => {
     if (newIdx < 0 || newIdx >= PIPELINE_STAGES.length) return;
     updateLead.mutate({
       id: lead.id,
-      pipeline_stage: PIPELINE_STAGES[newIdx].value as PipelineStage,
+      pipeline_stage: PIPELINE_STAGES[newIdx]!.value as PipelineStage,
       workspace_id: workspaceId,
       prev: {},
     });

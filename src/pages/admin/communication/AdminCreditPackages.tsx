@@ -47,7 +47,7 @@ export default function AdminCreditPackages() {
   };
   const seed = async () => {
     for (const r of SEED_RULES) {
-      await supabase.from("credit_pricing_rules" as any).upsert(r, { onConflict: "channel,country" });
+      await supabase.from("credit_pricing_rules" as any).upsert(r as any, { onConflict: "channel,country" });
     }
     qc.invalidateQueries({ queryKey: ["credit-pricing"] });
     toast.success("Defaults seeded");

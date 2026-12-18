@@ -72,10 +72,10 @@ const CustomFieldsManager = ({ workspaceId, canManage }: { workspaceId: string; 
   const submit = async () => {
     if (!form.label.trim()) return;
     await upsert.mutateAsync({
-      id: editing?.id,
+      ...(editing?.id !== undefined ? { id: editing.id } : {}),
       workspace_id: workspaceId,
       record_type: recordType,
-      field_key: editing?.field_key,
+      ...(editing?.field_key !== undefined ? { field_key: editing.field_key } : {}),
       label: form.label.trim(),
       field_type: form.field_type,
       options:

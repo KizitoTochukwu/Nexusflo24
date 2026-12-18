@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowLeft, ArrowRight, CheckCircle2, Loader2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import Layout from "@/components/layout/Layout";
@@ -208,7 +208,7 @@ export default function AutomationFinder() {
                 ))}
               </div>
 
-              <h2 className="text-xl font-semibold">{steps[step].title}</h2>
+              <h2 className="text-xl font-semibold">{steps[step]!.title}</h2>
 
               <div className="mt-6">
                 {step === 0 && (
@@ -305,7 +305,7 @@ export default function AutomationFinder() {
                 {step < steps.length - 1 ? (
                   <Button
                     className="bg-accent text-accent-foreground hover:bg-gold-dark"
-                    disabled={!steps[step].canNext}
+                    disabled={!steps[step]!.canNext}
                     onClick={() => setStep((s) => s + 1)}
                   >
                     Continue

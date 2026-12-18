@@ -1,14 +1,14 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { SMS_CONSENT_TEXT } from "@/lib/consent/smsConsent";
 
 interface Props {
-  id?: string;
+  id?: string | undefined;
   checked: boolean;
   onCheckedChange: (v: boolean) => void;
-  className?: string;
-  consentText?: string;
+  className?: string | undefined;
+  consentText?: string | undefined;
 }
 
 /**

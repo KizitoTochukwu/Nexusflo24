@@ -64,7 +64,7 @@ const categories = ["AI Sales Automation", "Lead Generation Systems", "Marketing
 const slugify = (text: string) =>
   text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
-const AdminBlogManager = ({ bare = false }: { bare?: boolean }) => {
+const AdminBlogManager = ({ bare = false }: { bare?: boolean | undefined }) => {
   const Wrapper: any = bare ? Fragment : DashboardLayout;
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
@@ -112,7 +112,7 @@ const AdminBlogManager = ({ bare = false }: { bare?: boolean }) => {
     },
   });
 
-  const shareToLinkedIn = async (postId: string, opts: { reshare?: boolean } = {}) => {
+  const shareToLinkedIn = async (postId: string, opts: { reshare?: boolean | undefined } = {}) => {
     try {
       if (opts.reshare) {
         await supabase
@@ -138,7 +138,7 @@ const AdminBlogManager = ({ bare = false }: { bare?: boolean }) => {
     }
   };
 
-  const shareToMeta = async (postId: string, opts: { reshare?: boolean; channels?: string[] } = {}) => {
+  const shareToMeta = async (postId: string, opts: { reshare?: boolean | undefined; channels?: string[] | undefined } = {}) => {
     try {
       const { data, error } = await supabase.functions.invoke("share-to-meta", {
         body: { post_id: postId, reshare: !!opts.reshare, channels: opts.channels },
@@ -163,7 +163,7 @@ const AdminBlogManager = ({ bare = false }: { bare?: boolean }) => {
   };
 
   const saveMutation = useMutation({
-    mutationFn: async (post: typeof form & { id?: string }) => {
+    mutationFn: async (post: typeof form & { id?: string | undefined }) => {
       const payload = {
         title: post.title,
         slug: post.slug,

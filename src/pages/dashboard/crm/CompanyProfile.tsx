@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "@/lib/router-compat";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -62,23 +62,23 @@ const CompanyProfile = () => {
     update.mutate({
       id: company.id,
       prev: company,
-      name: form.name,
-      domain: form.domain || null,
-      website: form.website || null,
-      industry: form.industry || null,
-      size_band: form.size_band || null,
-      annual_revenue: form.annual_revenue ? Number(form.annual_revenue) : null,
-      email: form.email || null,
-      phone: form.phone || null,
-      linkedin_url: form.linkedin_url || null,
-      address_line1: form.address_line1 || null,
-      city: form.city || null,
-      state: form.state || null,
-      postal_code: form.postal_code || null,
-      country: form.country || null,
-      description: form.description || null,
-      lifecycle_stage: form.lifecycle_stage,
-      owner_user_id: form.owner_user_id || null,
+      name: form["name"],
+      domain: form["domain"] || null,
+      website: form["website"] || null,
+      industry: form["industry"] || null,
+      size_band: form["size_band"] || null,
+      annual_revenue: form["annual_revenue"] ? Number(form["annual_revenue"]) : null,
+      email: form["email"] || null,
+      phone: form["phone"] || null,
+      linkedin_url: form["linkedin_url"] || null,
+      address_line1: form["address_line1"] || null,
+      city: form["city"] || null,
+      state: form["state"] || null,
+      postal_code: form["postal_code"] || null,
+      country: form["country"] || null,
+      description: form["description"] || null,
+      lifecycle_stage: form["lifecycle_stage"],
+      owner_user_id: form["owner_user_id"] || null,
     });
 
   const unlinkedResults = (linkResults?.rows ?? []).filter((c) => c.company_id !== company.id);
@@ -204,7 +204,7 @@ const CompanyProfile = () => {
                         <TableCell className="text-muted-foreground">{c.job_title || "—"}</TableCell>
                         <TableCell className="text-muted-foreground">{c.email || "—"}</TableCell>
                         <TableCell>
-                          <Badge variant="secondary" className={scoreBand(c.score ?? 0).color}>{c.score ?? 0}</Badge>
+                          <Badge variant="secondary" className={scoreBand(c.score ?? 0)!.color}>{c.score ?? 0}</Badge>
                         </TableCell>
                         <TableCell className="text-right">
                           {canEdit && (
@@ -247,21 +247,21 @@ const CompanyProfile = () => {
           <CardContent className="space-y-3">
             <div className="space-y-1.5">
               <Label htmlFor="f-name">Name</Label>
-              <Input id="f-name" value={form.name ?? ""} onChange={(e) => set("name", e.target.value)} disabled={!canEdit} />
+              <Input id="f-name" value={form["name"] ?? ""} onChange={(e) => set("name", e.target.value)} disabled={!canEdit} />
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="f-domain">Domain</Label>
-                <Input id="f-domain" value={form.domain ?? ""} onChange={(e) => set("domain", e.target.value)} disabled={!canEdit} />
+                <Input id="f-domain" value={form["domain"] ?? ""} onChange={(e) => set("domain", e.target.value)} disabled={!canEdit} />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="f-website">Website</Label>
-                <Input id="f-website" value={form.website ?? ""} onChange={(e) => set("website", e.target.value)} disabled={!canEdit} />
+                <Input id="f-website" value={form["website"] ?? ""} onChange={(e) => set("website", e.target.value)} disabled={!canEdit} />
               </div>
             </div>
             <div className="space-y-1.5">
               <Label>Industry</Label>
-              <Select value={form.industry ?? ""} onValueChange={(v) => set("industry", v)} disabled={!canEdit}>
+              <Select value={form["industry"] ?? ""} onValueChange={(v) => set("industry", v)} disabled={!canEdit}>
                 <SelectTrigger><SelectValue placeholder="Select industry" /></SelectTrigger>
                 <SelectContent>{INDUSTRIES.map((i) => <SelectItem key={i} value={i}>{i}</SelectItem>)}</SelectContent>
               </Select>
@@ -269,26 +269,26 @@ const CompanyProfile = () => {
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label>Size</Label>
-                <Select value={form.size_band ?? ""} onValueChange={(v) => set("size_band", v)} disabled={!canEdit}>
+                <Select value={form["size_band"] ?? ""} onValueChange={(v) => set("size_band", v)} disabled={!canEdit}>
                   <SelectTrigger><SelectValue placeholder="Size" /></SelectTrigger>
                   <SelectContent>{COMPANY_SIZE_BANDS.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="f-rev">Annual revenue</Label>
-                <Input id="f-rev" type="number" value={form.annual_revenue ?? ""} onChange={(e) => set("annual_revenue", e.target.value)} disabled={!canEdit} />
+                <Input id="f-rev" type="number" value={form["annual_revenue"] ?? ""} onChange={(e) => set("annual_revenue", e.target.value)} disabled={!canEdit} />
               </div>
             </div>
             <div className="space-y-1.5">
               <Label>Lifecycle stage</Label>
-              <Select value={form.lifecycle_stage ?? "lead"} onValueChange={(v) => set("lifecycle_stage", v)} disabled={!canEdit}>
+              <Select value={form["lifecycle_stage"] ?? "lead"} onValueChange={(v) => set("lifecycle_stage", v)} disabled={!canEdit}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>{LIFECYCLE_STAGES.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
               <Label>Owner</Label>
-              <Select value={form.owner_user_id ?? ""} onValueChange={(v) => set("owner_user_id", v)} disabled={!canEdit}>
+              <Select value={form["owner_user_id"] ?? ""} onValueChange={(v) => set("owner_user_id", v)} disabled={!canEdit}>
                 <SelectTrigger><SelectValue placeholder="Unassigned" /></SelectTrigger>
                 <SelectContent>
                   {(members as any[]).map((m) => (
@@ -300,30 +300,30 @@ const CompanyProfile = () => {
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="f-email"><Mail className="mr-1 inline h-3 w-3" />Email</Label>
-                <Input id="f-email" value={form.email ?? ""} onChange={(e) => set("email", e.target.value)} disabled={!canEdit} />
+                <Input id="f-email" value={form["email"] ?? ""} onChange={(e) => set("email", e.target.value)} disabled={!canEdit} />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="f-phone"><Phone className="mr-1 inline h-3 w-3" />Phone</Label>
-                <Input id="f-phone" value={form.phone ?? ""} onChange={(e) => set("phone", e.target.value)} disabled={!canEdit} />
+                <Input id="f-phone" value={form["phone"] ?? ""} onChange={(e) => set("phone", e.target.value)} disabled={!canEdit} />
               </div>
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="f-addr">Address</Label>
-              <Input id="f-addr" value={form.address_line1 ?? ""} onChange={(e) => set("address_line1", e.target.value)} disabled={!canEdit} />
+              <Input id="f-addr" value={form["address_line1"] ?? ""} onChange={(e) => set("address_line1", e.target.value)} disabled={!canEdit} />
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="f-city">City</Label>
-                <Input id="f-city" value={form.city ?? ""} onChange={(e) => set("city", e.target.value)} disabled={!canEdit} />
+                <Input id="f-city" value={form["city"] ?? ""} onChange={(e) => set("city", e.target.value)} disabled={!canEdit} />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="f-country">Country</Label>
-                <Input id="f-country" value={form.country ?? ""} onChange={(e) => set("country", e.target.value)} disabled={!canEdit} />
+                <Input id="f-country" value={form["country"] ?? ""} onChange={(e) => set("country", e.target.value)} disabled={!canEdit} />
               </div>
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="f-desc">Description</Label>
-              <Textarea id="f-desc" rows={3} value={form.description ?? ""} onChange={(e) => set("description", e.target.value)} disabled={!canEdit} />
+              <Textarea id="f-desc" rows={3} value={form["description"] ?? ""} onChange={(e) => set("description", e.target.value)} disabled={!canEdit} />
             </div>
           </CardContent>
         </Card>

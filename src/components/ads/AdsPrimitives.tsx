@@ -26,12 +26,12 @@ export function KpiCard({
 }: {
   label: string;
   value: string;
-  hint?: string;
-  change?: number | null;
-  icon?: LucideIcon;
-  loading?: boolean;
+  hint?: string | undefined;
+  change?: number | null | undefined;
+  icon?: LucideIcon | undefined;
+  loading?: boolean | undefined;
   /** When true, a decrease is good (e.g. cost per lead). */
-  invertChange?: boolean;
+  invertChange?: boolean | undefined;
 }) {
   const positive = change != null && (invertChange ? change < 0 : change > 0);
   const negative = change != null && (invertChange ? change > 0 : change < 0);
@@ -89,7 +89,7 @@ const STATUS_STYLES: Record<string, string> = {
 export function StatusPill({ status }: { status: string }) {
   const label = status.replace(/_/g, " ");
   return (
-    <Badge variant="outline" className={`text-[11px] capitalize ${STATUS_STYLES[status] ?? STATUS_STYLES.draft}`}>
+    <Badge variant="outline" className={`text-[11px] capitalize ${STATUS_STYLES[status] ?? STATUS_STYLES["draft"]}`}>
       {label}
     </Badge>
   );
@@ -101,7 +101,7 @@ export function AdsEmptyState({
   icon: LucideIcon;
   title: string;
   description: string;
-  action?: ReactNode;
+  action?: ReactNode | undefined;
 }) {
   return (
     <Card className="border-dashed border-border/70">
@@ -119,7 +119,7 @@ export function AdsEmptyState({
   );
 }
 
-export function CardSkeletonGrid({ count = 4 }: { count?: number }) {
+export function CardSkeletonGrid({ count = 4 }: { count?: number | undefined }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {Array.from({ length: count }).map((_, i) => (

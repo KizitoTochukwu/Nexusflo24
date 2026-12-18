@@ -31,7 +31,7 @@ export function isPickable(key: string): boolean {
 async function loadOptions(
   key: string,
   workspaceId: string,
-  pipelineId?: string | null,
+  pipelineId?: string | null | undefined,
 ): Promise<ScopeValue[]> {
   const rows = async (table: string, extra?: (q: any) => any) => {
     let q = supabase.from(table as any).select("id,name").eq("workspace_id", workspaceId);
@@ -110,11 +110,11 @@ async function loadOptions(
 interface Props {
   scopeKey: string;
   label: string;
-  workspaceId?: string | null;
+  workspaceId?: string | null | undefined;
   value: ScopeValue | string | null | undefined;
-  allowAny?: boolean;
+  allowAny?: boolean | undefined;
   /** Current pipeline scope, used to narrow the stage list. */
-  pipelineId?: string | null;
+  pipelineId?: string | null | undefined;
   onChange: (v: ScopeValue | string | null) => void;
 }
 

@@ -26,29 +26,29 @@ import { interpolateText, previewVars } from "@/lib/messaging/interpolate";
 import { toast } from "sonner";
 
 export type WhatsAppTemplateOverride = {
-  id?: string;
-  name?: string;
-  language?: string;
-  contentSid?: string;
-  contentVariables?: Record<string, string>;
-  headerMediaUrl?: string;
+  id?: string | undefined;
+  name?: string | undefined;
+  language?: string | undefined;
+  contentSid?: string | undefined;
+  contentVariables?: Record<string, string> | undefined;
+  headerMediaUrl?: string | undefined;
 };
 
 interface AutomationEmailEditorProps {
   isEmail: boolean;
   /** Optional explicit channel — defaults to "email" when isEmail, else "sms". */
-  channel?: "email" | "sms" | "whatsapp";
+  channel?: "email" | "sms" | "whatsapp" | undefined;
   subject: string;
   message: string;
   onSubjectChange: (v: string) => void;
   onMessageChange: (v: string) => void;
-  templateSettings?: TemplateSettings;
-  onTemplateSettingsChange?: (settings: TemplateSettings) => void;
+  templateSettings?: TemplateSettings | undefined;
+  onTemplateSettingsChange?: ((settings: TemplateSettings) => void) | undefined;
   /** Optional — apply the current look to every email step in this automation. */
-  onApplyTemplateSettingsToAll?: (settings: TemplateSettings) => void;
+  onApplyTemplateSettingsToAll?: ((settings: TemplateSettings) => void) | undefined;
   /** Optional selected WhatsApp approved template — when present, "Send test"
    *  routes as a template send (ContentSid + variables) instead of free text. */
-  whatsappTemplate?: WhatsAppTemplateOverride | null;
+  whatsappTemplate?: WhatsAppTemplateOverride | null | undefined;
 }
 
 function ToolbarBtn({ icon: Icon, label, onClick }: {
@@ -239,7 +239,7 @@ export default function AutomationEmailEditor({
           preview: true,
         };
         if (whatsappTemplate?.contentSid || whatsappTemplate?.id) {
-          payload.template = {
+          payload["template"] = {
             id: whatsappTemplate.id,
             name: whatsappTemplate.name,
             language: whatsappTemplate.language,
@@ -248,7 +248,7 @@ export default function AutomationEmailEditor({
             ...(whatsappTemplate.headerMediaUrl ? { headerMediaUrl: whatsappTemplate.headerMediaUrl } : {}),
           };
         } else {
-          payload.body = renderedMessage;
+          payload["body"] = renderedMessage;
         }
         const { data, error } = await supabase.functions.invoke("whatsapp-send", { body: payload });
         if (error) throw new Error(await readInvokeError(error));

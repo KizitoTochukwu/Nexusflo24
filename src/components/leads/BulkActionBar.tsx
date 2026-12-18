@@ -8,18 +8,18 @@ import type { LeadFolder } from "@/hooks/useLeadFolders";
 type Props = {
   selectedCount: number;
   folders: LeadFolder[];
-  activeFolderId?: string | null;
+  activeFolderId?: string | null | undefined;
   onMoveToFolder: (folderId: string) => void;
-  onMoveBetweenFolders?: (toFolderId: string) => void;
-  onRemoveFromFolder?: () => void;
+  onMoveBetweenFolders?: ((toFolderId: string) => void) | undefined;
+  onRemoveFromFolder?: (() => void) | undefined;
   onDeleteSelected: () => void;
   onClearSelection: () => void;
-  onBulkQualify?: () => void;
-  isDeleting?: boolean;
-  isMoving?: boolean;
-  isRemoving?: boolean;
-  isQualifying?: boolean;
-  qualifyProgress?: { done: number; total: number } | null;
+  onBulkQualify?: (() => void) | undefined;
+  isDeleting?: boolean | undefined;
+  isMoving?: boolean | undefined;
+  isRemoving?: boolean | undefined;
+  isQualifying?: boolean | undefined;
+  qualifyProgress?: { done: number; total: number } | null | undefined;
 };
 
 const BulkActionBar = ({

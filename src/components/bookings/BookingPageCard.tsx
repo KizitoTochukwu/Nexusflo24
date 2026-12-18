@@ -13,7 +13,7 @@ interface Props {
   page: BookingPage;
   bookings: Booking[];
   baseUrl: string;
-  automationStatus?: BookingAutomationStatus;
+  automationStatus?: BookingAutomationStatus | undefined;
   onEdit: () => void;
   onDelete: () => void;
 }

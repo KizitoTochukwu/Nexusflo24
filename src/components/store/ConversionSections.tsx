@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import {
   CalendarClock, CalendarDays, Check, FileCheck, FlaskConical, LifeBuoy, Quote,
   ShieldCheck, Users, X,
@@ -17,7 +17,7 @@ const ICONS: Record<string, typeof ShieldCheck> = {
 };
 
 /** Secondary pre-sale CTA — books the free automation fit call. */
-export function FitCallCta({ variant = "dark" }: { variant?: "dark" | "light" }) {
+export function FitCallCta({ variant = "dark" }: { variant?: "dark" | "light" | undefined }) {
   const dark = variant === "dark";
   return (
     <div className={dark ? "mt-3" : "mt-6"}>
@@ -43,7 +43,7 @@ export function FitCallCta({ variant = "dark" }: { variant?: "dark" | "light" })
 }
 
 /** Compact purchase assurance list shown beside the buy action. */
-export function OrderAssurance({ variant = "dark" }: { variant?: "dark" | "light" }) {
+export function OrderAssurance({ variant = "dark" }: { variant?: "dark" | "light" | undefined }) {
   const dark = variant === "dark";
   return (
     <ul className={`mt-5 space-y-2 text-xs ${dark ? "text-white/60" : "text-muted-foreground"}`}>

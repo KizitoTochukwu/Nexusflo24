@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "@/lib/router-compat";
 import { useEffect, useState } from "react";
 import nexusLogo from "@/assets/brand-logo-full.png.asset.json";
 import { Button } from "@/components/ui/button";

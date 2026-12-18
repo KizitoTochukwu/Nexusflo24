@@ -195,7 +195,7 @@ export function usePublicCommunities(storeSlug?: string) {
   });
 }
 
-export function usePublicCommunity(storeSlug?: string, communitySlug?: string) {
+export function usePublicCommunity(storeSlug?: string | undefined, communitySlug?: string) {
   const list = usePublicCommunities(storeSlug);
   return {
     ...list,
@@ -204,7 +204,7 @@ export function usePublicCommunity(storeSlug?: string, communitySlug?: string) {
 }
 
 /** Membership state for the signed-in shopper (claims paid access by email first). */
-export function useMyMembership(communityId?: string, enabled = true) {
+export function useMyMembership(communityId?: string | undefined, enabled = true) {
   return useQuery({
     queryKey: ["my-community-membership", communityId],
     enabled: !!communityId && enabled,
@@ -228,7 +228,7 @@ export function useMyMembership(communityId?: string, enabled = true) {
 export function useJoinCommunity() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (community: { id: string; workspace_id?: string }) => {
+    mutationFn: async (community: { id: string; workspace_id?: string | undefined }) => {
       const { data: auth } = await supabase.auth.getUser();
       const user = auth?.user;
       if (!user) throw new Error("Please sign in to join this community.");
@@ -262,7 +262,7 @@ export function useJoinCommunity() {
   });
 }
 
-export function useCommunitySpaces(communityId?: string, enabled = true) {
+export function useCommunitySpaces(communityId?: string | undefined, enabled = true) {
   return useQuery({
     queryKey: ["community-spaces", communityId],
     enabled: !!communityId && enabled,
@@ -278,7 +278,7 @@ export function useCommunitySpaces(communityId?: string, enabled = true) {
   });
 }
 
-export function useCommunityPosts(communityId?: string, spaceId?: string | null, enabled = true) {
+export function useCommunityPosts(communityId?: string | undefined, spaceId?: string | null | undefined, enabled = true) {
   return useQuery({
     queryKey: ["community-posts", communityId, spaceId ?? "all"],
     enabled: !!communityId && enabled,
@@ -304,8 +304,8 @@ export function useCreatePost() {
     mutationFn: async (input: {
       communityId: string;
       workspaceId: string;
-      spaceId?: string | null;
-      title?: string;
+      spaceId?: string | null | undefined;
+      title?: string | undefined;
       body: string;
     }) => {
       const { data: auth } = await supabase.auth.getUser();
@@ -410,7 +410,7 @@ export function useToggleLike() {
   });
 }
 
-export function useMyLikes(communityId?: string, enabled = true) {
+export function useMyLikes(communityId?: string | undefined, enabled = true) {
   return useQuery({
     queryKey: ["community-likes", communityId],
     enabled: !!communityId && enabled,

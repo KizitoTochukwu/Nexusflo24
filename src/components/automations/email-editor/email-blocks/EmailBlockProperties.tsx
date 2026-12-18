@@ -101,7 +101,7 @@ function ColorOpacityField({
                 const n = Number(e.target.value);
                 if (!isNaN(n)) onOpacityChange(Math.max(0, Math.min(100, n)) / 100);
               }}
-              className="w-12 h-full bg-transparent text-center text-xs font-medium outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+              className="w-12 h-full bg-transparent text-center text-xs font-medium outline-hidden [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             />
             <span className="pr-1.5 text-[10px] text-muted-foreground">%</span>
             <button
@@ -165,7 +165,7 @@ function GradientField({
             onOpacityChange={(v) => update({ toOpacity: v })}
           />
           <Field label={`Angle (${g.angle}°)`}>
-            <Slider value={[g.angle]} min={0} max={360} step={5} onValueChange={([v]) => update({ angle: v })} />
+            <Slider value={[g.angle]} min={0} max={360} step={5} onValueChange={([v]) => update({ angle: v! })} />
           </Field>
         </>
       )}
@@ -248,7 +248,7 @@ function ColorSwatchPopover({
             <span>Opacity</span>
             <span>{pct}%</span>
           </div>
-          <Slider value={[pct]} min={0} max={100} step={1} onValueChange={([v]) => onOpacityChange(v / 100)} />
+          <Slider value={[pct]} min={0} max={100} step={1} onValueChange={([v]) => onOpacityChange(v! / 100)} />
         </div>
       </PopoverContent>
     </Popover>
@@ -259,7 +259,7 @@ function TextProps({ block, onChange }: { block: EmailBlock; onChange: (p: TextB
   const p = block.props as TextBlockProps;
   const currentPreset =
     TEXT_PRESETS.find((t) => t.fontSize === p.fontSize && t.fontWeight === p.fontWeight)?.label ?? "Custom";
-  const currentFamily = p.fontFamily ?? FONT_FAMILIES[0].value;
+  const currentFamily = p.fontFamily ?? FONT_FAMILIES[0]!.value;
   const fontFamilyLabel = FONT_FAMILIES.find((f) => f.value === currentFamily)?.label ?? "Custom";
 
   const setFontSize = (n: number) => onChange({ ...p, fontSize: Math.max(8, Math.min(96, n)) });
@@ -387,7 +387,7 @@ function TextProps({ block, onChange }: { block: EmailBlock; onChange: (p: TextB
               type="number"
               value={p.fontSize}
               onChange={(e) => setFontSize(Number(e.target.value) || p.fontSize)}
-              className="w-9 h-full bg-transparent text-center text-xs font-medium outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+              className="w-9 h-full bg-transparent text-center text-xs font-medium outline-hidden [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             />
             <button
               type="button"
@@ -478,7 +478,7 @@ function TextProps({ block, onChange }: { block: EmailBlock; onChange: (p: TextB
                 const n = Number(e.target.value);
                 if (!isNaN(n)) onChange({ ...p, lineHeight: Math.max(1.0, Math.min(2.5, n)) });
               }}
-              className="w-10 h-full bg-transparent text-center text-xs font-medium outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+              className="w-10 h-full bg-transparent text-center text-xs font-medium outline-hidden [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             />
             <button
               type="button"
@@ -636,13 +636,13 @@ function ImageProps({ block, onChange }: { block: EmailBlock; onChange: (p: Imag
       </Field>
       <Field label="Width (%)">
         <div className="flex items-center gap-2">
-          <Slider value={[p.width]} min={10} max={100} step={5} onValueChange={([v]) => onChange({ ...p, width: v })} className="flex-1" />
+          <Slider value={[p.width]} min={10} max={100} step={5} onValueChange={([v]) => onChange({ ...p, width: v! })} className="flex-1" />
           <span className="text-xs text-muted-foreground w-8 text-right">{p.width}%</span>
         </div>
       </Field>
       <Field label="Border Radius">
         <div className="flex items-center gap-2">
-          <Slider value={[p.borderRadius]} min={0} max={24} step={2} onValueChange={([v]) => onChange({ ...p, borderRadius: v })} className="flex-1" />
+          <Slider value={[p.borderRadius]} min={0} max={24} step={2} onValueChange={([v]) => onChange({ ...p, borderRadius: v! })} className="flex-1" />
           <span className="text-xs text-muted-foreground w-8 text-right">{p.borderRadius}px</span>
         </div>
       </Field>
@@ -673,7 +673,7 @@ function ButtonProps({ block, onChange }: { block: EmailBlock; onChange: (p: But
       <Section title="Typography">
         <Field label="Font Size">
           <div className="flex items-center gap-2">
-            <Slider value={[p.fontSize]} min={12} max={24} step={1} onValueChange={([v]) => onChange({ ...p, fontSize: v })} className="flex-1" />
+            <Slider value={[p.fontSize]} min={12} max={24} step={1} onValueChange={([v]) => onChange({ ...p, fontSize: v! })} className="flex-1" />
             <span className="text-xs text-muted-foreground w-8 text-right">{p.fontSize}px</span>
           </div>
         </Field>
@@ -700,7 +700,7 @@ function ButtonProps({ block, onChange }: { block: EmailBlock; onChange: (p: But
       <Section title="Spacing & Shape">
         <Field label="Border Radius">
           <div className="flex items-center gap-2">
-            <Slider value={[p.borderRadius]} min={0} max={24} step={2} onValueChange={([v]) => onChange({ ...p, borderRadius: v })} className="flex-1" />
+            <Slider value={[p.borderRadius]} min={0} max={24} step={2} onValueChange={([v]) => onChange({ ...p, borderRadius: v! })} className="flex-1" />
             <span className="text-xs text-muted-foreground w-8 text-right">{p.borderRadius}px</span>
           </div>
         </Field>
@@ -724,7 +724,7 @@ function DividerProps({ block, onChange }: { block: EmailBlock; onChange: (p: Di
       </Field>
       <Field label="Thickness">
         <div className="flex items-center gap-2">
-          <Slider value={[p.thickness]} min={1} max={6} step={1} onValueChange={([v]) => onChange({ ...p, thickness: v })} className="flex-1" />
+          <Slider value={[p.thickness]} min={1} max={6} step={1} onValueChange={([v]) => onChange({ ...p, thickness: v! })} className="flex-1" />
           <span className="text-xs text-muted-foreground w-8 text-right">{p.thickness}px</span>
         </div>
       </Field>
@@ -740,7 +740,7 @@ function DividerProps({ block, onChange }: { block: EmailBlock; onChange: (p: Di
       </Field>
       <Field label="Margin">
         <div className="flex items-center gap-2">
-          <Slider value={[p.margin]} min={4} max={48} step={4} onValueChange={([v]) => onChange({ ...p, margin: v })} className="flex-1" />
+          <Slider value={[p.margin]} min={4} max={48} step={4} onValueChange={([v]) => onChange({ ...p, margin: v! })} className="flex-1" />
           <span className="text-xs text-muted-foreground w-8 text-right">{p.margin}px</span>
         </div>
       </Field>
@@ -753,7 +753,7 @@ function SpacerProps({ block, onChange }: { block: EmailBlock; onChange: (p: Spa
   return (
     <Field label="Height">
       <div className="flex items-center gap-2">
-        <Slider value={[p.height]} min={8} max={120} step={4} onValueChange={([v]) => onChange({ ...p, height: v })} className="flex-1" />
+        <Slider value={[p.height]} min={8} max={120} step={4} onValueChange={([v]) => onChange({ ...p, height: v! })} className="flex-1" />
         <span className="text-xs text-muted-foreground w-8 text-right">{p.height}px</span>
       </div>
     </Field>
@@ -777,7 +777,7 @@ function SocialProps({ block, onChange }: { block: EmailBlock; onChange: (p: Soc
       ))}
       <Field label="Icon Size">
         <div className="flex items-center gap-2">
-          <Slider value={[p.iconSize]} min={20} max={48} step={4} onValueChange={([v]) => onChange({ ...p, iconSize: v })} className="flex-1" />
+          <Slider value={[p.iconSize]} min={20} max={48} step={4} onValueChange={([v]) => onChange({ ...p, iconSize: v! })} className="flex-1" />
           <span className="text-xs text-muted-foreground w-8 text-right">{p.iconSize}px</span>
         </div>
       </Field>
@@ -811,7 +811,7 @@ function ColumnsProps({ block, onChange }: { block: EmailBlock; onChange: (p: Co
       </Field>
       <Field label="Gap">
         <div className="flex items-center gap-2">
-          <Slider value={[p.gap]} min={0} max={32} step={4} onValueChange={([v]) => onChange({ ...p, gap: v })} className="flex-1" />
+          <Slider value={[p.gap]} min={0} max={32} step={4} onValueChange={([v]) => onChange({ ...p, gap: v! })} className="flex-1" />
           <span className="text-xs text-muted-foreground w-8 text-right">{p.gap}px</span>
         </div>
       </Field>

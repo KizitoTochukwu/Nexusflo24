@@ -50,10 +50,10 @@ export default function CampaignAnalytics() {
   all.forEach((c) => {
     const m = metricsFor(c);
     if (!channelPerf[c.type]) channelPerf[c.type] = { sent: 0, opens: 0, clicks: 0, count: 0 };
-    channelPerf[c.type].sent += m.sent;
-    channelPerf[c.type].opens += m.openRate;
-    channelPerf[c.type].clicks += m.clickRate;
-    channelPerf[c.type].count++;
+    channelPerf[c.type]!.sent += m.sent;
+    channelPerf[c.type]!.opens += m.openRate;
+    channelPerf[c.type]!.clicks += m.clickRate;
+    channelPerf[c.type]!.count++;
   });
   const channelPerfData = Object.entries(channelPerf).map(([channel, d]) => ({
     channel,

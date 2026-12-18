@@ -8,18 +8,18 @@ type LogParams = {
   recordType: CrmRecordType;
   recordId: string;
   activityType: string;
-  title?: string;
-  description?: string;
-  actorUserId?: string | null;
-  actorLabel?: string;
-  source?: string;
-  status?: string;
-  relatedType?: string;
-  relatedId?: string;
-  meta?: Record<string, unknown>;
+  title?: string | undefined;
+  description?: string | undefined;
+  actorUserId?: string | null | undefined;
+  actorLabel?: string | undefined;
+  source?: string | undefined;
+  status?: string | undefined;
+  relatedType?: string | undefined;
+  relatedId?: string | undefined;
+  meta?: Record<string, unknown> | undefined;
   /** Stable key so webhook/mutation retries cannot create duplicate events. */
-  externalEventId?: string;
-  occurredAt?: string;
+  externalEventId?: string | undefined;
+  occurredAt?: string | undefined;
 };
 
 /**
@@ -57,12 +57,12 @@ export async function logCrmActivity(params: LogParams) {
 type AuditParams = {
   workspaceId: string;
   recordType: CrmRecordType;
-  recordId?: string | null;
+  recordId?: string | null | undefined;
   action: string;
-  actorUserId?: string | null;
-  actorLabel?: string;
-  before?: Record<string, unknown> | null;
-  after?: Record<string, unknown> | null;
+  actorUserId?: string | null | undefined;
+  actorLabel?: string | undefined;
+  before?: Record<string, unknown> | null | undefined;
+  after?: Record<string, unknown> | null | undefined;
 };
 
 export async function logCrmAudit(params: AuditParams) {
@@ -92,7 +92,7 @@ export async function fireCrmAutomationEvent(params: {
   workspaceId: string;
   triggerType: string;
   leadIds: string[];
-  triggerConfigMatch?: Record<string, string>;
+  triggerConfigMatch?: Record<string, string> | undefined;
 }) {
   const leadIds = params.leadIds.filter(Boolean);
   if (!leadIds.length) return;

@@ -15,8 +15,8 @@ var RATE_LIMIT_PER_MINUTE = 60;
 var DEFAULT_ACCESS = "view";
 function userClient(ctx) {
   return createClient(
-    process.env.SUPABASE_URL,
-    process.env.SUPABASE_PUBLISHABLE_KEY,
+    process.env["SUPABASE_URL"],
+    process.env["SUPABASE_PUBLISHABLE_KEY"],
     {
       global: { headers: { Authorization: `Bearer ${ctx.getToken()}` } },
       auth: { persistSession: false, autoRefreshToken: false }
@@ -24,9 +24,9 @@ function userClient(ctx) {
   );
 }
 function adminClient() {
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const key = process.env["SUPABASE_SERVICE_ROLE_KEY"];
   if (!key) return null;
-  return createClient(process.env.SUPABASE_URL, key, {
+  return createClient(process.env["SUPABASE_URL"], key, {
     auth: { persistSession: false, autoRefreshToken: false }
   });
 }
@@ -34,7 +34,7 @@ function fail(text) {
   return { content: [{ type: "text", text }], isError: true };
 }
 function ok(text, structured) {
-  return { content: [{ type: "text", text }], structuredContent: structured };
+  return { content: [{ type: "text", text }], ...structured ? { structuredContent: structured } : {} };
 }
 function clampLimit(limit) {
   if (!limit || !Number.isFinite(limit) || limit < 1) return 25;
@@ -526,6 +526,8 @@ var mcp_default = defineMcp({
     list_automations_default,
     get_workspace_analytics_default,
     create_lead_default
+    // The library's tool types don't line up under exactOptionalPropertyTypes (outputSchema?: undefined
+    // vs outputSchema?: ZodRawShape); the runtime shape is correct.
   ]
 });
 

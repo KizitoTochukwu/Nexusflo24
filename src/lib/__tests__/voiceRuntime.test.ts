@@ -17,7 +17,7 @@ describe("Voice tool arguments", () => {
     const fetcher = vi.fn().mockResolvedValue({ ok: true, text: async () => '{"ok":true}' });
     vi.stubGlobal("fetch", fetcher);
     await platform.tool("fixture-only", "call-id", "book_appointment", { name: "Caller", start_time: "2027-01-01T10:00:00Z" }, "event-id");
-    expect(JSON.parse(fetcher.mock.calls[0][1].body)).toEqual({ call_session_id: "call-id", tool: "book_appointment", args: { name: "Caller", start_time: "2027-01-01T10:00:00Z" }, idempotency_key: "event-id" });
+    expect(JSON.parse(fetcher.mock.calls[0]![1].body)).toEqual({ call_session_id: "call-id", tool: "book_appointment", args: { name: "Caller", start_time: "2027-01-01T10:00:00Z" }, idempotency_key: "event-id" });
   });
   it("preserves booking and callback values from the gateway and legacy input", () => {
     const args = { start_time: "2027-01-01T10:00:00Z", name: "Caller", phone: "+442012345678" };
@@ -34,7 +34,7 @@ describe("Telephone transfer", () => {
   it("redirects the existing call with a Dial instruction before success", async () => {
     const fetcher = request({ sid: call.provider_call_id, status: "in-progress" });
     await redirectVoiceCall(call, "+442012345678", credentials, fetcher);
-    const [url, options] = fetcher.mock.calls[0];
+    const [url, options] = fetcher.mock.calls[0]!;
     expect(url).toContain(`/Accounts/${credentials.account_sid}/Calls/${call.provider_call_id}.json`);
     expect(options.method).toBe("POST");
     expect(options.body.get("Twiml")).toContain("<Dial>+442012345678</Dial>");

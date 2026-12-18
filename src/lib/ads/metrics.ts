@@ -21,7 +21,7 @@ export const DATE_PRESETS: { value: DateRangePreset; label: string }[] = [
 
 export function resolveRange(
   preset: DateRangePreset,
-  custom?: { from?: string; to?: string },
+  custom?: { from?: string | undefined; to?: string | undefined } | undefined,
 ): ResolvedRange {
   const today = new Date();
   let from: Date;

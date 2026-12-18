@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { CheckCircle2, Circle, ChevronUp, X, Rocket, Loader2 } from "lucide-react";
@@ -35,7 +35,7 @@ const GettingStartedChecklist = ({ workspaceId }: { workspaceId: string }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [workspaceId]);
 
-  const update = (patch: { checklist_dismissed?: boolean; checklist_minimized?: boolean }) => {
+  const update = (patch: { checklist_dismissed?: boolean | undefined; checklist_minimized?: boolean | undefined }) => {
     save.mutate(patch as any);
   };
 

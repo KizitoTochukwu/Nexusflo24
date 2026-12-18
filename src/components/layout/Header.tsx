@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "@/lib/router-compat";
 import { Menu, X, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -49,7 +49,7 @@ const Header = () => {
     }`;
 
   // Insert Solutions after Features, Resources after Pricing
-  const desktopNav: Array<{ type: "link" | "solutions" | "resources"; label?: string; to?: string }> = [];
+  const desktopNav: Array<{ type: "link" | "solutions" | "resources"; label?: string | undefined; to?: string | undefined }> = [];
   navLinks.forEach((link) => {
     desktopNav.push({ type: "link", ...link });
     if (link.to === "/features") desktopNav.push({ type: "solutions" });
@@ -74,7 +74,7 @@ const Header = () => {
               return (
                 <DropdownMenu key={item.type}>
                   <DropdownMenuTrigger
-                    className={`${linkClass(active)} inline-flex items-center gap-1 outline-none`}
+                    className={`${linkClass(active)} inline-flex items-center gap-1 outline-hidden`}
                   >
                     {label}
                     <ChevronDown className="h-3.5 w-3.5" />

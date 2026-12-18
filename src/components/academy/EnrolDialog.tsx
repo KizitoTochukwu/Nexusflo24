@@ -17,7 +17,7 @@ export default function EnrolDialog({ course, open, onOpenChange }: { course: Ac
   const { user } = useAuth();
   const { currency, setCurrency } = useCurrency();
   const [form, setForm] = useState({
-    fullName: (user?.user_metadata?.full_name as string) ?? "",
+    fullName: (user?.user_metadata?.["full_name"] as string) ?? "",
     email: user?.email ?? "",
     phone: "", businessType: "", goals: "",
   });
@@ -52,10 +52,11 @@ export default function EnrolDialog({ course, open, onOpenChange }: { course: Ac
       if (!msg) msg = error?.message;
     }
     if (error || msg) {
-      return toast.error(msg || "Couldn't submit. Please try again.", {
+      toast.error(msg || "Couldn't submit. Please try again.", {
         description: [gateway && `Payment gateway: ${gateway} (${currency})`, detail].filter(Boolean).join(" · ") || undefined,
         duration: 10000,
       });
+      return;
     }
     if (data?.url) {
       // Checkout session opened successfully — report once per attempt (enrolment).

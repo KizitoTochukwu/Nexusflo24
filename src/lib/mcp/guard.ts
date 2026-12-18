@@ -24,8 +24,8 @@ const DEFAULT_ACCESS: AccessLevel = "view";
 /** Supabase client bound to the caller's OAuth access token — RLS applies as that user. */
 export function userClient(ctx: ToolContext): SupabaseClient {
   return createClient(
-    process.env.SUPABASE_URL!,
-    process.env.SUPABASE_PUBLISHABLE_KEY!,
+    process.env["SUPABASE_URL"]!,
+    process.env["SUPABASE_PUBLISHABLE_KEY"]!,
     {
       global: { headers: { Authorization: `Bearer ${ctx.getToken()}` } },
       auth: { persistSession: false, autoRefreshToken: false },
@@ -35,9 +35,9 @@ export function userClient(ctx: ToolContext): SupabaseClient {
 
 /** Server-only client used for audit + rate-limit bookkeeping. Never exposed to tools. */
 function adminClient(): SupabaseClient | null {
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const key = process.env["SUPABASE_SERVICE_ROLE_KEY"];
   if (!key) return null;
-  return createClient(process.env.SUPABASE_URL!, key, {
+  return createClient(process.env["SUPABASE_URL"]!, key, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }
@@ -53,7 +53,7 @@ function fail(text: string): ToolResult {
 }
 
 export function ok(text: string, structured?: Record<string, unknown>): ToolResult {
-  return { content: [{ type: "text", text }], structuredContent: structured };
+  return { content: [{ type: "text", text }], ...(structured ? { structuredContent: structured } : {}) };
 }
 
 export function clampLimit(limit?: number): number {
@@ -69,8 +69,8 @@ async function audit(params: {
   summary: string;
   risk: string;
   execution: "success" | "rejected" | "failed";
-  errorCode?: string;
-  durationMs?: number;
+  errorCode?: string | undefined;
+  durationMs?: number | undefined;
 }) {
   const admin = adminClient();
   if (!admin) return;
@@ -185,10 +185,10 @@ export async function withGuard(
   opts: {
     tool: string;
     group: PermissionGroup;
-    write?: boolean;
-    risk?: "low" | "medium" | "high";
-    workspaceId?: string;
-    requireWorkspace?: boolean;
+    write?: boolean | undefined;
+    risk?: "low" | "medium" | "high" | undefined;
+    workspaceId?: string | undefined;
+    requireWorkspace?: boolean | undefined;
   },
   run: (scope: GuardScope) => Promise<ToolResult>,
 ): Promise<ToolResult> {
@@ -205,7 +205,7 @@ export async function withGuard(
   if (!ctx.isAuthenticated()) {
     return fail("Not authenticated. Reconnect your AI assistant to NexusFlo24.");
   }
-  const userId = ctx.getUserId();
+  const userId = ctx.getUserId()!;
   const supabase = userClient(ctx);
 
   // Resolve workspace strictly from the caller's own memberships.
@@ -234,7 +234,7 @@ export async function withGuard(
   }
   workspaceId = workspaceId ?? "";
 
-  if (!(await withinRateLimit(userId, workspaceId || null))) {
+  if (!(await withinRateLimit(userId!, workspaceId || null))) {
     await audit({ workspaceId: workspaceId || null, userId, clientId, tool: opts.tool, summary: "rate limited", risk, execution: "rejected", errorCode: "rate_limited" });
     return fail("Rate limit reached. Please try again in a minute.");
   }
@@ -261,7 +261,7 @@ export async function withGuard(
       await audit({ workspaceId, userId, clientId, tool: opts.tool, summary: "approval required", risk, execution: "rejected", errorCode: "approval_required" });
       return fail("This action requires approval inside NexusFlo24 before an AI assistant can run it.");
     }
-    await touchConnection(workspaceId, clientId, userId, resolveClientKey(ctx));
+    await touchConnection(workspaceId, clientId, userId!, resolveClientKey(ctx));
   }
 
   try {

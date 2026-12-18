@@ -9,8 +9,8 @@ type Props = {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   onConfirm: () => void;
-  loading?: boolean;
-  context?: string; // e.g. "all leads" or "all leads in folder X"
+  loading?: boolean | undefined;
+  context?: string | undefined; // e.g. "all leads" or "all leads in folder X"
 };
 
 const DeleteAllDialog = ({ open, onOpenChange, onConfirm, loading, context = "all leads" }: Props) => {

@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams } from "@/lib/router-compat";
 import { ShoppingCart } from "lucide-react";
 import Seo from "@/components/seo/Seo";
 import { Button } from "@/components/ui/button";

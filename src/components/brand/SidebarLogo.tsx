@@ -1,7 +1,7 @@
 import logoWhite from "@/assets/brand-logo-white.png.asset.json";
 import logoEmblem from "@/assets/brand-logo-emblem.png.asset.json";
 
-const SidebarLogo = ({ collapsed = false }: { collapsed?: boolean }) => {
+const SidebarLogo = ({ collapsed = false }: { collapsed?: boolean | undefined }) => {
   if (collapsed) {
     return (
       <img

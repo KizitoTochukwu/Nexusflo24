@@ -13,7 +13,7 @@ import {
 } from "@/hooks/useFunnels";
 import CreateFunnelDialog from "@/components/funnels/CreateFunnelDialog";
 import { format } from "date-fns";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useState } from "react";
 
 const DashboardFunnels = () => {
@@ -52,7 +52,7 @@ const DashboardFunnels = () => {
       paused: "bg-amber-100 text-amber-700 border-amber-200",
       draft: "bg-muted text-muted-foreground border-border",
     };
-    return <Badge variant="outline" className={colors[status] || colors.draft}>{status}</Badge>;
+    return <Badge variant="outline" className={colors[status] || colors["draft"]}>{status}</Badge>;
   };
 
   return (

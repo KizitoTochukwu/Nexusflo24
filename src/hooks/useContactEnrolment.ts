@@ -109,7 +109,7 @@ export function useContactEnrolmentEligibility(workspaceId: string, contact: Con
           new Set(
             mySteps
               .map((s) => CHANNEL_ACTIONS[String((s.config as any)?.action ?? s.step_type ?? "")])
-              .filter(Boolean),
+              .filter((c): c is string => Boolean(c)),
           ),
         );
         const run = logsByAutomation.get(a.id);

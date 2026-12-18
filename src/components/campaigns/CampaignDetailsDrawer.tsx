@@ -52,8 +52,8 @@ function SequenceTimeline({
   messages,
   fallback,
 }: {
-  messages: Array<{ id: string; channel: string; delivery_status: string; opened: boolean; clicked: boolean; replied: boolean; created_at: string; lead_id: string | null; error?: string | null }>;
-  fallback: { enabled?: boolean; channel?: string; delay_minutes?: number; condition?: string } | null;
+  messages: Array<{ id: string; channel: string; delivery_status: string; opened: boolean; clicked: boolean; replied: boolean; created_at: string; lead_id: string | null; error?: string | null | undefined }>;
+  fallback: { enabled?: boolean | undefined; channel?: string | undefined; delay_minutes?: number | undefined; condition?: string | undefined } | null;
 }) {
   if (!messages || messages.length === 0) {
     return (
@@ -68,7 +68,7 @@ function SequenceTimeline({
   const channelGroups: Record<string, typeof messages> = {};
   messages.forEach((m) => {
     if (!channelGroups[m.channel]) channelGroups[m.channel] = [];
-    channelGroups[m.channel].push(m);
+    channelGroups[m.channel]!.push(m);
   });
 
   const orderedChannels = channelOrder.filter((ch) => channelGroups[ch]);
@@ -92,13 +92,13 @@ function SequenceTimeline({
         const delivered = groupMetrics.delivered;
         const opened = groupMetrics.opened;
         const clicked = groupMetrics.clicked;
-        const failed = group.filter((m) => m.delivery_status === "failed" || m.delivery_status === "bounced").length;
-        const pending = group.filter((m) => m.delivery_status === "pending").length;
-        const firstSent = group.reduce((min, m) => (m.created_at < min ? m.created_at : min), group[0].created_at);
-        const lastSent = group.reduce((max, m) => (m.created_at > max ? m.created_at : max), group[0].created_at);
+        const failed = group!.filter((m) => m.delivery_status === "failed" || m.delivery_status === "bounced").length;
+        const pending = group!.filter((m) => m.delivery_status === "pending").length;
+        const firstSent = group!.reduce((min, m) => (m.created_at < min ? m.created_at : min), group![0]!.created_at);
+        const lastSent = group!.reduce((max, m) => (m.created_at > max ? m.created_at : max), group![0]!.created_at);
 
         const overallStatus = failed === totalSent ? "failed" : delivered > 0 ? "delivered" : pending > 0 ? "pending" : "sent";
-        const statusConf = deliveryStatusConfig[overallStatus] || deliveryStatusConfig.pending;
+        const statusConf = deliveryStatusConfig[overallStatus] || deliveryStatusConfig["pending"];
 
         return (
           <div key={channel}>
@@ -125,8 +125,8 @@ function SequenceTimeline({
                     <span className="font-semibold text-sm text-foreground">
                       {channelLabels[channel] || channel}
                     </span>
-                    <span className={`flex items-center gap-1 text-xs font-medium ${statusConf.color}`}>
-                      {statusConf.icon} {statusConf.label}
+                    <span className={`flex items-center gap-1 text-xs font-medium ${statusConf!.color}`}>
+                      {statusConf!.icon} {statusConf!.label}
                     </span>
                   </div>
 
@@ -234,8 +234,8 @@ export default function CampaignDetailsDrawer({
   if (!campaign) return null;
 
   const content = campaign.message_content as Record<string, unknown> | null;
-  const triggerConfig = campaign.trigger_config as { type?: string; value?: string; actions?: string[] } | null;
-  const fallback = campaign.fallback_settings as { enabled?: boolean; channel?: string; delay_minutes?: number; condition?: string } | null;
+  const triggerConfig = campaign.trigger_config as { type?: string | undefined; value?: string | undefined; actions?: string[] | undefined } | null;
+  const fallback = campaign.fallback_settings as { enabled?: boolean | undefined; channel?: string | undefined; delay_minutes?: number | undefined; condition?: string | undefined } | null;
   const metrics = resolveCampaignMetrics(campaign, computeCampaignMetrics(messages));
 
   return (

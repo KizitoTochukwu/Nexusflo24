@@ -25,7 +25,7 @@ export function useStorePrice() {
   );
 
   const format = useCallback(
-    (pence: number, opts?: { from?: boolean }) => {
+    (pence: number, opts?: { from?: boolean | undefined }) => {
       const amount = convertMajor(pence);
       const meta = CURRENCIES[currency];
       const rounded = currency === "NGN" ? Math.round(amount / 1000) * 1000 : Math.round(amount);

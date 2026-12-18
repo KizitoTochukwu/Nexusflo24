@@ -70,7 +70,7 @@ describe("video ads and AI copy", () => {
     ]) + "\n```";
     const v = parseAdCopyVariants(reply);
     expect(v).toHaveLength(3);
-    expect(v[0].headline).toHaveLength(40);
+    expect(v[0]!.headline).toHaveLength(40);
     expect(v.map((x) => x.headline)).toEqual(["H".repeat(40), "B", "C"]);
   });
   it("returns nothing for a reply that isn't JSON", () => {

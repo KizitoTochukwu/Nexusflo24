@@ -57,7 +57,7 @@ interface TwilioCfg {
   account_sid: string;
   auth_token: string;
   from_number: string;
-  messaging_service_sid?: string;
+  messaging_service_sid?: string | undefined;
 }
 
 // ---------------------------------------------------------------------------
@@ -65,24 +65,24 @@ interface TwilioCfg {
 // ---------------------------------------------------------------------------
 
 interface ChannelSettingsWhatsAppShape {
-  configured?: boolean;
-  is_active?: boolean;
-  provider?: string | null;
-  masked?: Record<string, string>;
+  configured?: boolean | undefined;
+  is_active?: boolean | undefined;
+  provider?: string | null | undefined;
+  masked?: Record<string, string> | undefined;
   non_secret?: {
-    provider?: string;
-    account_sid?: string;
-    from_number?: string;
-    messaging_service_sid?: string;
-    phone_number_id?: string;
+    provider?: string | undefined;
+    account_sid?: string | undefined;
+    from_number?: string | undefined;
+    messaging_service_sid?: string | undefined;
+    phone_number_id?: string | undefined;
   };
 }
 
 interface ChannelSettingsResponseShape {
-  whatsapp?: ChannelSettingsWhatsAppShape;
+  whatsapp?: ChannelSettingsWhatsAppShape | undefined;
   whatsapp_by_provider?: {
-    meta?: ChannelSettingsWhatsAppShape;
-    twilio?: ChannelSettingsWhatsAppShape;
+    meta?: ChannelSettingsWhatsAppShape | undefined;
+    twilio?: ChannelSettingsWhatsAppShape | undefined;
   };
 }
 
@@ -156,7 +156,7 @@ function TwilioWhatsAppPanel({
 }: {
   workspaceId: string;
   activeProvider: ActiveProvider;
-  twilioSettings?: ChannelSettingsWhatsAppShape | null;
+  twilioSettings?: ChannelSettingsWhatsAppShape | null | undefined;
   onActivated: () => Promise<void>;
 }) {
   const [saving, setSaving] = useState(false);
@@ -466,7 +466,7 @@ function WebhookVerifyTokenSection({ workspaceId }: { workspaceId: string }) {
         apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
         ...(method === "POST" ? { "Content-Type": "application/json" } : {}),
       },
-      body: method === "POST" ? JSON.stringify({ workspaceId }) : undefined,
+      ...(method === "POST" ? { body: JSON.stringify({ workspaceId }) } : {}),
     });
     const json = await res.json().catch(() => ({}));
     if (!res.ok || json?.error) throw new Error(json?.error || `Request failed (${res.status})`);
@@ -869,7 +869,7 @@ export function WhatsAppConnectCard({ workspaceId }: Props) {
   const twilioChannel =
     channelState?.whatsapp_by_provider?.twilio ||
     ((channelState?.whatsapp?.non_secret?.provider || channelState?.whatsapp?.provider || "").toLowerCase() === "twilio"
-      ? channelState.whatsapp
+      ? channelState!.whatsapp
       : null);
   const metaActive = Boolean(conn?.configured && conn?.is_active);
   const twilioActive = Boolean(

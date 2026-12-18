@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams } from "@/lib/router-compat";
 import { ArrowRight, Check, Clock, ShieldCheck } from "lucide-react";
 import Layout from "@/components/layout/Layout";
 import Seo from "@/components/seo/Seo";

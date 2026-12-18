@@ -1,7 +1,7 @@
 import { usePlanGating } from "@/hooks/usePlanGating";
 import { useAuth } from "@/contexts/AuthContext";
 import { AlertTriangle } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useWorkspaceId } from "@/hooks/useWorkspaceId";
 
 export default function BillingWarningBanner() {

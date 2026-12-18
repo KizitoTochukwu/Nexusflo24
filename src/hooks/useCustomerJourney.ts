@@ -17,8 +17,8 @@ export type DuplicateCandidate = {
   confidence: number | null;
   status: string;
   created_at: string;
-  contact?: DuplicateContactInfo | null;
-  duplicate?: DuplicateContactInfo | null;
+  contact?: DuplicateContactInfo | null | undefined;
+  duplicate?: DuplicateContactInfo | null | undefined;
 };
 
 export type DuplicateContactInfo = {
@@ -108,7 +108,7 @@ export function useScanDuplicates(workspaceId?: string) {
           for (let i = 0; i < sorted.length; i++) {
             for (let j = i + 1; j < sorted.length; j++) {
               const key = `${sorted[i]}:${sorted[j]}`;
-              if (!pairs.has(key)) pairs.set(key, { a: sorted[i], b: sorted[j], reason, confidence });
+              if (!pairs.has(key)) pairs.set(key, { a: sorted[i]!, b: sorted[j]!, reason, confidence });
             }
           }
         });
@@ -153,7 +153,7 @@ export function useScanDuplicates(workspaceId?: string) {
 export function useResolveDuplicate(workspaceId?: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, note }: { id: string; note?: string }) => {
+    mutationFn: async ({ id, note }: { id: string; note?: string | undefined }) => {
       const { data: auth } = await supabase.auth.getUser();
       const { error } = await supabase
         .from("contact_duplicate_candidates")

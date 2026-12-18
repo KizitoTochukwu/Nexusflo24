@@ -176,8 +176,8 @@ function ConversationBubble({
 }) {
   const isOutbound = message.direction === "outbound";
   const ChannelIcon = channelIcon[message.channel] || MessageCircle;
-  const statusInfo = statusIcon[message.status] || statusIcon.sent;
-  const StatusIcon = statusInfo.icon;
+  const statusInfo = statusIcon[message.status] || statusIcon["sent"];
+  const StatusIcon = statusInfo!.icon;
 
   return (
     <div className={`flex gap-2 ${isOutbound ? "flex-row-reverse" : ""}`}>
@@ -211,7 +211,7 @@ function ConversationBubble({
         </div>
         <p className="text-sm whitespace-pre-wrap">{message.message_body}</p>
         <div className="flex items-center gap-1.5 mt-1">
-          <StatusIcon className={`h-3 w-3 ${statusInfo.color}`} />
+          <StatusIcon className={`h-3 w-3 ${statusInfo!.color}`} />
           <span className="text-[10px] text-muted-foreground capitalize">{message.status.replace("_", " ")}</span>
           {message.status === "pending_approval" && (
             <Button

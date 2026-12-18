@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 type Props = {
   logs: AutomationLog[];
-  leadLabelFor?: (leadId: string | null) => string;
+  leadLabelFor?: ((leadId: string | null) => string) | undefined;
 };
 
 type TimelineRow = {
@@ -230,9 +230,9 @@ function toRun(leadKey: string, entries: AutomationLog[]): Run {
   const tookYes = entries.some((e) => e.event_type === "branch:yes_start" && e.status === "branch_entered");
   const tookNo = entries.some((e) => e.event_type === "branch:no_start" && e.status === "branch_entered");
   return {
-    key: `${leadKey}-${entries[0].id}`,
+    key: `${leadKey}-${entries[0]!.id}`,
     leadId: leadKey === "__none__" ? null : leadKey,
-    startedAt: entries[0].created_at,
+    startedAt: entries[0]!.created_at,
     entries,
     tookYes,
     tookNo,
@@ -262,7 +262,7 @@ function layoutRows(entries: AutomationLog[]): TimelineRow[] {
       const kind = ev === "branch:yes_end" ? "yes" : "no";
       // Pop matching frame
       for (let i = stack.length - 1; i >= 0; i--) {
-        if (stack[i].kind === kind) { stack.splice(i, 1); break; }
+        if (stack[i]!.kind === kind) { stack.splice(i, 1); break; }
       }
       rows.push({
         log,

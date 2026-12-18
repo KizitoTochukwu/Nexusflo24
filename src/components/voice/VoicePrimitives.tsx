@@ -9,7 +9,7 @@ import { VOICE_SETUP_STEPS, VOICE_STATUS_TONE } from "@/lib/voice/constants";
 
 export function VoiceKpi({
   icon: Icon, label, value, hint,
-}: { icon: LucideIcon; label: string; value: ReactNode; hint?: string }) {
+}: { icon: LucideIcon; label: string; value: ReactNode; hint?: string | undefined }) {
   return (
     <Card className="rounded-2xl">
       <CardContent className="flex items-start gap-3 p-5">
@@ -35,7 +35,7 @@ export function VoiceStatusBadge({ status }: { status: string }) {
 }
 
 /** Reflect actual service readiness on every Voice surface, including failed checks. */
-export function VoiceSetupNotice({ compact = false }: { compact?: boolean }) {
+export function VoiceSetupNotice({ compact = false }: { compact?: boolean | undefined }) {
   const { data: status, isLoading, isError } = useVoiceNumberStatus(useWorkspaceId());
   const ready = status?.live_calling_enabled === true;
   return (
@@ -61,7 +61,7 @@ export function VoiceSetupNotice({ compact = false }: { compact?: boolean }) {
 
 export function VoiceEmptyState({
   icon: Icon, title, description, action,
-}: { icon: LucideIcon; title: string; description: string; action?: ReactNode }) {
+}: { icon: LucideIcon; title: string; description: string; action?: ReactNode | undefined }) {
   return (
     <Card className="rounded-2xl border-dashed">
       <CardContent className="flex flex-col items-center gap-3 px-6 py-12 text-center">
@@ -78,7 +78,7 @@ export function VoiceEmptyState({
 
 export function VoiceSection({
   title, description, children, actions,
-}: { title: string; description?: string; children: ReactNode; actions?: ReactNode }) {
+}: { title: string; description?: string | undefined; children: ReactNode; actions?: ReactNode | undefined }) {
   return (
     <Card className="rounded-2xl">
       <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">

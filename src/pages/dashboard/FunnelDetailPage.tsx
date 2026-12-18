@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { toast } from "sonner";
-import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams } from "@/lib/router-compat";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -139,7 +139,7 @@ export default function FunnelDetailPage() {
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-2xl font-bold">{funnel.name}</h1>
-              <Badge variant="outline" className={statusColors[funnel.status] || statusColors.draft}>
+              <Badge variant="outline" className={statusColors[funnel.status] || statusColors["draft"]}>
                 {funnel.status}
               </Badge>
             </div>

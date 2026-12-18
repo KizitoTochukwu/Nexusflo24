@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import Seo from "@/components/seo/Seo";
 import { Loader2, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,7 +16,7 @@ import DashboardLayout from "@/components/dashboard/DashboardLayout";
 type PlanKey = "starter" | "plus" | "pro" | "enterprise" | "credit_email" | "credit_sms" | "credit_whatsapp";
 
 interface RegionalPriceRow {
-  id?: string;
+  id?: string | undefined;
   plan_key: PlanKey;
   billing_cycle: "monthly" | "yearly" | "one_time";
   currency: CurrencyCode;
@@ -26,7 +26,7 @@ interface RegionalPriceRow {
   active: boolean;
 }
 
-interface RateRow { id?: string; quote: CurrencyCode; rate: number; }
+interface RateRow { id?: string | undefined; quote: CurrencyCode; rate: number; }
 
 const PLAN_LIST: { key: PlanKey; label: string; cycle: "monthly" | "yearly" | "one_time" }[] = [
   { key: "starter", label: "Starter (monthly)", cycle: "monthly" },
@@ -250,7 +250,7 @@ export default function AdminPricing() {
   );
 }
 
-function RateEditor({ code, initial, onSave, disabled }: { code: CurrencyCode; initial: number; onSave: (v: number) => void; disabled?: boolean }) {
+function RateEditor({ code, initial, onSave, disabled }: { code: CurrencyCode; initial: number; onSave: (v: number) => void; disabled?: boolean | undefined }) {
   const [val, setVal] = useState(String(initial));
   useEffect(() => setVal(String(initial)), [initial]);
   return (

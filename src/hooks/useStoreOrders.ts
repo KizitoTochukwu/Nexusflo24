@@ -209,7 +209,7 @@ export function useAdminStoreProjects() {
 export function useAddProjectUpdate() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { project_id: string; title: string; body?: string; update_type?: string }) => {
+    mutationFn: async (input: { project_id: string; title: string; body?: string | undefined; update_type?: string | undefined }) => {
       const { data: auth } = await supabase.auth.getSession();
       const { error } = await db.from("store_project_updates").insert({
         ...input,

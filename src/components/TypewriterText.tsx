@@ -2,14 +2,14 @@ import { useState, useEffect } from "react";
 
 interface Segment {
   text: string;
-  className?: string;
-  isBreak?: boolean;
+  className?: string | undefined;
+  isBreak?: boolean | undefined;
 }
 
 interface TypewriterTextProps {
   segments: Segment[];
-  speed?: number;
-  className?: string;
+  speed?: number | undefined;
+  className?: string | undefined;
 }
 
 const TypewriterText = ({ segments, speed = 45, className }: TypewriterTextProps) => {

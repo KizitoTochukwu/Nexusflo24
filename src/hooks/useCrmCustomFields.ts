@@ -46,7 +46,7 @@ export const slugifyFieldKey = (label: string) =>
     .replace(/^_+|_+$/g, "")
     .slice(0, 40) || `field_${Date.now().toString(36)}`;
 
-export function useCustomFieldDefs(workspaceId: string, recordType?: CrmRecordType, activeOnly = false) {
+export function useCustomFieldDefs(workspaceId: string, recordType?: CrmRecordType | undefined, activeOnly = false) {
   return useQuery({
     queryKey: ["crm-field-defs", workspaceId, recordType ?? "all", activeOnly],
     queryFn: async () => {

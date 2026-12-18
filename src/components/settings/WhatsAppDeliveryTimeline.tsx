@@ -7,10 +7,10 @@ import { cn } from "@/lib/utils";
 
 export interface WhatsAppTestSubmission {
   waMessageId: string | null;
-  wabaId?: string | null;
-  phoneNumberId?: string | null;
-  senderOwnership?: string | null;
-  templateUsed?: string | null;
+  wabaId?: string | null | undefined;
+  phoneNumberId?: string | null | undefined;
+  senderOwnership?: string | null | undefined;
+  templateUsed?: string | null | undefined;
   to: string;
 }
 
@@ -77,7 +77,7 @@ export function WhatsAppDeliveryTimeline({ submission }: { submission: WhatsAppT
   const status = (row?.status || "submitted").toLowerCase();
   const failed = status === "failed";
   const currentRank = RANK[status] ?? 1;
-  const awaiting = !failed && currentRank < RANK.delivered && elapsed > AWAITING_THRESHOLD_MS;
+  const awaiting = !failed && currentRank < RANK["delivered"]! && elapsed > AWAITING_THRESHOLD_MS;
 
   const timeFor = (key: Step) => {
     if (!row) return null;
@@ -105,7 +105,7 @@ export function WhatsAppDeliveryTimeline({ submission }: { submission: WhatsAppT
       <CardContent className="space-y-4">
         <ol className="space-y-2">
           {STEPS.map((step) => {
-            const reached = !failed && currentRank >= RANK[step.key];
+            const reached = !failed && currentRank >= RANK[step.key]!;
             const ts = timeFor(step.key);
             return (
               <li key={step.key} className="flex items-center gap-3 text-sm">

@@ -484,19 +484,19 @@ export default function DiagnosticsPanel({ workflowId, workspaceId, workflowStat
                   <div className="text-xs font-semibold text-muted-foreground mb-2">Last 24 hours</div>
                   <div className="grid grid-cols-2 gap-2">
                     <Card className="p-3">
-                      <div className="text-2xl font-bold">{counts.active || 0}</div>
+                      <div className="text-2xl font-bold">{counts["active"] || 0}</div>
                       <div className="text-xs text-muted-foreground">Active enrollments</div>
                     </Card>
                     <Card className="p-3">
-                      <div className="text-2xl font-bold text-emerald-600">{counts.completed || 0}</div>
+                      <div className="text-2xl font-bold text-emerald-600">{counts["completed"] || 0}</div>
                       <div className="text-xs text-muted-foreground">Completed</div>
                     </Card>
                     <Card className="p-3">
-                      <div className="text-2xl font-bold text-amber-600">{counts.exited || 0}</div>
+                      <div className="text-2xl font-bold text-amber-600">{counts["exited"] || 0}</div>
                       <div className="text-xs text-muted-foreground">Exited early</div>
                     </Card>
                     <Card className="p-3">
-                      <div className="text-2xl font-bold text-destructive">{counts.failed || 0}</div>
+                      <div className="text-2xl font-bold text-destructive">{counts["failed"] || 0}</div>
                       <div className="text-xs text-muted-foreground">Failed</div>
                     </Card>
                   </div>

@@ -17,7 +17,7 @@ interface Props {
   pageId: string; onPageChange: (v: string) => void;
   status: string; onStatusChange: (v: string) => void;
   timeframe: Timeframe; onTimeframeChange: (v: Timeframe) => void;
-  dateRange?: DateRange; onDateRangeChange: (r?: DateRange) => void;
+  dateRange?: DateRange | undefined; onDateRangeChange: (r?: DateRange) => void;
   view: ViewMode; onViewChange: (v: ViewMode) => void;
   pages: BookingPage[];
 }

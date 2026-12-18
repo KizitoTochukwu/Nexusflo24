@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
 import { useInactivityTimeout } from "@/hooks/useInactivityTimeout";
 import InactivityWarningDialog from "@/components/auth/InactivityWarningDialog";

@@ -15,7 +15,7 @@ const ALLOWANCES = [
   { label: "Connected mailboxes", usage: "mailboxes", limit: "max_mailboxes" },
 ] as const;
 
-export default function EntitlementPanel({ workspaceId }: { workspaceId?: string }) {
+export default function EntitlementPanel({ workspaceId }: { workspaceId?: string | undefined }) {
   const { data, isLoading, error } = useClientFinderEntitlements(workspaceId);
 
   if (isLoading) {

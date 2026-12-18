@@ -22,7 +22,7 @@ export default function ConnectAccountDialog({
   provider: AdProvider;
   open: boolean;
   onOpenChange: (v: boolean) => void;
-  connection?: AdConnection;
+  connection?: AdConnection | undefined;
 }) {
   const workspaceId = useWorkspaceId();
   const meta = AD_PROVIDERS[provider];

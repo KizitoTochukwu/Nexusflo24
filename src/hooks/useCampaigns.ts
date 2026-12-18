@@ -37,7 +37,7 @@ export type CampaignMessage = {
   clicked: boolean;
   replied: boolean;
   created_at: string;
-  error?: string | null;
+  error?: string | null | undefined;
 };
 
 export const CAMPAIGN_TYPES = ["email", "whatsapp", "sms", "multi-channel"] as const;
@@ -178,7 +178,7 @@ export function useDeleteCampaign() {
 
 export function useGenerateCampaignCopy() {
   return useMutation({
-    mutationFn: async (params: { channel: string; objective: string; tone: string; context?: string }) => {
+    mutationFn: async (params: { channel: string; objective: string; tone: string; context?: string | undefined }) => {
       const { data, error } = await supabase.functions.invoke("generate-campaign-copy", {
         body: params,
       });

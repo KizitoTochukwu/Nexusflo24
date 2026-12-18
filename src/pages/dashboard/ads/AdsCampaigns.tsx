@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "@/lib/router-compat";
 import { formatDistanceToNow } from "date-fns";
 import { Megaphone, ExternalLink, Plus, RefreshCw, Pause, Play, Pencil, Trash2, Coins, AlertTriangle, Loader2 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";

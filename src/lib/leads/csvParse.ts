@@ -73,8 +73,8 @@ export function parseCsv(input: string): ParsedRow[] {
   if (cur.length > 0 || row.length > 0) { row.push(cur.trim()); if (row.some((c) => c.length > 0)) rows.push(row); }
   if (rows.length < 2) return [];
 
-  const rawHeaders = rows[0].map((h) => h.trim().toLowerCase().replace(/[\s-]+/g, "_"));
-  const headers = rows[0].map(canonicalHeader);
+  const rawHeaders = rows[0]!.map((h) => h.trim().toLowerCase().replace(/[\s-]+/g, "_"));
+  const headers = rows[0]!.map(canonicalHeader);
   const fi = rawHeaders.indexOf("first_name") !== -1 ? rawHeaders.indexOf("first_name") : rawHeaders.indexOf("firstname");
   const li = rawHeaders.indexOf("last_name") !== -1 ? rawHeaders.indexOf("last_name") : rawHeaders.indexOf("lastname");
   const hasSplit = fi !== -1 && li !== -1;
@@ -89,12 +89,12 @@ export function parseCsv(input: string): ParsedRow[] {
     });
     if (hasSplit) {
       const combined = [values[fi], values[li]].map((s) => (s || "").trim()).filter(Boolean).join(" ");
-      if (combined) obj.full_name = combined;
+      if (combined) obj["full_name"] = combined;
     }
     if (isMeta) {
       const p = (values[platformIdx] || "").toLowerCase();
-      if (!obj.source) obj.source = p === "ig" ? "Instagram Ad" : "Facebook Ad";
-      if (!obj.tags) obj.tags = p === "ig" ? "instagram-ads" : "facebook-ads";
+      if (!obj["source"]) obj["source"] = p === "ig" ? "Instagram Ad" : "Facebook Ad";
+      if (!obj["tags"]) obj["tags"] = p === "ig" ? "instagram-ads" : "facebook-ads";
     }
     return obj;
   });

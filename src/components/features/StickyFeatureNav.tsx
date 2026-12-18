@@ -8,7 +8,7 @@ const StickyFeatureNav = ({
   onSelect,
 }: {
   items: NavItem[];
-  onSelect?: (id: string) => void;
+  onSelect?: ((id: string) => void) | undefined;
 }) => {
   const [active, setActive] = React.useState(items[0]?.id);
 
@@ -56,7 +56,7 @@ const StickyFeatureNav = ({
                 aria-current={active === item.id ? "true" : undefined}
                 className={cn(
                   "whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                  "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                   active === item.id
                     ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground hover:bg-muted",

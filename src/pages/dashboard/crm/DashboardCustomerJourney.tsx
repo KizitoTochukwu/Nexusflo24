@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import Seo from "@/components/seo/Seo";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,7 @@ import { useCrmMetrics, formatMinor } from "@/hooks/useCrmMetrics";
 import JourneyFunnel from "@/components/crm/JourneyFunnel";
 import DuplicateReviewPanel from "@/components/crm/DuplicateReviewPanel";
 
-type Finding = { id: string; label: string; detail: string; to?: string; severity: "high" | "medium" };
+type Finding = { id: string; label: string; detail: string; to?: string | undefined; severity: "high" | "medium" };
 
 const DashboardCustomerJourney = () => {
   const workspaceId = useWorkspaceId();

@@ -6,9 +6,9 @@ import { Label } from "@/components/ui/label";
 interface Props {
   workspaceId: string;
   channel: "whatsapp" | "sms" | "email";
-  value?: string | null;
+  value?: string | null | undefined;
   onChange: (id: string | null) => void;
-  label?: string;
+  label?: string | undefined;
 }
 
 export function SenderProfilePicker({ workspaceId, channel, value, onChange, label = "Send as" }: Props) {

@@ -13,16 +13,16 @@ import { DEFAULT_CONFIG_SCHEMA } from "@/lib/store/constants";
 import { useStorePrice } from "@/lib/store/price";
 import { useStorePlans, useSubmitStoreRequest, type StoreProduct } from "@/hooks/useStore";
 import { useCart } from "@/contexts/CartContext";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 type Question = {
   id: string;
   label: string;
   type: "single" | "multi";
   options: string[];
-  priceBy?: Record<string, number>;
-  pricePerExtra?: number;
-  included?: number;
+  priceBy?: Record<string, number> | undefined;
+  pricePerExtra?: number | undefined;
+  included?: number | undefined;
 };
 
 export default function ConfiguratorDialog({

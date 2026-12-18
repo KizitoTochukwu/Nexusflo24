@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Loader2, RotateCcw, Send, X } from "lucide-react";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 import TrustBadge from "@/components/ai/TrustBadge";
 import ProposedActionCard from "@/components/ai/ProposedActionCard";
 import { useNexusAi, type NexusCapability, type NexusContext } from "@/hooks/useNexusAi";
@@ -15,8 +15,8 @@ export const OPEN_NEXUS_AI_EVENT = "nexusflo:open-nexus-ai";
 
 export interface OpenNexusAiOptions extends NexusContext {
   /** Optional question to send immediately once the panel opens. */
-  prompt?: string;
-  capability?: NexusCapability;
+  prompt?: string | undefined;
+  capability?: NexusCapability | undefined;
 }
 
 /** Dispatch this to open the panel with extra record context from any page. */
@@ -27,7 +27,7 @@ export function openNexusAi(options?: OpenNexusAiOptions) {
 
 const ROUTE_PROMPTS: Array<{
   match: RegExp;
-  prompts: Array<{ label: string; prompt: string; capability?: NexusCapability }>;
+  prompts: Array<{ label: string; prompt: string; capability?: NexusCapability | undefined }>;
 }> = [
   {
     match: /\/leads/,

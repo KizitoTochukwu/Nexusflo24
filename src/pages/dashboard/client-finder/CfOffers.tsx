@@ -15,7 +15,7 @@ import {
   useAnalyseWebsite, useDeleteOffer, useOffers, useSaveOffer, type Offer,
 } from "@/hooks/useClientFinder";
 
-type Draft = Partial<Offer> & { key_benefitsText?: string; countriesText?: string };
+type Draft = Partial<Offer> & { key_benefitsText?: string | undefined; countriesText?: string | undefined };
 
 const emptyDraft: Draft = { name: "", currency: "GBP", key_benefits: [], countries_served: [] };
 

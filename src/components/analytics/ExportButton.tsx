@@ -4,12 +4,12 @@ import { Download } from "lucide-react";
 interface ExportButtonProps {
   data: Record<string, any>[];
   filename: string;
-  label?: string;
+  label?: string | undefined;
 }
 
 export function exportCSV(rows: Record<string, any>[], filename: string) {
   if (!rows.length) return;
-  const keys = Object.keys(rows[0]);
+  const keys = Object.keys(rows[0]!);
   const csv = [keys.join(","), ...rows.map((r) => keys.map((k) => `"${r[k] ?? ""}"`).join(","))].join("\n");
   const blob = new Blob([csv], { type: "text/csv" });
   const a = document.createElement("a");

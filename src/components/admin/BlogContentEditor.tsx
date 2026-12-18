@@ -48,7 +48,7 @@ interface BlogContentEditorProps {
 }
 
 function ToolbarButton({ icon: Icon, label, onClick, active, className }: {
-  icon: React.ElementType; label: string; onClick: () => void; active?: boolean; className?: string;
+  icon: React.ElementType; label: string; onClick: () => void; active?: boolean | undefined; className?: string | undefined;
 }) {
   return (
     <Tooltip>
@@ -88,7 +88,7 @@ function ColorPicker({ colors, onSelect, label, icon: Icon }: {
         <div className="grid grid-cols-6 gap-1.5 mb-2">
           {colors.map((hex) => (
             <button key={hex} type="button"
-              className="h-6 w-6 rounded border border-border hover:scale-125 transition-transform focus:outline-none focus:ring-2 focus:ring-ring"
+              className="h-6 w-6 rounded border border-border hover:scale-125 transition-transform focus:outline-hidden focus:ring-2 focus:ring-ring"
               style={{ backgroundColor: hex }}
               onClick={() => { onSelect(hex); setOpen(false); }}
             />
@@ -382,8 +382,8 @@ export default function BlogContentEditor({ value, onChange }: BlogContentEditor
           ref={editorRef}
           contentEditable
           suppressContentEditableWarning
-          className="w-full min-h-[400px] p-6 outline-none text-foreground bg-background prose prose-sm max-w-none
-            focus:ring-0 focus:outline-none
+          className="w-full min-h-[400px] p-6 outline-hidden text-foreground bg-background prose prose-sm max-w-none
+            focus:ring-0 focus:outline-hidden
             [&_h1]:text-3xl [&_h1]:font-bold [&_h1]:mb-4 [&_h1]:mt-6
             [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:mb-3 [&_h2]:mt-5
             [&_h3]:text-xl [&_h3]:font-semibold [&_h3]:mb-2 [&_h3]:mt-4

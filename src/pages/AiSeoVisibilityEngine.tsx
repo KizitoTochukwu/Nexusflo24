@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import {
   ArrowRight,
   CheckCircle2,
@@ -349,10 +349,10 @@ export default function AiSeoVisibilityEngine() {
               <span className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-accent">
                 AI SEO & Search Visibility
               </span>
-              <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-primary md:text-5xl lg:text-6xl">
+              <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-primary md:text-5xl md:leading-none lg:text-6xl lg:leading-none">
                 Get Found on Google, ChatGPT & AI Search Platforms
               </h1>
-              <p className="text-lg leading-relaxed text-muted-foreground md:text-xl">
+              <p className="text-lg leading-relaxed text-muted-foreground md:text-xl md:leading-7">
                 NexusFlo24 helps businesses build an AI-powered SEO and content visibility system that attracts organic traffic, improves search authority, and turns website visitors into qualified leads.
               </p>
               <div className="flex flex-col gap-3 sm:flex-row">

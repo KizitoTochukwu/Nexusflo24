@@ -1,15 +1,15 @@
 // Phase 5 — commerce purchases shown on the CRM contact record.
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ShoppingBag } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 type Props = {
-  workspaceId?: string;
+  workspaceId?: string | undefined;
   contactId: string;
-  email?: string | null;
+  email?: string | null | undefined;
 };
 
 type OrderRow = {

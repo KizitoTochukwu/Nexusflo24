@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { fbqTrack } from "@/lib/analytics/metaPixel";
 import WorkspacePixelLoader from "@/components/analytics/WorkspacePixelLoader";
@@ -57,7 +57,7 @@ export default function EmbedForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!values.email) return;
+    if (!values["email"]) return;
     setLoading(true);
     setError(null);
 
@@ -71,17 +71,17 @@ export default function EmbedForm() {
       const { error: fnError } = await supabase.functions.invoke("capture-lead", {
         body: {
           workspace_id: workspaceId,
-          full_name: values.name || values.firstName ? `${values.firstName || ""} ${values.lastName || ""}`.trim() : null,
-          email: values.email,
-          phone: values.phone || null,
+          full_name: values["name"] || values["firstName"] ? `${values["firstName"] || ""} ${values["lastName"] || ""}`.trim() : null,
+          email: values["email"],
+          phone: values["phone"] || null,
           source,
           tags,
-          notes: values.message || "",
+          notes: values["message"] || "",
           meta: {
             page: document.referrer || window.location.href,
             formId: "embed-form",
             referrer: document.referrer || null,
-            company: values.company || null,
+            company: values["company"] || null,
             ...utm,
           },
         },
@@ -94,7 +94,7 @@ export default function EmbedForm() {
       wsTrack("Lead", { content_name: source, content_category: "embed_form" });
 
       // Notify parent
-      window.parent?.postMessage({ type: "nexusflo-embed-success", email: values.email }, "*");
+      window.parent?.postMessage({ type: "nexusflo-embed-success", email: values["email"] }, "*");
 
       if (redirectUrl) {
         window.top?.location.assign(redirectUrl);

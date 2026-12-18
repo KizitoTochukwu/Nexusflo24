@@ -85,7 +85,7 @@ export function usePlatformMetrics(days = 30) {
   });
 }
 
-export function usePlatformUsers(params: { search?: string; status?: string; page?: number; pageSize?: number }) {
+export function usePlatformUsers(params: { search?: string | undefined; status?: string | undefined; page?: number | undefined; pageSize?: number | undefined }) {
   const { search = "", status = "", page = 0, pageSize = 25 } = params;
   return useQuery({
     queryKey: ["platform-users", search, status, page, pageSize],
@@ -102,7 +102,7 @@ export function usePlatformUsers(params: { search?: string; status?: string; pag
   });
 }
 
-export function usePlatformWorkspaces(params: { search?: string; page?: number; pageSize?: number }) {
+export function usePlatformWorkspaces(params: { search?: string | undefined; page?: number | undefined; pageSize?: number | undefined }) {
   const { search = "", page = 0, pageSize = 25 } = params;
   return useQuery({
     queryKey: ["platform-workspaces", search, page, pageSize],

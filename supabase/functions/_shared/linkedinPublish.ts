@@ -17,7 +17,7 @@ export async function linkedinRequest(token: string, path: string, body?: unknow
     response = await fetch(`https://api.linkedin.com/rest/${path}`, {
       method: body === undefined ? "GET" : "POST",
       headers: { Authorization: `Bearer ${token}`, "Linkedin-Version": "202610", "X-Restli-Protocol-Version": "2.0.0", "Content-Type": "application/json" },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       signal: AbortSignal.timeout(30_000),
     });
   } catch { throw new LinkedInError("LinkedIn could not be reached. Please retry."); }
@@ -83,10 +83,10 @@ export async function publishLinkedIn(admin: any, post: any, dest: any) {
   let mediaId: string | undefined;
   if (paths.length) {
     const path = paths[0];
-    if (!path.startsWith(`${dest.workspace_id}/`) || path.split("/").includes("..")) throw new LinkedInError("The attached media does not belong to this workspace.");
+    if (!path!.startsWith(`${dest.workspace_id}/`) || path!.split("/").includes("..")) throw new LinkedInError("The attached media does not belong to this workspace.");
     const { data: blob, error: readError } = await admin.storage.from("social-media").download(path);
     if (readError || !blob) throw new LinkedInError("The attached media could not be read. Re-upload it and retry.");
-    const video = /\.(mp4|mov)$/i.test(path);
+    const video = /\.(mp4|mov)$/i.test(path!);
     if (blob.size > (video ? 100 : 8) * 1024 * 1024) throw new LinkedInError("The attached media exceeds the upload limit.");
     const kind = video ? "videos" : "images";
     const { data } = await linkedinRequest(token, `${kind}?action=initializeUpload`, {

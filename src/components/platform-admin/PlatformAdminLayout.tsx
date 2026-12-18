@@ -1,4 +1,4 @@
-import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePlatformAccess } from "@/hooks/usePlatformAdmin";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import {
   Settings2, ScrollText, ArrowLeft, Loader2,
 } from "lucide-react";
 
-type NavItem = { label: string; to: string; icon: any; permission?: string };
+type NavItem = { label: string; to: string; icon: any; permission?: string | undefined };
 
 const SECTIONS: { title: string; items: NavItem[] }[] = [
   {

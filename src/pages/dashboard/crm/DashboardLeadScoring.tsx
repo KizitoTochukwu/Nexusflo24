@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Gauge, Plus, RotateCcw, Save, Trash2, TrendingDown } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import Seo from "@/components/seo/Seo";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -80,7 +80,7 @@ const DashboardLeadScoring = () => {
     if (!preset) return;
     setConfig((c) => ({
       ...c,
-      rules: { ...preset.config.rules, ...Object.fromEntries(customKeys.map((k) => [k, c.rules[k]])) },
+      rules: { ...preset.config.rules, ...Object.fromEntries(customKeys.map((k) => [k, c.rules[k]!])) },
       bands: { ...preset.config.bands },
       decay: { ...preset.config.decay },
     }));

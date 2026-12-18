@@ -36,7 +36,7 @@ type Props = {
   workspaceId: string;
   pipelineId: string;
   stages: PipelineStage[];
-  defaultStageId?: string;
+  defaultStageId?: string | undefined;
 };
 
 const DealCreateDrawer = ({ open, onOpenChange, workspaceId, pipelineId, stages, defaultStageId }: Props) => {

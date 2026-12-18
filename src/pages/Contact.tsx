@@ -18,7 +18,7 @@ import {
   Star,
 } from "lucide-react";
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { toast } from "sonner";
 import { useCaptureLead } from "@/hooks/useCaptureLead";
 import { supabase } from "@/integrations/supabase/client";
@@ -166,10 +166,10 @@ const Contact = () => {
                   <span className="text-xs font-semibold uppercase tracking-widest text-accent">Get in touch</span>
                 </span>
 
-                <h1 className="mb-6 text-4xl font-bold leading-[1.1] text-primary-foreground md:text-5xl lg:text-6xl">
+                <h1 className="mb-6 text-4xl font-bold leading-[1.1] text-primary-foreground md:text-5xl md:leading-none lg:text-6xl lg:leading-none">
                   Let's help you <span className="text-amber-400">automate your sales</span> & follow-up
                 </h1>
-                <p className="max-w-md text-lg leading-relaxed text-primary-foreground/70 md:text-xl lg:mb-10">
+                <p className="max-w-md text-lg leading-relaxed text-primary-foreground/70 md:text-xl md:leading-7 lg:mb-10">
                   Whether you need help getting started, booking a demo, or growing your business with automation — the
                   NexusFlo24 team is here to help.
                 </p>

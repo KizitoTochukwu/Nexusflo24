@@ -60,7 +60,7 @@ export interface CfReport {
   definitions: Record<string, string>;
 }
 
-export function useClientFinderReport(workspaceId?: string, days = 30) {
+export function useClientFinderReport(workspaceId?: string | undefined, days = 30) {
   return useQuery({
     queryKey: ["cf-report", workspaceId, days],
     enabled: !!workspaceId,
@@ -113,9 +113,9 @@ export function useSetCfWorkspaceControl() {
   return useMutation({
     mutationFn: async (input: {
       workspace_id: string;
-      enabled?: boolean;
-      suspended?: boolean;
-      suspension_reason?: string | null;
+      enabled?: boolean | undefined;
+      suspended?: boolean | undefined;
+      suspension_reason?: string | null | undefined;
     }) => {
       const { error } = await db
         .from("prospecting_workspace_controls")

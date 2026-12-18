@@ -189,6 +189,6 @@ export default function AppointmentCalendarView({ bookings, mode, onSelect }: Pr
   );
 }
 
-function Empty({ label = "No appointments match." }: { label?: string }) {
+function Empty({ label = "No appointments match." }: { label?: string | undefined }) {
   return <p className="py-10 text-center text-sm text-muted-foreground">{label}</p>;
 }

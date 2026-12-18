@@ -10,9 +10,9 @@ export const Reveal = ({
   as: Tag = "div",
 }: {
   children: React.ReactNode;
-  className?: string;
-  delay?: number;
-  as?: React.ElementType;
+  className?: string | undefined;
+  delay?: number | undefined;
+  as?: React.ElementType | undefined;
 }) => {
   const ref = React.useRef<HTMLElement | null>(null);
   const [shown, setShown] = React.useState(false);
@@ -66,12 +66,12 @@ export const FeatureSection = ({
   className,
 }: {
   id: string;
-  eyebrow?: string;
+  eyebrow?: string | undefined;
   heading: string;
-  description?: string;
-  children?: React.ReactNode;
-  tone?: "default" | "muted";
-  className?: string;
+  description?: string | undefined;
+  children?: React.ReactNode | undefined;
+  tone?: "default" | "muted" | undefined;
+  className?: string | undefined;
 }) => (
   <section
     id={id}
@@ -121,7 +121,7 @@ export const MockPanel = ({
   children,
 }: {
   title: string;
-  icon?: LucideIcon;
+  icon?: LucideIcon | undefined;
   children: React.ReactNode;
 }) => (
   <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">

@@ -7,7 +7,7 @@ import { OPERATORS } from "@/lib/workflows/triggerCatalog";
 export interface FilterCondition {
   property: string;
   operator: string;
-  value?: string;
+  value?: string | undefined;
 }
 
 export interface FilterGroup {
@@ -18,7 +18,7 @@ export interface FilterGroup {
 interface Props {
   value: FilterGroup[];
   onChange: (groups: FilterGroup[]) => void;
-  propertySuggestions?: string[];
+  propertySuggestions?: string[] | undefined;
 }
 
 export default function FilterGroupBuilder({ value, onChange, propertySuggestions = [] }: Props) {
@@ -31,14 +31,14 @@ export default function FilterGroupBuilder({ value, onChange, propertySuggestion
     onChange(groups.map((g, i) => (i === gi ? { ...g, ...patch } : g)));
 
   const addCondition = (gi: number) =>
-    updateGroup(gi, { conditions: [...groups[gi].conditions, { property: "", operator: "eq", value: "" }] });
+    updateGroup(gi, { conditions: [...groups[gi]!.conditions, { property: "", operator: "eq", value: "" }] });
 
   const removeCondition = (gi: number, ci: number) =>
-    updateGroup(gi, { conditions: groups[gi].conditions.filter((_, i) => i !== ci) });
+    updateGroup(gi, { conditions: groups[gi]!.conditions.filter((_, i) => i !== ci) });
 
   const updateCondition = (gi: number, ci: number, patch: Partial<FilterCondition>) =>
     updateGroup(gi, {
-      conditions: groups[gi].conditions.map((c, i) => (i === ci ? { ...c, ...patch } : c)),
+      conditions: groups[gi]!.conditions.map((c, i) => (i === ci ? { ...c, ...patch } : c)),
     });
 
   return (

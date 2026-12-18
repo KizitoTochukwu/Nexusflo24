@@ -18,8 +18,8 @@ import { uploadImageAsset } from "@/lib/storage/uploadImageAsset";
 interface Props {
   field: FormField;
   onChange: (next: FormField) => void;
-  otherFields?: { name: string; label: string }[];
-  workspaceId?: string;
+  otherFields?: { name: string; label: string }[] | undefined;
+  workspaceId?: string | undefined;
 }
 
 
@@ -37,7 +37,7 @@ export default function FieldPropertiesPanel({ field, onChange, otherFields = []
 
   const updateOption = (i: number, key: "label" | "value", val: string) => {
     const opts = [...(field.options ?? [])];
-    opts[i] = { ...opts[i], [key]: val };
+    opts[i] = { ...opts[i]!, [key]: val };
     update("options", opts);
   };
 

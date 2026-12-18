@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Navigate, useParams, useNavigate, Outlet } from "react-router-dom";
+import { Navigate, useParams, useNavigate, Outlet } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import PurchaseTracker from "@/components/analytics/PurchaseTracker";
@@ -79,7 +79,7 @@ const WorkspaceGuard = () => {
   // If no workspaceId in URL, redirect to first workspace
   if (!workspaceId) {
     if (workspaces.length > 0) {
-      return <Navigate to={`/dashboard/${workspaces[0].id}/overview`} replace />;
+      return <Navigate to={`/dashboard/${workspaces[0]!.id}/overview`} replace />;
     }
     // No workspaces yet (edge case: workspace creation may still be processing)
     return (
@@ -96,7 +96,7 @@ const WorkspaceGuard = () => {
   const isMember = workspaces.some((w) => w.id === workspaceId);
   if (!isMember) {
     if (workspaces.length > 0) {
-      return <Navigate to={`/dashboard/${workspaces[0].id}/overview`} replace />;
+      return <Navigate to={`/dashboard/${workspaces[0]!.id}/overview`} replace />;
     }
     return <Navigate to="/login" replace />;
   }

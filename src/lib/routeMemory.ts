@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 export interface LastRoute {
   workspace_id: string;
   path: string; // includes search + hash
-  scrollY?: number;
+  scrollY?: number | undefined;
   saved_at: string;
 }
 
@@ -79,7 +79,7 @@ export async function fetchLastRouteRemote(userId: string): Promise<LastRoute | 
     .select("last_route")
     .eq("id", userId)
     .maybeSingle();
-  const v = (data as unknown as { last_route?: LastRoute | null } | null)?.last_route;
+  const v = (data as unknown as { last_route?: LastRoute | null | undefined } | null)?.last_route;
   return v && typeof v === "object" && (v as LastRoute).path ? (v as LastRoute) : null;
 }
 
@@ -103,7 +103,7 @@ export function clearLastRoute(userId: string) {
 
 export async function resolveRestoreTarget(
   userId: string,
-  preferredWorkspaceId?: string,
+  preferredWorkspaceId?: string | undefined,
 ): Promise<string | null> {
   const local =
     (preferredWorkspaceId && readLastRouteLocal(userId, preferredWorkspaceId)) ||

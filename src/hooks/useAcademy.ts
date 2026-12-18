@@ -4,7 +4,7 @@ import { courses as staticCourses, type Course, type Module } from "@/data/acade
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { convertCoursePrice, formatMinorAmount } from "@/lib/currency/academyPrice";
 
-export type AcademyCourse = Course & { id?: string; priceMinor: number; currency: string; published: boolean };
+export type AcademyCourse = Course & { id?: string | undefined; priceMinor: number; currency: string; published: boolean };
 
 export type AcademyCourseRow = {
   id: string; slug: string; title: string; category: string; duration: string; premium: boolean;

@@ -15,15 +15,15 @@ import { AlertCircle } from "lucide-react";
 import { useActiveWhatsAppProvider } from "@/hooks/useWhatsAppConnection";
 
 export type WhatsAppTemplateSelection = {
-  id?: string;
-  name?: string;
-  language?: string;
+  id?: string | undefined;
+  name?: string | undefined;
+  language?: string | undefined;
   /** Twilio only. */
-  contentSid?: string;
+  contentSid?: string | undefined;
   /** Variable map ({"1": "{{first_name}}", …}). Used by both providers. */
-  contentVariables?: Record<string, string>;
+  contentVariables?: Record<string, string> | undefined;
   /** Public link used for an image/video/document header (Meta only). */
-  headerMediaUrl?: string;
+  headerMediaUrl?: string | undefined;
 };
 
 type Row = {
@@ -69,7 +69,7 @@ interface Props {
   value: WhatsAppTemplateSelection | null;
   onChange: (v: WhatsAppTemplateSelection | null) => void;
   /** Optional override; otherwise auto-detects from workspace_channel_settings. */
-  provider?: "meta" | "twilio";
+  provider?: "meta" | "twilio" | undefined;
 }
 
 export default function WhatsAppTemplatePicker({ workspaceId, value, onChange, provider }: Props) {

@@ -30,31 +30,31 @@ const STEP_ICONS: Record<string, React.ElementType> = {
 };
 
 type LeadDestination = {
-  folder_name?: string;
-  apply_tags?: string[];
-  source?: string;
-  pipeline_stage?: string;
+  folder_name?: string | undefined;
+  apply_tags?: string[] | undefined;
+  source?: string | undefined;
+  pipeline_stage?: string | undefined;
 };
 
 type PageContent = {
-  headline?: string;
-  subheadline?: string;
-  body?: string;
-  cta_text?: string;
-  cta_color?: string;
-  form_fields?: string[];
-  stripe_price_id?: string;
-  theme_color?: string;
-  theme_font?: string;
-  lead_destination?: LeadDestination;
+  headline?: string | undefined;
+  subheadline?: string | undefined;
+  body?: string | undefined;
+  cta_text?: string | undefined;
+  cta_color?: string | undefined;
+  form_fields?: string[] | undefined;
+  stripe_price_id?: string | undefined;
+  theme_color?: string | undefined;
+  theme_font?: string | undefined;
+  lead_destination?: LeadDestination | undefined;
 };
 
 interface Props {
   steps: FunnelStep[];
   onReorder: (steps: { step_type: string; page_content: Record<string, unknown> }[]) => void;
-  readOnly?: boolean;
-  onStepClick?: (step: FunnelStep) => void;
-  activeStepId?: string | null;
+  readOnly?: boolean | undefined;
+  onStepClick?: ((step: FunnelStep) => void) | undefined;
+  activeStepId?: string | null | undefined;
 }
 
 export default function FunnelStepEditor({ steps, onReorder, readOnly, onStepClick, activeStepId }: Props) {
@@ -97,7 +97,7 @@ export default function FunnelStepEditor({ steps, onReorder, readOnly, onStepCli
   const moveStep = (from: number, to: number) => {
     const mapped = steps.map((s) => ({ step_type: s.step_type, page_content: s.page_content }));
     const [moved] = mapped.splice(from, 1);
-    mapped.splice(to, 0, moved);
+    mapped.splice(to, 0, moved!);
     onReorder(mapped);
   };
 

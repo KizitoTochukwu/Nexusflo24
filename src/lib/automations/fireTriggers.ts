@@ -26,7 +26,7 @@ export async function fireAutomationsForLeads(params: {
   workspaceId: string;
   leadIds: string[];
   triggerType: string;
-  triggerConfigMatch?: Record<string, string>;
+  triggerConfigMatch?: Record<string, string> | undefined;
 }) {
   const { workspaceId, leadIds, triggerType, triggerConfigMatch } = params;
   if (!leadIds.length) return;
@@ -37,8 +37,8 @@ export async function fireAutomationsForLeads(params: {
     leadIds,
     event: {
       type: triggerType,
-      tag: triggerConfigMatch?.tag,
-      status: triggerConfigMatch?.status,
+      tag: triggerConfigMatch?.["tag"],
+      status: triggerConfigMatch?.["status"],
     },
   }).catch((e) => console.error("[fireAutomationsForLeads] exit-criteria cancel error:", e));
 
@@ -67,9 +67,9 @@ export async function fireAutomationsForLeads(params: {
         if (!lead) continue;
 
         const resolvedKeys: Record<string, boolean> = {};
-        const cfgFunnelId = scopeValueId(cfg.funnel_id);
-        if (cfgFunnelId && !triggerConfigMatch?.funnel_id) {
-          resolvedKeys.funnel_id = await leadAssociatedWithFunnel([leadId], cfgFunnelId);
+        const cfgFunnelId = scopeValueId(cfg["funnel_id"]);
+        if (cfgFunnelId && !triggerConfigMatch?.["funnel_id"]) {
+          resolvedKeys["funnel_id"] = await leadAssociatedWithFunnel([leadId], cfgFunnelId);
         }
 
         const scope = matchTriggerScope({
@@ -137,7 +137,7 @@ async function leadAssociatedWithFunnel(leadIds: string[], funnelId: string): Pr
 async function cancelMatchingScheduledJobs(params: {
   workspaceId: string;
   leadIds: string[];
-  event: { type: string; tag?: string; status?: string };
+  event: { type: string; tag?: string | undefined; status?: string | undefined };
 }) {
   const { workspaceId, leadIds, event } = params;
 

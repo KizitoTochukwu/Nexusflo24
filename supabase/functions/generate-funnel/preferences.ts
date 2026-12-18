@@ -20,7 +20,7 @@ export function parsePreferences(input: unknown): LandingPreferences {
     if (typeof p[key] !== 'string' || !/^#[0-9a-f]{6}$/i.test(p[key])) throw new Error('Choose valid six-digit hex colours.');
   }
   for (const [key, values] of Object.entries({ layout: ['split', 'centered'], tone: ['professional', 'friendly', 'bold'], objective: ['lead_capture', 'webinar', 'product_sale', 'booking'], conversion: ['form', 'external'] })) {
-    if (!values.includes(p[key])) throw new Error(`Invalid ${key} preference.`);
+    if (!values.includes((p as unknown as Record<string, string>)[key]!)) throw new Error(`Invalid ${key} preference.`);
   }
   if (!Array.isArray(p.sections) || p.sections.some(s => !SECTION_OPTIONS.includes(s as typeof SECTION_OPTIONS[number])) || p.sections.length > 4) throw new Error('Choose supported page sections.');
   if (!Array.isArray(p.fields) || !p.fields.includes('email') || p.fields.some(f => !['firstName', 'lastName', 'email', 'phone'].includes(f)) || p.fields.length > 4) throw new Error('Choose valid form fields; email is required.');
@@ -34,5 +34,5 @@ export function parsePreferences(input: unknown): LandingPreferences {
 }
 export function contrastText(hex: string): string {
   const rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
-  return rgb[0] * .2126 + rgb[1] * .7152 + rgb[2] * .0722 > .179 ? '#000000' : '#FFFFFF';
+  return rgb[0]! * .2126 + rgb[1]! * .7152 + rgb[2]! * .0722 > .179 ? '#000000' : '#FFFFFF';
 }

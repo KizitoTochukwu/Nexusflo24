@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Sparkles, Loader2, Wand2, AlertTriangle, ArrowRight } from "lucide-react";
 import {
   Dialog,

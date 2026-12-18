@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -11,7 +11,7 @@ import {
 } from "@/lib/crm/constants";
 import type { Contact } from "@/hooks/useContacts";
 
-type Member = { user_id: string; profile?: { full_name?: string | null; email?: string | null } | null };
+type Member = { user_id: string; profile?: { full_name?: string | null | undefined; email?: string | null | undefined } | null };
 
 type Props = {
   workspaceId: string;
@@ -20,8 +20,8 @@ type Props = {
   loading: boolean;
   selected: string[];
   onSelect: (ids: string[]) => void;
-  sortKey?: ContactColumnKey;
-  sortDir?: "asc" | "desc";
+  sortKey?: ContactColumnKey | undefined;
+  sortDir?: "asc" | "desc" | undefined;
   onSort: (key: ContactColumnKey) => void;
   members: Member[];
   canEdit: boolean;
@@ -98,8 +98,8 @@ const ContactsTable = ({
       case "score": {
         const b = scoreBand(c.score ?? 0);
         return (
-          <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${b.color}`}>
-            {c.score ?? 0} · {b.label}
+          <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${b!.color}`}>
+            {c.score ?? 0} · {b!.label}
           </span>
         );
       }
@@ -185,7 +185,7 @@ const ContactsTable = ({
               {visible.map((col) => (
                 <TableCell
                   key={col.key}
-                  className="max-w-[240px] truncate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="max-w-[240px] truncate focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                   tabIndex={0}
                   onDoubleClick={() => startEdit(c, col.key)}
                   onKeyDown={(e) => {

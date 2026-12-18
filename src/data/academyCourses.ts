@@ -1,4 +1,4 @@
-export type Lesson = { title: string; duration: string; videoUrl?: string };
+export type Lesson = { title: string; duration: string; videoUrl?: string | undefined };
 export type Module = { title: string; lessons: Lesson[] };
 
 export type Course = {

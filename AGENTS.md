@@ -25,3 +25,12 @@
 - Campaign rules (minor-unit budgets, UTM tags, launch validation, cost per enquiry) live once in `supabase/functions/_shared/adCampaignRules.ts`, re-exported by `src/lib/ads/campaignRules.ts`, so browser and server agree.
 - Ad lead attribution matches a lead's `utm_campaign` to `ad_campaigns.utm_campaign` (one row per lead); cost per enquiry is shown only for a single currency and the same window, otherwise "Tracking unavailable".
 - Social posts accept one image or one MP4/MOV video (≤100 MB) in the private `social-media` bucket; videos publish as Facebook Page videos and Instagram Reels, detected by file extension so stored paths stay the single source of truth.
+
+- The app runs on TanStack Start with file-based routes in `src/routes/`; pages stay in `src/pages/` and route files only wire them up, so page code is shared and routing stays thin.
+- Marketing and content routes are server-rendered; sign-in, dashboard, admin, storefront, funnel, form and booking routes set `ssr: false` because they read browser storage and load data client-side.
+- Auth and role guards (`WorkspaceGuard`, `AdminGuard`, `PlatformAdminLayout`) are layout routes (`route.tsx`) rendering `<Outlet />`; `RedirectIfAuth` wraps the page inside its route file, so protection always sits on the route tree.
+- Navigation imports come from `@/lib/router-compat` (React Router calling conventions over TanStack Router), keeping call sites type-checked without rewriting them.
+- Browser-only root widgets (cookie banner, chatbot, cart launcher, inactivity manager, pixel tracker) render inside `<ClientOnly>` in `src/routes/__root.tsx`, since they touch `window`/`localStorage` during render.
+- `src/styles.css` keeps colour tokens as HSL triplets wrapped in `@theme inline`, and restores Tailwind v3 behaviour for the container, `shadow-sm`/`blur-sm` sizes, default ring and `space-y-*`, so existing class strings render unchanged.
+- Site-wide head tags and analytics snippets (GTM, Google Ads, Meta Pixel with consent, structured data) live in `head()` of `src/routes/__root.tsx`; there is no `index.html`.
+- Backend functions remain in `supabase/functions/`; they were intentionally not moved to server functions during the framework migration.

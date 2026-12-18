@@ -14,8 +14,8 @@ type Props = {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   workspaceId: string;
-  link?: TaskLink;
-  task?: CrmTask | null;
+  link?: TaskLink | undefined;
+  task?: CrmTask | null | undefined;
 };
 
 const TaskCreateDrawer = ({ open, onOpenChange, workspaceId, link, task }: Props) => {

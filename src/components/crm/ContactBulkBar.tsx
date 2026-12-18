@@ -11,13 +11,13 @@ import {
 import { Archive, TagIcon, Trash2, UserCog, Workflow, X } from "lucide-react";
 import { LIFECYCLE_STAGES } from "@/lib/crm/constants";
 
-type Member = { user_id: string; profile?: { full_name?: string | null; email?: string | null } | null };
+type Member = { user_id: string; profile?: { full_name?: string | null | undefined; email?: string | null | undefined } | null };
 
 type Props = {
   selectedCount: number;
   members: Member[];
   canManage: boolean;
-  busy?: boolean;
+  busy?: boolean | undefined;
   onAssignOwner: (userId: string | null) => void;
   onSetStage: (stage: string) => void;
   onAddTag: (tag: string) => void;

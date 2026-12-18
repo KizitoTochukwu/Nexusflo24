@@ -123,7 +123,7 @@ export function useOffers(workspaceId: string) {
 export function useSaveOffer(workspaceId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (offer: Partial<Offer> & { id?: string }) => {
+    mutationFn: async (offer: Partial<Offer> & { id?: string | undefined }) => {
       const payload = { ...offer, workspace_id: workspaceId } as any;
       if (offer.id) {
         const { data, error } = await supabase
@@ -222,7 +222,7 @@ export function useGenerateIcp(workspaceId: string) {
 export function useSaveIcp(workspaceId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (icp: Partial<Icp> & { id?: string }) => {
+    mutationFn: async (icp: Partial<Icp> & { id?: string | undefined }) => {
       const payload = { ...icp, workspace_id: workspaceId } as any;
       if (icp.id) {
         const { data, error } = await supabase
@@ -261,7 +261,7 @@ export function useApproveIcp() {
         .update({
           approval_status: "approved",
           approved_at: new Date().toISOString(),
-          approved_by: userRes.user?.id,
+          ...(userRes.user?.id ? { approved_by: userRes.user.id } : {}),
         })
         .eq("id", id);
       if (error) throw error;
@@ -315,16 +315,16 @@ export function useProspectContacts(workspaceId: string) {
 
 export interface ImportRow {
   company_name: string;
-  domain?: string;
-  industry?: string;
-  country?: string;
-  city?: string;
-  employee_range?: string;
-  description?: string;
-  contact_name?: string;
-  job_title?: string;
-  email?: string;
-  linkedin_url?: string;
+  domain?: string | undefined;
+  industry?: string | undefined;
+  country?: string | undefined;
+  city?: string | undefined;
+  employee_range?: string | undefined;
+  description?: string | undefined;
+  contact_name?: string | undefined;
+  job_title?: string | undefined;
+  email?: string | undefined;
+  linkedin_url?: string | undefined;
 }
 
 export function useImportProspects(workspaceId: string) {
@@ -362,7 +362,7 @@ export function useImportProspects(workspaceId: string) {
             .from("prospect_companies")
             .insert({
               workspace_id: workspaceId,
-              created_by: uid,
+              ...(uid ? { created_by: uid } : {}),
               name: row.company_name.trim(),
               domain,
               website_url: domain ? `https://${domain}` : null,
@@ -389,7 +389,7 @@ export function useImportProspects(workspaceId: string) {
           const { error } = await supabase.from("prospect_contacts").insert({
             workspace_id: workspaceId,
             company_id: companyId,
-            created_by: uid,
+            ...(uid ? { created_by: uid } : {}),
             full_name: row.contact_name.trim(),
             job_title: row.job_title?.trim() || null,
             email,
@@ -434,7 +434,7 @@ export function useScoreFit(workspaceId: string) {
 export function useUpdateCompanyStatus() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, status, reason }: { id: string; status: string; reason?: string }) => {
+    mutationFn: async ({ id, status, reason }: { id: string; status: string; reason?: string | undefined }) => {
       const { error } = await supabase
         .from("prospect_companies")
         .update({ status, excluded_reason: reason ?? null })
@@ -507,7 +507,7 @@ export function useCheckProviders(workspaceId: string) {
 export function useDiscoverCompanies(workspaceId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (params: { icp_id?: string; limit?: number }) =>
+    mutationFn: async (params: { icp_id?: string | undefined; limit?: number | undefined }) =>
       callProviders(workspaceId, { action: "discover_companies", ...params }) as Promise<{
         returned: number; created: number; duplicates: number;
       }>,
@@ -524,7 +524,7 @@ export function useDiscoverCompanies(workspaceId: string) {
 export function useDiscoverContacts(workspaceId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (params: { company_ids: string[]; per_company?: number; seniorities?: string[] }) =>
+    mutationFn: async (params: { company_ids: string[]; per_company?: number | undefined; seniorities?: string[] | undefined }) =>
       callProviders(workspaceId, { action: "discover_contacts", ...params }) as Promise<{
         returned: number; created: number; duplicates: number; without_email: number;
       }>,

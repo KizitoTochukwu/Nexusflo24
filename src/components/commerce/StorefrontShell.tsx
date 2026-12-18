@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { MessagesSquare, ShoppingCart, User } from "lucide-react";
 import type { PublicStore } from "@/hooks/useStorefront";
 
@@ -9,7 +9,7 @@ export default function StorefrontShell({
   children,
 }: {
   store: PublicStore;
-  basketCount?: number;
+  basketCount?: number | undefined;
   children: ReactNode;
 }) {
   return (

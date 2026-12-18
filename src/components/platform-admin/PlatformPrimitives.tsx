@@ -14,8 +14,8 @@ export function PageHeader({
   actions,
 }: {
   title: string;
-  description?: string;
-  actions?: ReactNode;
+  description?: string | undefined;
+  actions?: ReactNode | undefined;
 }) {
   return (
     <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
@@ -36,8 +36,8 @@ export function StatCard({
 }: {
   label: string;
   value: ReactNode;
-  hint?: string;
-  tone?: "default" | "accent" | "warning";
+  hint?: string | undefined;
+  tone?: "default" | "accent" | "warning" | undefined;
 }) {
   const toneClass =
     tone === "accent" ? "text-accent" : tone === "warning" ? "text-destructive" : "text-foreground";
@@ -52,7 +52,7 @@ export function StatCard({
   );
 }
 
-export function LoadingBlock({ rows = 4 }: { rows?: number }) {
+export function LoadingBlock({ rows = 4 }: { rows?: number | undefined }) {
   return (
     <div className="space-y-2">
       {Array.from({ length: rows }).map((_, i) => (
@@ -78,7 +78,7 @@ export function ErrorBlock({ error, onRetry }: { error: unknown; onRetry?: () =>
   );
 }
 
-export function EmptyBlock({ title, description }: { title: string; description?: string }) {
+export function EmptyBlock({ title, description }: { title: string; description?: string | undefined }) {
   return (
     <div className="rounded-lg border border-dashed p-10 text-center">
       <Inbox className="mx-auto mb-2 h-6 w-6 text-muted-foreground" />
@@ -96,7 +96,7 @@ export function NotConfigured({
 }: {
   title: string;
   description: string;
-  points?: string[];
+  points?: string[] | undefined;
 }) {
   return (
     <Card>
@@ -136,11 +136,11 @@ export function HighRiskActionDialog({
   onOpenChange: (v: boolean) => void;
   title: string;
   description: string;
-  confirmLabel?: string;
-  confirmWord?: string;
-  pending?: boolean;
+  confirmLabel?: string | undefined;
+  confirmWord?: string | undefined;
+  pending?: boolean | undefined;
   onConfirm: (reason: string) => void;
-  children?: ReactNode;
+  children?: ReactNode | undefined;
 }) {
   const [reason, setReason] = useState("");
   const [typed, setTyped] = useState("");

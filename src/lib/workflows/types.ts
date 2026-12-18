@@ -78,7 +78,7 @@ export type ConditionSubType =
 export interface CriteriaRule {
   field: string;
   operator: "equals" | "not_equals" | "gt" | "lt" | "contains" | "not_contains" | "exists" | "not_exists";
-  value?: string | number;
+  value?: string | number | undefined;
 }
 
 export interface CriteriaGroup {
@@ -88,10 +88,10 @@ export interface CriteriaGroup {
 
 export interface NodeData {
   kind: NodeKind;
-  subType?: string;
-  label?: string;
-  config?: Record<string, unknown>;
-  criteria?: CriteriaGroup;
+  subType?: string | undefined;
+  label?: string | undefined;
+  config?: Record<string, unknown> | undefined;
+  criteria?: CriteriaGroup | undefined;
 }
 
 export interface WorkflowCanvasJSON {
@@ -105,20 +105,20 @@ export interface WorkflowCanvasJSON {
     id: string;
     source: string;
     target: string;
-    sourceHandle?: "yes" | "no" | "out" | string;
-    label?: string;
+    sourceHandle?: "yes" | "no" | "out" | string | undefined;
+    label?: string | undefined;
   }>;
 }
 
 export interface EnrollmentConfig {
   reEnrollment: boolean;
-  reEnrollmentTriggers?: string[];
+  reEnrollmentTriggers?: string[] | undefined;
 }
 
 export interface SuppressionConfig {
-  tags?: string[];
-  lifecycleStages?: string[];
-  smartListIds?: string[];
+  tags?: string[] | undefined;
+  lifecycleStages?: string[] | undefined;
+  smartListIds?: string[] | undefined;
 }
 
 export interface QuietHours {
@@ -147,15 +147,15 @@ export interface Workflow {
   created_at: string;
   updated_at: string;
   // Enrollment trigger (structured, replaces raw canvas trigger metadata)
-  enrollment_object_type?: string;
-  enrollment_method?: string;
-  trigger_source?: string | null;
-  trigger_event?: string | null;
-  trigger_config?: Record<string, any>;
-  filter_groups?: Array<{ combinator: "AND" | "OR"; conditions: Array<{ property: string; operator: string; value?: string }> }>;
-  reenrollment_config?: { mode: string; wait_amount?: number; wait_unit?: string };
-  deduplication_key?: string | null;
-  trigger_summary?: string | null;
-  last_tested_at?: string | null;
-  folder_id?: string | null;
+  enrollment_object_type?: string | undefined;
+  enrollment_method?: string | undefined;
+  trigger_source?: string | null | undefined;
+  trigger_event?: string | null | undefined;
+  trigger_config?: Record<string, any> | undefined;
+  filter_groups?: Array<{ combinator: "AND" | "OR"; conditions: Array<{ property: string; operator: string; value?: string | undefined }> }> | undefined;
+  reenrollment_config?: { mode: string; wait_amount?: number | undefined; wait_unit?: string | undefined } | undefined;
+  deduplication_key?: string | null | undefined;
+  trigger_summary?: string | null | undefined;
+  last_tested_at?: string | null | undefined;
+  folder_id?: string | null | undefined;
 }

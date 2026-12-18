@@ -14,11 +14,11 @@ import { supabase } from "@/integrations/supabase/client";
 
 declare global {
   interface Window {
-    fbq?: (...args: any[]) => void;
-    _fbq?: any;
-    dataLayer?: any[];
-    gtag?: (...args: any[]) => void;
-    __nf24_inited_pixels?: string[];
+    fbq?: ((...args: any[]) => void) | undefined;
+    _fbq?: any | undefined;
+    dataLayer?: any[] | undefined;
+    gtag?: ((...args: any[]) => void) | undefined;
+    __nf24_inited_pixels?: string[] | undefined;
   }
 }
 

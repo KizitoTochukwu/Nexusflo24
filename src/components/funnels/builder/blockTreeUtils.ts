@@ -18,10 +18,10 @@ export function findParentAndIndex(
   id: string
 ): { parent: Block[]; index: number; parentBlock: Block | null } | null {
   for (let i = 0; i < blocks.length; i++) {
-    if (blocks[i].id === id) return { parent: blocks, index: i, parentBlock: null };
-    if (blocks[i].children) {
-      const found = findParentAndIndex(blocks[i].children!, id);
-      if (found) return { ...found, parentBlock: found.parentBlock ?? blocks[i] };
+    if (blocks[i]!.id === id) return { parent: blocks, index: i, parentBlock: null };
+    if (blocks[i]!.children) {
+      const found = findParentAndIndex(blocks[i]!.children!, id);
+      if (found) return { ...found, parentBlock: found.parentBlock ?? blocks[i]! };
     }
   }
   return null;
@@ -86,7 +86,7 @@ export function moveBlockInTree(blocks: Block[], id: string, direction: "up" | "
         const target = direction === "up" ? childIdx - 1 : childIdx + 1;
         if (target < 0 || target >= b.children.length) return b;
         const next = [...b.children];
-        [next[childIdx], next[target]] = [next[target], next[childIdx]];
+        [next[childIdx], next[target]] = [next[target]!, next[childIdx]!];
         return { ...b, children: next };
       }
       return { ...b, children: moveBlockInTree(b.children, id, direction) };
@@ -123,7 +123,7 @@ export function reorderBlockInTree(blocks: Block[], fromId: string, toIndex: num
     if (fromIdx === -1) return blocks;
     const next = [...blocks];
     const [moved] = next.splice(fromIdx, 1);
-    next.splice(toIndex, 0, moved);
+    next.splice(toIndex, 0, moved!);
     return next;
   }
   return blocks.map((b) => {
@@ -132,7 +132,7 @@ export function reorderBlockInTree(blocks: Block[], fromId: string, toIndex: num
       if (fromIdx === -1) return b;
       const next = [...b.children];
       const [moved] = next.splice(fromIdx, 1);
-      next.splice(toIndex, 0, moved);
+      next.splice(toIndex, 0, moved!);
       return { ...b, children: next };
     }
     if (b.children) return { ...b, children: reorderBlockInTree(b.children, fromId, toIndex, parentId) };

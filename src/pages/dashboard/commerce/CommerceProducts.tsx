@@ -28,7 +28,7 @@ const TYPES = [
   { value: "membership", label: "Membership" },
 ];
 
-type Draft = Partial<ShopProduct> & { priceMajor?: string };
+type Draft = Partial<ShopProduct> & { priceMajor?: string | undefined };
 
 const emptyDraft: Draft = {
   name: "",

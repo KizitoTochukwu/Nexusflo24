@@ -19,7 +19,7 @@ export default function FunnelDropoff({ steps, funnelName }: FunnelDropoffProps)
       <h4 className="text-xs font-medium text-muted-foreground mb-3">Step-by-Step Drop-off</h4>
       {steps.map((step, i) => {
         const widthPct = Math.max((step.visitors / maxVisitors) * 100, 8);
-        const prevVisitors = i > 0 ? steps[i - 1].visitors : step.visitors;
+        const prevVisitors = i > 0 ? steps[i - 1]!.visitors : step.visitors;
         const dropoff = prevVisitors > 0 ? Math.round(((prevVisitors - step.visitors) / prevVisitors) * 100) : 0;
 
         return (

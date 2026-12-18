@@ -40,11 +40,11 @@ export function useCreateSavedView() {
   return useMutation({
     mutationFn: async (input: {
       workspace_id: string;
-      record_type?: string;
+      record_type?: string | undefined;
       name: string;
       filters: Record<string, unknown>;
       columns: string[];
-      sort?: Record<string, unknown>;
+      sort?: Record<string, unknown> | undefined;
       visibility: "private" | "shared";
     }) => {
       const { data, error } = await supabase

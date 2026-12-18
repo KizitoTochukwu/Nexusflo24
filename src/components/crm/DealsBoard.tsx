@@ -8,7 +8,7 @@ import { formatMoney, useUpdateDeal, type Deal, type PipelineStage } from "@/hoo
 type Props = {
   stages: PipelineStage[];
   deals: Deal[];
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
   canEdit: boolean;
   onSelect: (deal: Deal) => void;
   onAdd: (stageId: string) => void;

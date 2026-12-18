@@ -36,22 +36,22 @@ export type ScopeFieldKey =
 export interface ScopeField {
   key: ScopeFieldKey;
   label: string;
-  required?: boolean;
-  allowAny?: boolean; // shows "Any value"
+  required?: boolean | undefined;
+  allowAny?: boolean | undefined; // shows "Any value"
 }
 
 export interface TriggerEventDef {
   key: string;                // stored machine key
   label: string;              // friendly label
-  description?: string;
-  scopeFields?: ScopeField[]; // override source-level fields when event-specific
-  defaultDedupKey?: string;   // e.g. meta.leadgen_id
+  description?: string | undefined;
+  scopeFields?: ScopeField[] | undefined; // override source-level fields when event-specific
+  defaultDedupKey?: string | undefined; // e.g. meta.leadgen_id
   /**
    * False when nothing in the platform fires this event yet. Such events are
    * shown as "Coming soon" and cannot be selected, so a trigger can never be
    * saved in a state that silently never runs.
    */
-  emitted?: boolean;
+  emitted?: boolean | undefined;
 }
 
 export interface TriggerSourceDef {
@@ -64,7 +64,7 @@ export interface TriggerSourceDef {
 }
 
 export const ENROLLMENT_OBJECTS: {
-  key: EnrollmentObject; label: string; description: string; supported?: boolean;
+  key: EnrollmentObject; label: string; description: string; supported?: boolean | undefined;
 }[] = [
   { key: "contact", label: "Contact", description: "Any person record", supported: true },
   { key: "lead", label: "Lead", description: "Prospect in the CRM", supported: true },
@@ -76,7 +76,7 @@ export const ENROLLMENT_OBJECTS: {
 ];
 
 export const ENROLLMENT_METHODS: {
-  key: EnrollmentMethod; label: string; description: string; supported?: boolean;
+  key: EnrollmentMethod; label: string; description: string; supported?: boolean | undefined;
 }[] = [
   { key: "event", label: "When an event occurs", description: "Enrol as soon as a matching event fires", supported: true },
   { key: "manual", label: "Manual enrollment", description: "Only enrol records you add by hand", supported: true },
@@ -253,7 +253,7 @@ export const TRIGGER_SOURCES: TriggerSourceDef[] = [
   },
 ];
 
-export const OPERATORS: { key: string; label: string; noValue?: boolean }[] = [
+export const OPERATORS: { key: string; label: string; noValue?: boolean | undefined }[] = [
   { key: "eq", label: "is equal to" },
   { key: "neq", label: "is not equal to" },
   { key: "in", label: "is any of" },
@@ -281,13 +281,13 @@ export function findSource(key?: string | null): TriggerSourceDef | undefined {
   return TRIGGER_SOURCES.find((s) => s.key === key);
 }
 
-export function findEvent(sourceKey?: string | null, eventKey?: string | null): TriggerEventDef | undefined {
+export function findEvent(sourceKey?: string | null | undefined, eventKey?: string | null): TriggerEventDef | undefined {
   const src = findSource(sourceKey);
   if (!src) return undefined;
   return src.events.find((e) => e.key === eventKey);
 }
 
-export function friendlyTriggerLabel(sourceKey?: string | null, eventKey?: string | null): string {
+export function friendlyTriggerLabel(sourceKey?: string | null | undefined, eventKey?: string | null): string {
   const ev = findEvent(sourceKey, eventKey);
   if (ev) return ev.label;
   const src = findSource(sourceKey);
@@ -295,7 +295,7 @@ export function friendlyTriggerLabel(sourceKey?: string | null, eventKey?: strin
   return "No trigger configured";
 }
 
-export function scopeFieldsFor(sourceKey?: string | null, eventKey?: string | null): ScopeField[] {
+export function scopeFieldsFor(sourceKey?: string | null | undefined, eventKey?: string | null): ScopeField[] {
   const ev = findEvent(sourceKey, eventKey);
   if (ev?.scopeFields) return ev.scopeFields;
   const src = findSource(sourceKey);
@@ -303,13 +303,13 @@ export function scopeFieldsFor(sourceKey?: string | null, eventKey?: string | nu
 }
 
 export interface TriggerLike {
-  enrollment_object_type?: string | null;
-  trigger_source?: string | null;
-  trigger_event?: string | null;
-  trigger_config?: Record<string, any> | null;
+  enrollment_object_type?: string | null | undefined;
+  trigger_source?: string | null | undefined;
+  trigger_event?: string | null | undefined;
+  trigger_config?: Record<string, any> | null | undefined;
 }
 
-export function isEventEmitted(sourceKey?: string | null, eventKey?: string | null): boolean {
+export function isEventEmitted(sourceKey?: string | null | undefined, eventKey?: string | null): boolean {
   return findEvent(sourceKey, eventKey)?.emitted === true;
 }
 
@@ -318,7 +318,7 @@ export function isEventEmitted(sourceKey?: string | null, eventKey?: string | nu
  * trigger is ready. Used to block activation and to show a warning in the UI.
  */
 export function triggerReadinessProblem(
-  w: TriggerLike & { enrollment_method?: string | null },
+  w: TriggerLike & { enrollment_method?: string | null | undefined },
 ): string | null {
   if (!w.trigger_source || !w.trigger_event) return "Choose what should start this.";
   if (w.enrollment_method && !isMethodSupported(w.enrollment_method)) {
@@ -339,7 +339,7 @@ export function triggerReadinessProblem(
 
 /** Green = configured, amber = incomplete, red = error. */
 export function configurationStatus(
-  w: TriggerLike & { enrollment_method?: string | null },
+  w: TriggerLike & { enrollment_method?: string | null | undefined },
 ): "configured" | "incomplete" | "error" {
   if (!w.trigger_source || !w.trigger_event) return "incomplete";
   if (
@@ -352,7 +352,7 @@ export function configurationStatus(
   return triggerReadinessProblem(w) ? "incomplete" : "configured";
 }
 
-export function buildTriggerSummary(w: TriggerLike & { name?: string }): string {
+export function buildTriggerSummary(w: TriggerLike & { name?: string | undefined }): string {
   const src = findSource(w.trigger_source);
   const ev = findEvent(w.trigger_source, w.trigger_event);
   if (!src || !ev) return "Trigger not configured yet.";

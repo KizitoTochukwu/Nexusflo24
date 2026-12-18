@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams } from "@/lib/router-compat";
 import { Heart, Lock, MessageSquare, Send, Trash2, Users } from "lucide-react";
 import Seo from "@/components/seo/Seo";
 import { Badge } from "@/components/ui/badge";
@@ -25,7 +25,7 @@ function PostCard({
   workspaceId: string;
   liked: boolean;
   canModerate: boolean;
-  userId?: string;
+  userId?: string | undefined;
 }) {
   const [openComments, setOpenComments] = useState(false);
   const [comment, setComment] = useState("");

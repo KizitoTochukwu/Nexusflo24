@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams } from "@/lib/router-compat";
 import { GraduationCap, KeyRound, Package, ShoppingBag } from "lucide-react";
 import Seo from "@/components/seo/Seo";
 import { Badge } from "@/components/ui/badge";

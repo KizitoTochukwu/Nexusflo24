@@ -9,7 +9,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
 
   return (
     <Sonner
-      theme={theme as ToasterProps["theme"]}
+      theme={theme as NonNullable<ToasterProps["theme"]>}
       className="toaster group"
       position="bottom-right"
       expand
@@ -55,7 +55,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
             "inline-flex h-8 items-center justify-center rounded-md px-3 text-xs font-medium",
             "bg-primary text-primary-foreground transition-colors",
             "hover:bg-primary/90 hover:ring-2 hover:ring-accent/40",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60",
+            "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/60",
           ].join(" "),
           cancelButton: [
             "inline-flex h-8 items-center justify-center rounded-md px-3 text-xs font-medium",

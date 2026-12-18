@@ -29,7 +29,7 @@ export function SocialComposer({
   workspaceId: string;
   post: SocialPost | null;
   linkedInReady: boolean;
-  initialDate?: Date | null;
+  initialDate?: Date | null | undefined;
 }) {
   const save = useSaveSocialPost();
   const fileRef = useRef<HTMLInputElement>(null);

@@ -5,15 +5,15 @@ import { supabase } from "../supabase/client";
 const lovableAuth = createLovableAuth();
 
 type SignInOptions = {
-  redirect_uri?: string;
-  extraParams?: Record<string, string>;
+  redirect_uri?: string | undefined;
+  extraParams?: Record<string, string> | undefined;
 };
 
 export const lovable = {
   auth: {
     signInWithOAuth: async (provider: "google" | "apple", opts?: SignInOptions) => {
       const result = await lovableAuth.signInWithOAuth(provider, {
-        redirect_uri: opts?.redirect_uri,
+        ...(opts?.redirect_uri !== undefined ? { redirect_uri: opts.redirect_uri } : {}),
         extraParams: {
           ...opts?.extraParams,
         },

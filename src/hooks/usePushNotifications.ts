@@ -21,10 +21,10 @@ export function usePushNotifications() {
   }, [supported]);
 
   const notify = useCallback(
-    (title: string, body?: string, onClick?: () => void) => {
+    (title: string, body?: string | undefined, onClick?: () => void) => {
       if (!supported || Notification.permission !== "granted") return;
       const n = new Notification(title, {
-        body: body ?? undefined,
+        ...(body !== undefined ? { body } : {}),
         icon: "/icon-192.png?v=3",
       });
       if (onClick) n.onclick = () => { onClick(); n.close(); };

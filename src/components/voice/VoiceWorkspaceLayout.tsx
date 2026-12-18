@@ -1,4 +1,4 @@
-import { Outlet, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Outlet, NavLink, useLocation, useNavigate } from "@/lib/router-compat";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { PhoneCall } from "lucide-react";
 import { useWorkspaceId } from "@/hooks/useWorkspaceId";

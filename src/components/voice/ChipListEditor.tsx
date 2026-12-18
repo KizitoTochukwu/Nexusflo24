@@ -10,8 +10,8 @@ export default function ChipListEditor({
 }: {
   value: string[];
   onChange: (next: string[]) => void;
-  placeholder?: string;
-  emptyHint?: string;
+  placeholder?: string | undefined;
+  emptyHint?: string | undefined;
 }) {
   const [draft, setDraft] = useState("");
 

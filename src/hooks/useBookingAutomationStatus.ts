@@ -38,7 +38,7 @@ export function useBookingAutomationStatus(workspaceId: string | null) {
       let whatsapp = false;
       for (const s of steps ?? []) {
         const cfg = (s.config ?? {}) as Record<string, unknown>;
-        const type = (cfg.action_type ?? cfg.type ?? cfg.channel) as string | undefined;
+        const type = (cfg["action_type"] ?? cfg["type"] ?? cfg["channel"]) as string | undefined;
         if (typeof type === "string") {
           const t = type.toLowerCase();
           if (t.includes("email")) email = true;

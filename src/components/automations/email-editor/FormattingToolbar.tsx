@@ -53,7 +53,7 @@ function ColorPickerPopover({ icon, label, open, onOpenChange, onSelect }: Color
               key={c.hex}
               type="button"
               title={c.label}
-              className="h-6 w-6 rounded border border-border hover:scale-110 transition-transform focus:outline-none focus:ring-2 focus:ring-ring"
+              className="h-6 w-6 rounded border border-border hover:scale-110 transition-transform focus:outline-hidden focus:ring-2 focus:ring-ring"
               style={{ backgroundColor: c.hex }}
               onClick={() => { onSelect(c.hex); onOpenChange(false); }}
             />

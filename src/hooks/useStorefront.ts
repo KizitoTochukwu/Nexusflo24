@@ -57,7 +57,7 @@ export function usePublicStore(slug?: string) {
   });
 }
 
-export function usePublicProducts(storeSlug?: string, collectionSlug?: string | null) {
+export function usePublicProducts(storeSlug?: string | undefined, collectionSlug?: string | null) {
   return useQuery({
     queryKey: ["public-products", storeSlug, collectionSlug ?? null],
     enabled: !!storeSlug,
@@ -72,7 +72,7 @@ export function usePublicProducts(storeSlug?: string, collectionSlug?: string | 
   });
 }
 
-export function usePublicProduct(storeSlug?: string, productSlug?: string) {
+export function usePublicProduct(storeSlug?: string | undefined, productSlug?: string) {
   return useQuery({
     queryKey: ["public-product", storeSlug, productSlug],
     enabled: !!storeSlug && !!productSlug,
@@ -103,12 +103,12 @@ export function usePublicCollections(storeSlug?: string) {
 
 export type BasketLine = {
   productId: string;
-  variantId?: string | null;
+  variantId?: string | null | undefined;
   name: string;
   unitAmount: number;
   quantity: number;
-  requiresShipping?: boolean;
-  imageUrl?: string | null;
+  requiresShipping?: boolean | undefined;
+  imageUrl?: string | null | undefined;
 };
 
 const key = (storeSlug: string) => `nf24-shop-basket:${storeSlug}`;
@@ -134,7 +134,7 @@ export function useBasket(storeSlug?: string) {
   const add = useCallback((line: BasketLine) => {
     const next = [...lines];
     const idx = next.findIndex((l) => l.productId === line.productId && (l.variantId ?? null) === (line.variantId ?? null));
-    if (idx >= 0) next[idx] = { ...next[idx], quantity: next[idx].quantity + line.quantity };
+    if (idx >= 0) next[idx] = { ...next[idx]!, quantity: next[idx]!.quantity + line.quantity };
     else next.push(line);
     persist(next);
   }, [lines, persist]);
@@ -184,7 +184,7 @@ export type PortalOrder = {
 };
 
 /** Order lookup for the buyer: signed-in owner, or a guest proving the order email. */
-export function usePublicOrder(orderId?: string, email?: string | null, enabled = true) {
+export function usePublicOrder(orderId?: string | undefined, email?: string | null | undefined, enabled = true) {
   return useQuery({
     queryKey: ["public-shop-order", orderId, email ?? null],
     enabled: !!orderId && enabled,

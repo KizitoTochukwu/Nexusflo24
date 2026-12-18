@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -42,7 +42,7 @@ const DEFAULT_STAGES = ["New", "Contacted", "Qualified", "Proposal", "Won"];
 interface Props {
   workspaceId: string;
   /** Embedded mode is used inside Settings → Onboarding. */
-  embedded?: boolean;
+  embedded?: boolean | undefined;
 }
 
 const OnboardingWizard = ({ workspaceId, embedded = false }: Props) => {
@@ -84,7 +84,7 @@ const OnboardingWizard = ({ workspaceId, embedded = false }: Props) => {
 
   const persist = async (
     patch: Partial<Omit<OnboardingRecord, "id" | "user_id" | "workspace_id">> = {},
-    snapshot: { answers?: OnboardingAnswers; skipped_steps?: string[] } = {},
+    snapshot: { answers?: OnboardingAnswers | undefined; skipped_steps?: string[] | undefined } = {},
   ) => {
     try {
       await save.mutateAsync({
@@ -109,7 +109,7 @@ const OnboardingWizard = ({ workspaceId, embedded = false }: Props) => {
   };
 
   const handleSkip = async () => {
-    const nextSkipped = addSkippedStep(skipped, current.id);
+    const nextSkipped = addSkippedStep(skipped, current!.id);
     const nextStep = Math.min(step + 1, TOTAL_STEPS - 1);
     try {
       await persist({ current_step: nextStep }, { skipped_steps: nextSkipped });
@@ -167,12 +167,12 @@ const OnboardingWizard = ({ workspaceId, embedded = false }: Props) => {
 
 
   const canContinue = useMemo(() => {
-    if (current.id === "business") return Boolean((answers.business_name as string)?.trim());
-    if (current.id === "industry") return Boolean(answers.industry);
-    if (current.id === "team_size") return Boolean(answers.team_size);
-    if (current.id === "goals") return goals.length > 0;
+    if (current!.id === "business") return Boolean((answers.business_name as string)?.trim());
+    if (current!.id === "industry") return Boolean(answers.industry);
+    if (current!.id === "team_size") return Boolean(answers.team_size);
+    if (current!.id === "goals") return goals.length > 0;
     return true;
-  }, [current.id, answers, goals.length]);
+  }, [current!.id, answers, goals.length]);
 
   if (isLoading) {
     return (
@@ -215,7 +215,7 @@ const OnboardingWizard = ({ workspaceId, embedded = false }: Props) => {
 
   /* ── Step bodies ───────────────────────────────────────── */
   const body = () => {
-    switch (current.id) {
+    switch (current!.id) {
       case "welcome":
         return (
           <div className="space-y-5">
@@ -490,8 +490,8 @@ const OnboardingWizard = ({ workspaceId, embedded = false }: Props) => {
             <StepIcon className="h-5 w-5 text-primary" />
           </div>
           <div className="min-w-0">
-            <h2 className="text-lg font-bold text-foreground sm:text-xl">{current.title}</h2>
-            <p className="mt-1 text-sm text-muted-foreground">{current.hint}</p>
+            <h2 className="text-lg font-bold text-foreground sm:text-xl">{current!.title}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">{current!.hint}</p>
           </div>
         </div>
 
@@ -537,7 +537,7 @@ const ActionStep = ({
   icon: Icon, title, copy, actionLabel, onAction, done, onToggleDone, doneLabel, locked = false,
 }: {
   icon: any; title: string; copy: string; actionLabel: string; onAction: () => void;
-  done: boolean; onToggleDone: () => void; doneLabel: string; locked?: boolean;
+  done: boolean; onToggleDone: () => void; doneLabel: string; locked?: boolean | undefined;
 }) => (
   <div className="space-y-4">
     <div className="rounded-xl border bg-muted/40 p-5">

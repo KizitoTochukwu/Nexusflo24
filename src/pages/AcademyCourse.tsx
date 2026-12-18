@@ -1,4 +1,4 @@
-import { Link, useParams, Navigate, useLocation } from "react-router-dom";
+import { Link, useParams, Navigate, useLocation } from "@/lib/router-compat";
 import Layout from "@/components/layout/Layout";
 import Seo from "@/components/seo/Seo";
 import { Button } from "@/components/ui/button";

@@ -37,10 +37,10 @@ type Props = {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   onSubmit: (values: Partial<Lead>, folderId?: string) => void;
-  defaultValues?: Partial<Lead>;
-  loading?: boolean;
-  workspaceId?: string;
-  folders?: LeadFolder[];
+  defaultValues?: Partial<Lead> | undefined;
+  loading?: boolean | undefined;
+  workspaceId?: string | undefined;
+  folders?: LeadFolder[] | undefined;
 };
 
 const AddLeadDialog = ({ open, onOpenChange, onSubmit, defaultValues, loading, workspaceId, folders = [] }: Props) => {
@@ -50,7 +50,7 @@ const AddLeadDialog = ({ open, onOpenChange, onSubmit, defaultValues, loading, w
   const [newFolderName, setNewFolderName] = useState("");
   const defaultFolder = folders.find((f) => f.is_default);
 
-  const form = useForm<FormValues>({
+  const form = useForm<z.input<typeof schema>, unknown, FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
       full_name: "",
@@ -105,7 +105,7 @@ const AddLeadDialog = ({ open, onOpenChange, onSubmit, defaultValues, loading, w
         : undefined;
     if (!folderId && folders.length > 0) {
       const uncategorized = folders.find((f) => f.name.trim().toLowerCase() === "uncategorized");
-      folderId = (defaultFolder || uncategorized || folders[0]).id;
+      folderId = (defaultFolder || uncategorized || folders[0])!.id;
     }
     onSubmit({
       ...(defaultValues?.id ? { id: defaultValues.id } : {}),

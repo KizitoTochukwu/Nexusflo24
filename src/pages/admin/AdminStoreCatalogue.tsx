@@ -23,7 +23,7 @@ import { LEVEL_ORDER, LEVELS } from "@/lib/store/constants";
 import { formatGbp } from "@/lib/store/price";
 
 type FieldType = "text" | "textarea" | "number" | "price" | "list" | "switch" | "level";
-type Field = { key: string; label: string; type: FieldType; help?: string };
+type Field = { key: string; label: string; type: FieldType; help?: string | undefined };
 
 const SCHEMAS: Record<CatalogueTable, { label: string; fields: Field[] }> = {
   store_products: {
@@ -113,7 +113,7 @@ const SCHEMAS: Record<CatalogueTable, { label: string; fields: Field[] }> = {
 const TABLES = Object.keys(SCHEMAS) as CatalogueTable[];
 
 function titleOf(row: Record<string, any>) {
-  return row.name ?? row.title ?? row.slug ?? "Untitled";
+  return row["name"] ?? row["title"] ?? row["slug"] ?? "Untitled";
 }
 
 function RowEditor({
@@ -149,13 +149,13 @@ function RowEditor({
         payload[field.key] = raw === "" ? null : raw ?? null;
       }
     }
-    if (!payload.slug) {
+    if (!payload["slug"]) {
       toast.error("A URL slug is required.");
       return;
     }
     try {
-      await save.mutateAsync({ id: row?.id, values: payload });
-      toast.success(row?.id ? "Changes saved." : "Item created.");
+      await save.mutateAsync({ id: row?.["id"], values: payload });
+      toast.success(row?.["id"] ? "Changes saved." : "Item created.");
       onOpenChange(false);
     } catch (err: any) {
       toast.error(err?.message || "Could not save this item.");
@@ -167,7 +167,7 @@ function RowEditor({
       <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
-            {row?.id ? `Edit ${titleOf(row)}` : `New ${schema.label.replace(/s$/, "").toLowerCase()}`}
+            {row?.["id"] ? `Edit ${titleOf(row)}` : `New ${schema.label.replace(/s$/, "").toLowerCase()}`}
           </DialogTitle>
         </DialogHeader>
 
@@ -244,7 +244,7 @@ function CatalogueTab({ table }: { table: CatalogueTable }) {
   const filtered = useMemo(
     () =>
       rows.filter((row) =>
-        `${titleOf(row)} ${row.slug ?? ""}`.toLowerCase().includes(search.toLowerCase()),
+        `${titleOf(row)} ${row["slug"] ?? ""}`.toLowerCase().includes(search.toLowerCase()),
       ),
     [rows, search],
   );
@@ -257,7 +257,7 @@ function CatalogueTab({ table }: { table: CatalogueTable }) {
   const handleDelete = async (row: Record<string, any>) => {
     if (!window.confirm(`Delete "${titleOf(row)}"? This cannot be undone.`)) return;
     try {
-      await remove.mutateAsync(row.id);
+      await remove.mutateAsync(row["id"]);
       toast.success("Item deleted.");
     } catch (err: any) {
       toast.error(err?.message || "Could not delete this item.");
@@ -287,20 +287,20 @@ function CatalogueTab({ table }: { table: CatalogueTable }) {
       ) : (
         <div className="overflow-hidden rounded-xl border bg-card">
           {filtered.map((row) => (
-            <div key={row.id} className="flex flex-wrap items-center gap-3 border-b p-4 last:border-b-0">
+            <div key={row["id"]} className="flex flex-wrap items-center gap-3 border-b p-4 last:border-b-0">
               <div className="min-w-[220px] flex-1">
                 <div className="flex items-center gap-2">
                   <span className="font-medium">{titleOf(row)}</span>
-                  {row.is_published === false && <Badge variant="secondary">Draft</Badge>}
-                  {row.is_popular && <Badge className="bg-accent/15 text-accent hover:bg-accent/15">Popular</Badge>}
+                  {row["is_published"] === false && <Badge variant="secondary">Draft</Badge>}
+                  {row["is_popular"] && <Badge className="bg-accent/15 text-accent hover:bg-accent/15">Popular</Badge>}
                 </div>
-                <p className="text-xs text-muted-foreground">/{row.slug}</p>
+                <p className="text-xs text-muted-foreground">/{row["slug"]}</p>
               </div>
               {"base_price_pence" in row && (
-                <span className="text-sm font-semibold">{formatGbp(row.base_price_pence ?? 0)}</span>
+                <span className="text-sm font-semibold">{formatGbp(row["base_price_pence"] ?? 0)}</span>
               )}
               {"price_pence" in row && (
-                <span className="text-sm font-semibold">{formatGbp(row.price_pence ?? 0)}</span>
+                <span className="text-sm font-semibold">{formatGbp(row["price_pence"] ?? 0)}</span>
               )}
               <div className="flex gap-2">
                 <Button
@@ -324,7 +324,7 @@ function CatalogueTab({ table }: { table: CatalogueTable }) {
 
       {open && (
         <RowEditor
-          key={editing?.id ?? "new"}
+          key={editing?.["id"] ?? "new"}
           table={table}
           row={editing}
           open={open}
@@ -339,7 +339,7 @@ function CatalogueTab({ table }: { table: CatalogueTable }) {
 }
 
 /** `bare` renders without the dashboard shell so Platform Admin can embed it. */
-export default function AdminStoreCatalogue({ bare = false }: { bare?: boolean }) {
+export default function AdminStoreCatalogue({ bare = false }: { bare?: boolean | undefined }) {
   const body = (
     <div className="mx-auto w-full max-w-[1200px] space-y-6">
       {!bare && (

@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { toast } from "sonner";
 import Layout from "@/components/layout/Layout";
 import Seo from "@/components/seo/Seo";
@@ -99,7 +99,7 @@ const FAQS = [
 
 const analytics = (event: string, props: Record<string, unknown> = {}) => {
   try {
-    const w = window as unknown as { dataLayer?: unknown[]; fbq?: (...a: unknown[]) => void };
+    const w = window as unknown as { dataLayer?: unknown[] | undefined; fbq?: (...a: unknown[]) => void };
     w.dataLayer?.push({ event, ...props });
     w.fbq?.("trackCustom", event, props);
   } catch {
@@ -145,7 +145,7 @@ const RoiSavingsCalculator = () => {
   const fmt = (n: number) => formatCurrency(n, inputs.currency);
 
 
-  const scrollTo = (ref: React.RefObject<HTMLDivElement>) =>
+  const scrollTo = (ref: React.RefObject<HTMLDivElement | null>) =>
     ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   const handleCalculate = () => {
@@ -161,14 +161,14 @@ const RoiSavingsCalculator = () => {
 
   const validateForm = () => {
     const errs: Record<string, string> = {};
-    if (!form.full_name.trim()) errs.full_name = "Required";
-    if (!form.email.trim()) errs.email = "Required";
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) errs.email = "Enter a valid email";
-    if (!form.phone.trim()) errs.phone = "Required";
-    if (!form.business_name.trim()) errs.business_name = "Required";
-    if (!form.business_type) errs.business_type = "Required";
-    if (!form.preferred_contact_method) errs.preferred_contact_method = "Required";
-    if (!form.consent) errs.consent = "Consent required to receive your results";
+    if (!form.full_name.trim()) errs["full_name"] = "Required";
+    if (!form.email.trim()) errs["email"] = "Required";
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) errs["email"] = "Enter a valid email";
+    if (!form.phone.trim()) errs["phone"] = "Required";
+    if (!form.business_name.trim()) errs["business_name"] = "Required";
+    if (!form.business_type) errs["business_type"] = "Required";
+    if (!form.preferred_contact_method) errs["preferred_contact_method"] = "Required";
+    if (!form.consent) errs["consent"] = "Consent required to receive your results";
     setFormErrors(errs);
     return Object.keys(errs).length === 0;
   };
@@ -193,7 +193,7 @@ const RoiSavingsCalculator = () => {
         },
       });
       if (error) throw error;
-      if ((data as { error?: string })?.error) throw new Error((data as { error: string }).error);
+      if ((data as { error?: string | undefined })?.error) throw new Error((data as { error: string }).error);
 
       analytics("roi_calculator_lead_submitted", {
         currency: inputs.currency,
@@ -263,7 +263,7 @@ const RoiSavingsCalculator = () => {
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-medium text-accent">
               <Sparkles className="h-3.5 w-3.5" /> Free ROI Savings Calculator
             </div>
-            <h1 className="mx-auto max-w-[850px] text-balance text-4xl font-bold leading-tight tracking-tight text-accent md:text-5xl">
+            <h1 className="mx-auto max-w-[850px] text-balance text-4xl font-bold leading-tight tracking-tight text-accent md:text-5xl md:leading-none">
               Calculate the Revenue You’re Losing From Missed Follow-Up
             </h1>
             <p className="mx-auto mt-6 max-w-[720px] text-lg text-primary-foreground/80 md:text-xl">
@@ -473,33 +473,33 @@ const RoiSavingsCalculator = () => {
                   </DialogHeader>
                   <form onSubmit={handleSubmit} className="space-y-3">
                     <div className="grid gap-3 sm:grid-cols-2">
-                      <FormField label="Full name *" error={formErrors.full_name}>
+                      <FormField label="Full name *" error={formErrors["full_name"]}>
                         <Input
                           value={form.full_name}
                           onChange={(e) => setForm({ ...form, full_name: e.target.value })}
                         />
                       </FormField>
-                      <FormField label="Work email *" error={formErrors.email}>
+                      <FormField label="Work email *" error={formErrors["email"]}>
                         <Input
                           type="email"
                           value={form.email}
                           onChange={(e) => setForm({ ...form, email: e.target.value })}
                         />
                       </FormField>
-                      <FormField label="Phone number *" error={formErrors.phone}>
+                      <FormField label="Phone number *" error={formErrors["phone"]}>
                         <Input
                           type="tel"
                           value={form.phone}
                           onChange={(e) => setForm({ ...form, phone: e.target.value })}
                         />
                       </FormField>
-                      <FormField label="Business name *" error={formErrors.business_name}>
+                      <FormField label="Business name *" error={formErrors["business_name"]}>
                         <Input
                           value={form.business_name}
                           onChange={(e) => setForm({ ...form, business_name: e.target.value })}
                         />
                       </FormField>
-                      <FormField label="Business type *" error={formErrors.business_type}>
+                      <FormField label="Business type *" error={formErrors["business_type"]}>
                         <Select
                           value={form.business_type}
                           onValueChange={(v) => setForm({ ...form, business_type: v })}
@@ -518,7 +518,7 @@ const RoiSavingsCalculator = () => {
                       </FormField>
                       <FormField
                         label="Preferred contact method *"
-                        error={formErrors.preferred_contact_method}
+                        error={formErrors["preferred_contact_method"]}
                       >
                         <Select
                           value={form.preferred_contact_method}
@@ -551,8 +551,8 @@ const RoiSavingsCalculator = () => {
                         NexusFlo24. I understand that I can unsubscribe at any time.
                       </span>
                     </label>
-                    {formErrors.consent && (
-                      <p className="text-xs text-destructive">{formErrors.consent}</p>
+                    {formErrors["consent"] && (
+                      <p className="text-xs text-destructive">{formErrors["consent"]}</p>
                     )}
 
                     <Button
@@ -703,7 +703,7 @@ const FormField = ({
   children,
 }: {
   label: string;
-  error?: string;
+  error?: string | undefined;
   children: React.ReactNode;
 }) => (
   <div className="space-y-1">
@@ -729,7 +729,7 @@ const StatBlock = ({
 }: {
   label: string;
   value: string;
-  strong?: boolean;
+  strong?: boolean | undefined;
 }) => (
   <div className="rounded-lg bg-primary-foreground/5 p-3">
     <p className="text-[10px] uppercase tracking-wider text-primary-foreground/60">{label}</p>

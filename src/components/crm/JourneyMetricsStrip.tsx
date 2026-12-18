@@ -13,9 +13,9 @@ export default function JourneyMetricsStrip({
   days = 30,
   currency = "GBP",
 }: {
-  workspaceId?: string;
-  days?: number;
-  currency?: string;
+  workspaceId?: string | undefined;
+  days?: number | undefined;
+  currency?: string | undefined;
 }) {
   const { data, isLoading, isError } = useCrmMetrics(workspaceId, days);
 

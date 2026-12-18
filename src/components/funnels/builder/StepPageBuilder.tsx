@@ -20,9 +20,9 @@ import { Save, Undo2 } from "lucide-react";
 interface Props {
   initialBlocks: Block[];
   onSave: (blocks: Block[]) => void;
-  saving?: boolean;
-  stepLabel?: string;
-  stepId?: string;
+  saving?: boolean | undefined;
+  stepLabel?: string | undefined;
+  stepId?: string | undefined;
 }
 
 export default function StepPageBuilder({ initialBlocks, onSave, saving, stepLabel, stepId }: Props) {
@@ -113,12 +113,12 @@ export default function StepPageBuilder({ initialBlocks, onSave, saving, stepLab
         const target = direction === "up" ? idx - 1 : idx + 1;
         if (target < 0 || target >= list.length) return null;
         const next = [...list];
-        [next[idx], next[target]] = [next[target], next[idx]];
+        [next[idx], next[target]] = [next[target]!, next[idx]!];
         return next;
       }
       for (let i = 0; i < list.length; i++) {
-        if (list[i].children) {
-          const result = findAndMove(list[i].children!);
+        if (list[i]!.children) {
+          const result = findAndMove(list[i]!.children!);
           if (result) return list.map((b, j) => j === i ? { ...b, children: result } : b);
         }
       }

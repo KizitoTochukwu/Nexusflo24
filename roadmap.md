@@ -65,3 +65,7 @@
 - [x] Replace hard-coded readiness with actual service and telephone status; align auth checks
 - [x] Run regression tests, deploy functions and verify Voice screens (20 tests; gateway typecheck; desktop/mobile and connected-state fixture checked; actual service and Twilio both report disconnected)
 - [ ] Connect the deployed calling service and confirm a real call (waiting on Cloud Run deployment and working Twilio account)
+
+## Framework upgrade and mobile app
+- [x] Upgrade the project to TanStack Start (all 182 pages load, 214 tests pass, live-site screenshots match)
+- [ ] Add the native iPhone and Android app from the saved brief (waits for the owner to check the upgrade and send the brief again in a new message)

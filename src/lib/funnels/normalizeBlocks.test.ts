@@ -7,7 +7,7 @@ describe("AI-generated funnel blocks", () => {
       { type: "text", props: { content: "Practical AI for salon owners." } },
     ]);
 
-    expect(block.props.text).toBe("Practical AI for salon owners.");
+    expect(block!.props["text"]).toBe("Practical AI for salon owners.");
   });
 
   it("maps generated button labels and destinations", () => {
@@ -15,8 +15,8 @@ describe("AI-generated funnel blocks", () => {
       { type: "button", props: { label: "Register now", url: "/register" } },
     ]);
 
-    expect(block.props.text).toBe("Register now");
-    expect(block.props.link).toBe("/register");
+    expect(block!.props["text"]).toBe("Register now");
+    expect(block!.props["link"]).toBe("/register");
   });
 
   it("maps generated heading content without losing its level", () => {
@@ -24,8 +24,8 @@ describe("AI-generated funnel blocks", () => {
       { type: "heading", props: { text: "Workshop title", level: "h1" } },
     ]);
 
-    expect(block.props.text).toBe("Workshop title");
-    expect(block.props.level).toBe("h1");
+    expect(block!.props["text"]).toBe("Workshop title");
+    expect(block!.props["level"]).toBe("h1");
   });
 
   it("normalizes blocks nested inside generated sections", () => {
@@ -37,6 +37,6 @@ describe("AI-generated funnel blocks", () => {
       },
     ]);
 
-    expect(section.children?.[0].props.text).toBe("Nested paragraph");
+    expect(section!.children?.[0]!.props["text"]).toBe("Nested paragraph");
   });
 });

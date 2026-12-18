@@ -12,39 +12,39 @@ interface Props {
   onMove: (id: string, direction: "up" | "down") => void;
   onDuplicate: (id: string) => void;
   onDelete: (id: string) => void;
-  onReorder?: (fromId: string, toIndex: number, parentId: string | null) => void;
-  onDropIntoContainer?: (blockId: string, containerId: string, index: number) => void;
+  onReorder?: ((fromId: string, toIndex: number, parentId: string | null) => void) | undefined;
+  onDropIntoContainer?: ((blockId: string, containerId: string, index: number) => void) | undefined;
 }
 
 const ASPECT_MAP: Record<string, string> = { "16:9": "56.25%", "4:3": "75%", "1:1": "100%", "21:9": "42.86%" };
 
 function getSectionStyle(p: Record<string, unknown>): React.CSSProperties {
-  const bgType = (p.backgroundType as string) || "solid";
+  const bgType = (p["backgroundType"] as string) || "solid";
   const style: React.CSSProperties = {
-    padding: `${p.paddingTop ?? 40}px ${p.paddingRight ?? 20}px ${p.paddingBottom ?? 40}px ${p.paddingLeft ?? 20}px`,
-    marginTop: `${p.marginTop ?? 0}px`,
-    marginBottom: `${p.marginBottom ?? 0}px`,
-    borderRadius: `${p.borderRadius ?? 0}px`,
-    borderWidth: `${p.borderWidth ?? 0}px`,
-    borderColor: (p.borderColor as string) || "#e5e7eb",
-    borderStyle: Number(p.borderWidth ?? 0) > 0 ? "solid" : "none",
+    padding: `${p["paddingTop"] ?? 40}px ${p["paddingRight"] ?? 20}px ${p["paddingBottom"] ?? 40}px ${p["paddingLeft"] ?? 20}px`,
+    marginTop: `${p["marginTop"] ?? 0}px`,
+    marginBottom: `${p["marginBottom"] ?? 0}px`,
+    borderRadius: `${p["borderRadius"] ?? 0}px`,
+    borderWidth: `${p["borderWidth"] ?? 0}px`,
+    borderColor: (p["borderColor"] as string) || "#e5e7eb",
+    borderStyle: Number(p["borderWidth"] ?? 0) > 0 ? "solid" : "none",
     position: "relative",
   };
-  if (bgType === "solid") style.backgroundColor = (p.backgroundColor as string) || "#ffffff";
-  if (bgType === "gradient") style.background = `linear-gradient(135deg, ${p.gradientFrom || "#ffffff"}, ${p.gradientTo || "#f0f0f0"})`;
+  if (bgType === "solid") style.backgroundColor = (p["backgroundColor"] as string) || "#ffffff";
+  if (bgType === "gradient") style.background = `linear-gradient(135deg, ${p["gradientFrom"] || "#ffffff"}, ${p["gradientTo"] || "#f0f0f0"})`;
   if (bgType === "image") {
-    style.backgroundImage = `url(${p.backgroundImage})`;
-    style.backgroundSize = (p.backgroundSize as string) || "cover";
-    style.backgroundPosition = (p.backgroundPosition as string) || "center";
-    style.backgroundRepeat = (p.backgroundRepeat as string) || "no-repeat";
+    style.backgroundImage = `url(${p["backgroundImage"]})`;
+    style.backgroundSize = (p["backgroundSize"] as string) || "cover";
+    style.backgroundPosition = (p["backgroundPosition"] as string) || "center";
+    style.backgroundRepeat = (p["backgroundRepeat"] as string) || "no-repeat";
   }
-  const intensity = (p.shadowIntensity as string) || "medium";
+  const intensity = (p["shadowIntensity"] as string) || "medium";
   const shadowMap: Record<string, string> = {
     light: "0 2px 10px rgba(0,0,0,0.06)",
     medium: "0 4px 20px rgba(0,0,0,0.12)",
     heavy: "0 8px 40px rgba(0,0,0,0.2)",
   };
-  if (p.shadow) style.boxShadow = shadowMap[intensity] || shadowMap.medium;
+  if (p["shadow"]) style.boxShadow = shadowMap[intensity] || shadowMap["medium"];
   return style;
 }
 
@@ -56,14 +56,14 @@ function renderBlockContent(block: Block) {
   const p = block.props;
   switch (block.type) {
     case "heading": {
-      const Tag = (p.level as string) === "h1" ? "h1" : (p.level as string) === "h3" ? "h3" : "h2";
+      const Tag = (p["level"] as string) === "h1" ? "h1" : (p["level"] as string) === "h3" ? "h3" : "h2";
       // Responsive default sizes per level (used only when no custom fontSize is set)
       const defaultSizes: Record<string, string> = {
         h1: "text-3xl sm:text-4xl md:text-5xl",
         h2: "text-2xl sm:text-3xl md:text-4xl",
         h3: "text-xl sm:text-2xl md:text-3xl",
       };
-      let rawHeading = (p.text as string) || "";
+      let rawHeading = (p["text"] as string) || "";
       const stripped = rawHeading.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim();
       if (!stripped) rawHeading = "Heading";
       // Unwrap block-level tags + strip inline font-size / line-height that
@@ -76,26 +76,26 @@ function renderBlockContent(block: Block) {
             .replace(/(font-size|line-height|font-weight|font-family)\s*:\s*[^;"']+;?/gi, "")
         : rawHeading;
       const headingHasHtml = stripped ? /<[a-z][\s\S]*>/i.test(sanitizedHeading) : false;
-      const headingBorderWidth = Number(p.borderWidth ?? 0);
+      const headingBorderWidth = Number(p["borderWidth"] ?? 0);
       const headingWrapStyle: React.CSSProperties = {
-        maxWidth: (p.maxWidth as string) || undefined,
-        margin: (p.maxWidth as string) ? (p.align === "center" ? "0 auto" : p.align === "right" ? "0 0 0 auto" : undefined) : undefined,
+        maxWidth: (p["maxWidth"] as string) || undefined,
+        margin: (p["maxWidth"] as string) ? (p["align"] === "center" ? "0 auto" : p["align"] === "right" ? "0 0 0 auto" : undefined) : undefined,
         borderWidth: headingBorderWidth > 0 ? `${headingBorderWidth}px` : undefined,
-        borderColor: headingBorderWidth > 0 ? ((p.borderColor as string) || "#e5e7eb") : undefined,
+        borderColor: headingBorderWidth > 0 ? ((p["borderColor"] as string) || "#e5e7eb") : undefined,
         borderStyle: headingBorderWidth > 0 ? "solid" : undefined,
         padding: headingBorderWidth > 0 ? "8px 12px" : undefined,
       };
       const headingInnerStyle: React.CSSProperties = {
-        color: p.color as string,
-        textAlign: p.align as any,
-        fontSize: (p.fontSize as string) || undefined,
-        fontWeight: (p.fontWeight as string) || "bold",
-        lineHeight: (p.lineHeight as string) || undefined,
+        color: p["color"] as string,
+        textAlign: p["align"] as any,
+        fontSize: (p["fontSize"] as string) || undefined,
+        fontWeight: (p["fontWeight"] as string) || "bold",
+        lineHeight: (p["lineHeight"] as string) || undefined,
       };
       // Force inline children to inherit font/size/weight so the heading
       // renders consistently across all spans, while letting inline color
       // spans (from the rich-text editor) keep their own color.
-      const headingClass = `${!p.fontSize ? defaultSizes[p.level as string] || defaultSizes.h2 : ""} leading-tight [&_*]:!font-[inherit] [&_*]:!text-[length:inherit] [&_*]:!leading-[inherit]`;
+      const headingClass = `${!p["fontSize"] ? defaultSizes[p["level"] as string] || defaultSizes["h2"] : ""} leading-tight [&_*]:!font-[inherit] [&_*]:!text-[length:inherit] [&_*]:!leading-[inherit]`;
       if (headingHasHtml) {
         return (
           <div style={headingWrapStyle}>
@@ -110,20 +110,20 @@ function renderBlockContent(block: Block) {
       );
     }
     case "text": {
-      const rawTextValue = (p.text as string) || "";
+      const rawTextValue = (p["text"] as string) || "";
       const strippedText = rawTextValue.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim();
       const rawText = strippedText ? rawTextValue : "Text block";
       const textHasHtml = strippedText ? /<[a-z][\s\S]*>/i.test(rawText) : false;
-      const textBorderWidth = Number(p.borderWidth ?? 0);
+      const textBorderWidth = Number(p["borderWidth"] ?? 0);
       const textWrapStyle: React.CSSProperties = {
-        maxWidth: (p.maxWidth as string) || undefined,
-        margin: (p.maxWidth as string) ? (p.align === "center" ? "0 auto" : p.align === "right" ? "0 0 0 auto" : undefined) : undefined,
+        maxWidth: (p["maxWidth"] as string) || undefined,
+        margin: (p["maxWidth"] as string) ? (p["align"] === "center" ? "0 auto" : p["align"] === "right" ? "0 0 0 auto" : undefined) : undefined,
         borderWidth: textBorderWidth > 0 ? `${textBorderWidth}px` : undefined,
-        borderColor: textBorderWidth > 0 ? ((p.borderColor as string) || "#e5e7eb") : undefined,
+        borderColor: textBorderWidth > 0 ? ((p["borderColor"] as string) || "#e5e7eb") : undefined,
         borderStyle: textBorderWidth > 0 ? "solid" : undefined,
         padding: textBorderWidth > 0 ? "8px 12px" : undefined,
       };
-      const textInnerStyle: React.CSSProperties = { color: p.color as string, textAlign: p.align as any, fontSize: (p.fontSize as string) || undefined, fontWeight: (p.fontWeight as string) || undefined, lineHeight: (p.lineHeight as string) || undefined };
+      const textInnerStyle: React.CSSProperties = { color: p["color"] as string, textAlign: p["align"] as any, fontSize: (p["fontSize"] as string) || undefined, fontWeight: (p["fontWeight"] as string) || undefined, lineHeight: (p["lineHeight"] as string) || undefined };
       if (textHasHtml) {
         const htmlContent = rawText.replace(/\n/g, "<br/>");
         return (
@@ -141,36 +141,36 @@ function renderBlockContent(block: Block) {
       );
     }
     case "image": {
-      const imgEl = (p.src as string) ? (
-        <img src={p.src as string} alt={p.alt as string} style={{ width: p.width as string, borderRadius: p.borderRadius as string, objectFit: (p.objectFit as any) || "cover", boxShadow: p.shadow ? "0 4px 12px rgba(0,0,0,0.15)" : undefined }} className="mx-auto" />
+      const imgEl = (p["src"] as string) ? (
+        <img src={p["src"] as string} alt={p["alt"] as string} style={{ width: p["width"] as string, borderRadius: p["borderRadius"] as string, objectFit: (p["objectFit"] as any) || "cover", boxShadow: p["shadow"] ? "0 4px 12px rgba(0,0,0,0.15)" : undefined }} className="mx-auto" />
       ) : (
         <div className="flex h-32 items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/30 text-sm text-muted-foreground">Image placeholder</div>
       );
-      return <div style={{ textAlign: (p.alignment as any) || "center" }}>{imgEl}</div>;
+      return <div style={{ textAlign: (p["alignment"] as any) || "center" }}>{imgEl}</div>;
     }
     case "button":
       return (
-        <div style={{ textAlign: p.align as any }}>
-          <span className="inline-block font-medium" style={{ backgroundColor: p.backgroundColor as string, color: p.textColor as string, borderRadius: (p.borderRadius as string) || "8px", padding: `${p.paddingY ?? 12}px ${p.paddingX ?? 32}px`, fontSize: p.size === "sm" ? "14px" : "16px" }}>
-            {(p.text as string) || "Button"}
+        <div style={{ textAlign: p["align"] as any }}>
+          <span className="inline-block font-medium" style={{ backgroundColor: p["backgroundColor"] as string, color: p["textColor"] as string, borderRadius: (p["borderRadius"] as string) || "8px", padding: `${p["paddingY"] ?? 12}px ${p["paddingX"] ?? 32}px`, fontSize: p["size"] === "sm" ? "14px" : "16px" }}>
+            {(p["text"] as string) || "Button"}
           </span>
         </div>
       );
     case "divider":
-      return <hr style={{ borderColor: p.color as string, borderTopWidth: p.thickness as string, borderStyle: (p.style as string) || "solid", width: (p.width as string) || "100%", margin: p.margin as string }} />;
+      return <hr style={{ borderColor: p["color"] as string, borderTopWidth: p["thickness"] as string, borderStyle: (p["style"] as string) || "solid", width: (p["width"] as string) || "100%", margin: p["margin"] as string }} />;
     case "spacer":
-      return <div style={{ height: p.height as string }} className="flex items-center justify-center text-[10px] text-muted-foreground/40">{p.height as string}</div>;
+      return <div style={{ height: p["height"] as string }} className="flex items-center justify-center text-[10px] text-muted-foreground/40">{p["height"] as string}</div>;
     case "form": {
-      const fields = (p.fields as string[]) || ["email"];
+      const fields = (p["fields"] as string[]) || ["email"];
       return (
         <div className="mx-auto max-w-sm space-y-2 rounded-lg border bg-muted/30 p-4">
           {fields.map((f) => <div key={f} className="rounded border bg-background px-3 py-2 text-xs text-muted-foreground">{f}</div>)}
-          <div className="rounded-lg px-4 py-2 text-center text-sm font-medium text-white" style={{ backgroundColor: p.buttonColor as string }}>{(p.buttonText as string) || "Submit"}</div>
+          <div className="rounded-lg px-4 py-2 text-center text-sm font-medium text-white" style={{ backgroundColor: p["buttonColor"] as string }}>{(p["buttonText"] as string) || "Submit"}</div>
         </div>
       );
     }
     case "testimonials": {
-      const items = (p.items as { name: string; text: string; role: string }[]) || [];
+      const items = (p["items"] as { name: string; text: string; role: string }[]) || [];
       return (
         <div className="grid gap-3 sm:grid-cols-2">
           {items.map((item, i) => (
@@ -185,15 +185,15 @@ function renderBlockContent(block: Block) {
     }
     case "pricing":
       return (
-        <div className={`mx-auto max-w-xs rounded-xl border-2 p-6 text-center ${p.highlighted ? "border-accent shadow-lg" : "border-border"}`}>
-          <h4 className="text-lg font-bold">{(p.title as string) || "Plan"}</h4>
-          <p className="mt-1 text-3xl font-bold text-accent">{(p.price as string) || "$0"}</p>
-          <ul className="mt-3 space-y-1 text-sm">{((p.features as string[]) || []).map((f, i) => <li key={i}>✓ {f}</li>)}</ul>
-          <div className="mt-4 rounded-lg px-4 py-2 text-sm font-medium text-white" style={{ backgroundColor: p.buttonColor as string }}>{(p.buttonText as string) || "Choose Plan"}</div>
+        <div className={`mx-auto max-w-xs rounded-xl border-2 p-6 text-center ${p["highlighted"] ? "border-accent shadow-lg" : "border-border"}`}>
+          <h4 className="text-lg font-bold">{(p["title"] as string) || "Plan"}</h4>
+          <p className="mt-1 text-3xl font-bold text-accent">{(p["price"] as string) || "$0"}</p>
+          <ul className="mt-3 space-y-1 text-sm">{((p["features"] as string[]) || []).map((f, i) => <li key={i}>✓ {f}</li>)}</ul>
+          <div className="mt-4 rounded-lg px-4 py-2 text-sm font-medium text-white" style={{ backgroundColor: p["buttonColor"] as string }}>{(p["buttonText"] as string) || "Choose Plan"}</div>
         </div>
       );
     case "faq": {
-      const items = (p.items as { q: string; a: string }[]) || [];
+      const items = (p["items"] as { q: string; a: string }[]) || [];
       return (
         <div className="space-y-2">
           {items.map((item, i) => (
@@ -207,41 +207,41 @@ function renderBlockContent(block: Block) {
     }
     case "embed": {
       const wrapStyle: React.CSSProperties = {
-        maxWidth: (p.maxWidth as string) || undefined,
-        textAlign: (p.alignment as any) || "center",
-        marginTop: p.marginTop ? `${p.marginTop}px` : undefined,
-        marginBottom: p.marginBottom ? `${p.marginBottom}px` : undefined,
-        marginLeft: (p.alignment as string) === "center" ? "auto" : undefined,
-        marginRight: (p.alignment as string) === "center" || (p.alignment as string) === "left" ? "auto" : undefined,
+        maxWidth: (p["maxWidth"] as string) || undefined,
+        textAlign: (p["alignment"] as any) || "center",
+        marginTop: p["marginTop"] ? `${p["marginTop"]}px` : undefined,
+        marginBottom: p["marginBottom"] ? `${p["marginBottom"]}px` : undefined,
+        marginLeft: (p["alignment"] as string) === "center" ? "auto" : undefined,
+        marginRight: (p["alignment"] as string) === "center" || (p["alignment"] as string) === "left" ? "auto" : undefined,
       };
-      if (p.useAspectRatio && p.src) {
-        const pad = ASPECT_MAP[(p.aspectRatio as string) || "16:9"] || "56.25%";
+      if (p["useAspectRatio"] && p["src"]) {
+        const pad = ASPECT_MAP[(p["aspectRatio"] as string) || "16:9"] || "56.25%";
         return (
           <div style={wrapStyle}>
             <div className="relative w-full" style={{ paddingBottom: pad }}>
-              <iframe src={p.src as string} className="absolute inset-0 h-full w-full rounded border" title="Embed" />
+              <iframe src={p["src"] as string} className="absolute inset-0 h-full w-full rounded border" title="Embed" />
             </div>
           </div>
         );
       }
-      return (p.src as string) ? (
-        <div style={wrapStyle}><iframe src={p.src as string} style={{ height: p.height as string }} className="w-full rounded border" title="Embed" /></div>
+      return (p["src"] as string) ? (
+        <div style={wrapStyle}><iframe src={p["src"] as string} style={{ height: p["height"] as string }} className="w-full rounded border" title="Embed" /></div>
       ) : (
-        <div className="flex items-center justify-center rounded border-2 border-dashed border-muted-foreground/30 p-8 text-sm text-muted-foreground" style={{ height: p.height as string }}>Embed URL not set</div>
+        <div className="flex items-center justify-center rounded border-2 border-dashed border-muted-foreground/30 p-8 text-sm text-muted-foreground" style={{ height: p["height"] as string }}>Embed URL not set</div>
       );
     }
     case "video": {
-      const info = parseVideoUrl((p.src as string) || "");
+      const info = parseVideoUrl((p["src"] as string) || "");
       if (!info) return <div className="flex items-center justify-center rounded border-2 border-dashed border-muted-foreground/30 p-8 text-sm text-muted-foreground">Video URL not set</div>;
-      const pad = ASPECT_MAP[(p.aspectRatio as string) || "16:9"] || "56.25%";
+      const pad = ASPECT_MAP[(p["aspectRatio"] as string) || "16:9"] || "56.25%";
       if (info.provider === "mp4") {
         return (
           <div className="relative w-full" style={{ paddingBottom: pad }}>
-            <video src={info.embedUrl} controls={p.controls !== false} muted={!!p.mute} loop={!!p.loop} autoPlay={!!p.autoplay} className="absolute inset-0 h-full w-full rounded object-cover" />
+            <video src={info.embedUrl} controls={p["controls"] !== false} muted={!!p["mute"]} loop={!!p["loop"]} autoPlay={!!p["autoplay"]} className="absolute inset-0 h-full w-full rounded object-cover" />
           </div>
         );
       }
-      const params = buildEmbedParams({ autoplay: !!p.autoplay, mute: !!p.mute, loop: !!p.loop });
+      const params = buildEmbedParams({ autoplay: !!p["autoplay"], mute: !!p["mute"], loop: !!p["loop"] });
       return (
         <div className="relative w-full" style={{ paddingBottom: pad }}>
           <iframe src={`${info.embedUrl}${params}`} className="absolute inset-0 h-full w-full rounded" title="Video" allow="autoplay; fullscreen" allowFullScreen />
@@ -249,7 +249,7 @@ function renderBlockContent(block: Block) {
       );
     }
     case "booking": {
-      const bpId = p.booking_page_id as string;
+      const bpId = p["booking_page_id"] as string;
       if (!bpId) {
         return (
           <div className="mx-auto max-w-sm rounded-lg border-2 border-dashed border-muted-foreground/30 p-6 text-center">
@@ -259,33 +259,33 @@ function renderBlockContent(block: Block) {
       }
       const sizeMap: Record<string, string> = { sm: "12px 24px", md: "14px 32px", lg: "16px 40px" };
       return (
-        <div style={{ textAlign: (p.align as any) || "center" }}>
+        <div style={{ textAlign: (p["align"] as any) || "center" }}>
           <span
             className="inline-block font-semibold"
             style={{
-              backgroundColor: (p.buttonColor as string) || "#D4AF37",
+              backgroundColor: (p["buttonColor"] as string) || "#D4AF37",
               color: "#ffffff",
-              borderRadius: (p.borderRadius as string) || "8px",
-              padding: sizeMap[(p.size as string) || "lg"] || sizeMap.lg,
+              borderRadius: (p["borderRadius"] as string) || "8px",
+              padding: sizeMap[(p["size"] as string) || "lg"] || sizeMap["lg"],
             }}
           >
-            {(p.buttonText as string) || "Book a Call"}
+            {(p["buttonText"] as string) || "Book a Call"}
           </span>
         </div>
       );
     }
     case "cards": {
-      const items = (p.items as { icon: string; title: string; description: string }[]) || [];
-      const cols = (p.columns as number) || 3;
+      const items = (p["items"] as { icon: string; title: string; description: string }[]) || [];
+      const cols = (p["columns"] as number) || 3;
       return (
         <div className={`grid gap-4 ${cols === 2 ? "grid-cols-2" : cols === 3 ? "grid-cols-3" : "grid-cols-1"}`}>
           {items.map((item, i) => (
-            <div key={i} className="rounded-xl border p-5" style={{ backgroundColor: (p.cardBg as string) || "#ffffff", borderRadius: (p.cardBorderRadius as string) || "12px" }}>
-              <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-lg text-sm font-bold" style={{ backgroundColor: (p.iconBg as string) || "#fef3c7", color: (p.iconColor as string) || "#d4af37" }}>
+            <div key={i} className="rounded-xl border p-5" style={{ backgroundColor: (p["cardBg"] as string) || "#ffffff", borderRadius: (p["cardBorderRadius"] as string) || "12px" }}>
+              <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-lg text-sm font-bold" style={{ backgroundColor: (p["iconBg"] as string) || "#fef3c7", color: (p["iconColor"] as string) || "#d4af37" }}>
                 {item.icon?.charAt(0) || "★"}
               </div>
-              <h4 className="mb-1 text-sm font-bold" style={{ color: (p.titleColor as string) || "#0B1F3B" }}>{item.title}</h4>
-              <p className="text-xs leading-relaxed" style={{ color: (p.textColor as string) || "#64748b" }}>{item.description}</p>
+              <h4 className="mb-1 text-sm font-bold" style={{ color: (p["titleColor"] as string) || "#0B1F3B" }}>{item.title}</h4>
+              <p className="text-xs leading-relaxed" style={{ color: (p["textColor"] as string) || "#64748b" }}>{item.description}</p>
             </div>
           ))}
         </div>
@@ -323,8 +323,8 @@ function BlockItem({
   onMove: (id: string, direction: "up" | "down") => void;
   onDuplicate: (id: string) => void;
   onDelete: (id: string) => void;
-  onReorder?: Props["onReorder"];
-  onDropIntoContainer?: Props["onDropIntoContainer"];
+  onReorder?: Props["onReorder"] | undefined;
+  onDropIntoContainer?: Props["onDropIntoContainer"] | undefined;
   parentId: string | null;
   dragState: { draggingId: string | null; overId: string | null };
   setDragState: (s: { draggingId: string | null; overId: string | null }) => void;
@@ -401,10 +401,10 @@ function BlockItem({
         {/* Container content with nested children */}
         {block.type === "section" && (
           <div style={getSectionStyle(p)}>
-            {p.backgroundType === "image" && Number(p.backgroundOverlay ?? 0) > 0 && (
-              <div className="absolute inset-0 rounded-lg" style={{ backgroundColor: `${(p.overlayColor as string) || "#000000"}${Math.round((Number(p.backgroundOverlay) / 100) * 255).toString(16).padStart(2, "0")}`, borderRadius: `${p.borderRadius ?? 0}px` }} />
+            {p["backgroundType"] === "image" && Number(p["backgroundOverlay"] ?? 0) > 0 && (
+              <div className="absolute inset-0 rounded-lg" style={{ backgroundColor: `${(p["overlayColor"] as string) || "#000000"}${Math.round((Number(p["backgroundOverlay"]) / 100) * 255).toString(16).padStart(2, "0")}`, borderRadius: `${p["borderRadius"] ?? 0}px` }} />
             )}
-            <div style={{ maxWidth: (p.maxWidth as string) || "960px", margin: "0 auto", position: "relative" }}>
+            <div style={{ maxWidth: (p["maxWidth"] as string) || "960px", margin: "0 auto", position: "relative" }}>
               <NestedDropZone
                 blocks={block.children || []}
                 parentId={block.id}
@@ -424,19 +424,19 @@ function BlockItem({
 
         {(block.type === "columns2" || block.type === "columns3" || block.type === "columns4") && (() => {
           const defaultWidths = block.type === "columns2" ? "50/50" : block.type === "columns3" ? "33/33/33" : "25/25/25/25";
-          const widths = getColumnWidths((p.columnWidths as string) || defaultWidths);
-          const vAlign = p.verticalAlign === "center" ? "center" : p.verticalAlign === "bottom" ? "flex-end" : "flex-start";
+          const widths = getColumnWidths((p["columnWidths"] as string) || defaultWidths);
+          const vAlign = p["verticalAlign"] === "center" ? "center" : p["verticalAlign"] === "bottom" ? "flex-end" : "flex-start";
           const colCount = block.type === "columns2" ? 2 : block.type === "columns3" ? 3 : 4;
           // Split children into columns based on a simple approach: distribute sequentially
           const childrenPerCol: Block[][] = Array.from({ length: colCount }, () => []);
           (block.children || []).forEach((child, i) => {
             const colIdx = Math.min(i % colCount, colCount - 1);
-            childrenPerCol[colIdx].push(child);
+            childrenPerCol[colIdx]!.push(child);
           });
 
           return (
             <div className="p-4">
-              <div className="grid" style={{ gridTemplateColumns: widths.map(() => "1fr").join(" "), gap: p.gap as string, alignItems: vAlign }}>
+              <div className="grid" style={{ gridTemplateColumns: widths.map(() => "1fr").join(" "), gap: p["gap"] as string, alignItems: vAlign }}>
                 {widths.map((_, colIdx) => (
                   <ColumnDropZone
                     key={colIdx}
@@ -515,8 +515,8 @@ function NestedDropZone({
   onMove: (id: string, direction: "up" | "down") => void;
   onDuplicate: (id: string) => void;
   onDelete: (id: string) => void;
-  onReorder?: Props["onReorder"];
-  onDropIntoContainer?: Props["onDropIntoContainer"];
+  onReorder?: Props["onReorder"] | undefined;
+  onDropIntoContainer?: Props["onDropIntoContainer"] | undefined;
   dragState: { draggingId: string | null; overId: string | null };
   setDragState: (s: { draggingId: string | null; overId: string | null }) => void;
 }) {
@@ -589,8 +589,8 @@ function ColumnDropZone({
   onMove: (id: string, direction: "up" | "down") => void;
   onDuplicate: (id: string) => void;
   onDelete: (id: string) => void;
-  onReorder?: Props["onReorder"];
-  onDropIntoContainer?: Props["onDropIntoContainer"];
+  onReorder?: Props["onReorder"] | undefined;
+  onDropIntoContainer?: Props["onDropIntoContainer"] | undefined;
   dragState: { draggingId: string | null; overId: string | null };
   setDragState: (s: { draggingId: string | null; overId: string | null }) => void;
 }) {

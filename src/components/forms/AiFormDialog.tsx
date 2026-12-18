@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { Sparkles, Loader2, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useCreateForm, useUpdateForm, DEFAULT_THEME } from "@/hooks/useForms";
 import { normalizeGeneratedForm, type GeneratedForm } from "@/lib/forms/aiForm";
 

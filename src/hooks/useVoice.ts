@@ -50,9 +50,9 @@ export type VoiceCallSession = {
   sentiment: string | null;
   summary: string | null;
   extracted_fields: Record<string, unknown> | null;
-  deal_id?: string | null;
-  booking_id?: string | null;
-  assistant_version?: number | null;
+  deal_id?: string | null | undefined;
+  booking_id?: string | null | undefined;
+  assistant_version?: number | null | undefined;
 };
 
 export type VoiceKnowledgeSource = {
@@ -147,7 +147,7 @@ export function useVoiceAssistants(workspaceId?: string) {
 export function useCreateVoiceAssistant(workspaceId?: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { name: string; greeting?: string; persona?: string }) => {
+    mutationFn: async (input: { name: string; greeting?: string | undefined; persona?: string | undefined }) => {
       const { data: auth } = await supabase.auth.getUser();
       const { data, error } = await supabase
         .from("voice_assistants")
@@ -361,7 +361,7 @@ export function useVoiceAvailabilityPreview() {
         body: { booking_page_id: bookingPageId, date },
       });
       if (error) throw error;
-      return (data ?? {}) as { slots?: string[]; timezone?: string; duration?: number };
+      return (data ?? {}) as { slots?: string[] | undefined; timezone?: string | undefined; duration?: number | undefined };
     },
     onError: (e: Error) => toast.error(e.message || "Could not read your diary"),
   });
@@ -391,11 +391,11 @@ export type VoiceNumberStatus = {
   credentials_source: "workspace" | "platform" | null;
   account_name: string | null;
   live_calling_enabled: boolean;
-  gateway_configured?: boolean;
-  gateway_reachable?: boolean;
-  realtime_configured?: boolean;
+  gateway_configured?: boolean | undefined;
+  gateway_reachable?: boolean | undefined;
+  realtime_configured?: boolean | undefined;
   webhook_url: string;
-  status_webhook_url?: string;
+  status_webhook_url?: string | undefined;
   max_numbers: number;
   numbers_in_use: number;
 };
@@ -430,7 +430,7 @@ async function callVoiceNumbers<T>(payload: Record<string, unknown>): Promise<T>
     } catch { /* plain text */ }
     throw new Error(message || "Something went wrong");
   }
-  if ((data as { error?: string })?.error) throw new Error((data as { error: string }).error);
+  if ((data as { error?: string | undefined })?.error) throw new Error((data as { error: string }).error);
   return data as T;
 }
 
@@ -446,7 +446,7 @@ export function useVoiceNumberStatus(workspaceId?: string) {
 
 export function useSearchVoiceNumbers(workspaceId?: string) {
   return useMutation({
-    mutationFn: (input: { country: string; contains?: string; area_code?: string }) =>
+    mutationFn: (input: { country: string; contains?: string | undefined; area_code?: string | undefined }) =>
       callVoiceNumbers<{ results: VoiceAvailableNumber[] }>({
         action: "search", workspace_id: workspaceId, ...input,
       }),
@@ -504,7 +504,7 @@ export function useVoiceCalls(workspaceId?: string) {
 }
 
 /** The caller records already in the CRM, for showing names in the Call Inbox. */
-export function useVoiceCallContacts(workspaceId?: string, contactIds: string[] = []) {
+export function useVoiceCallContacts(workspaceId?: string | undefined, contactIds: string[] = []) {
   const ids = Array.from(new Set(contactIds.filter(Boolean))).sort();
   return useQuery({
     queryKey: [...key(workspaceId, "call-contacts"), ids.join(",")],
@@ -539,7 +539,7 @@ export function useSyncVoiceCallToCrm(workspaceId?: string) {
         body: { call_session_id: callSessionId },
       });
       if (error) throw error;
-      return data as { ok?: boolean; contactId?: string | null; dealId?: string | null; reason?: string };
+      return data as { ok?: boolean | undefined; contactId?: string | null | undefined; dealId?: string | null | undefined; reason?: string | undefined };
     },
     onSuccess: (result) => {
       qc.invalidateQueries({ queryKey: key(workspaceId, "calls") });
@@ -645,13 +645,13 @@ export function useDeleteVoiceRecording(callSessionId?: string) {
 export function useProcessVoiceCall(workspaceId?: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { callSessionId: string; force?: boolean }) => {
+    mutationFn: async (input: { callSessionId: string; force?: boolean | undefined }) => {
       const { data, error } = await supabase.functions.invoke("voice-call-process", {
         body: { call_session_id: input.callSessionId, force: input.force ?? true },
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
-      return data as { ok: boolean; status: string; summary?: string | null };
+      return data as { ok: boolean; status: string; summary?: string | null | undefined };
     },
     onSuccess: (result) => {
       qc.invalidateQueries({ queryKey: key(workspaceId, "calls") });
@@ -688,16 +688,16 @@ async function processKnowledgeSource(sourceId: string) {
     body: { source_id: sourceId },
   });
   if (error) throw error;
-  return data as { ok?: boolean; status?: string; error?: string; chunks?: number };
+  return data as { ok?: boolean | undefined; status?: string | undefined; error?: string | undefined; chunks?: number | undefined };
 }
 
 export type VoiceKnowledgeInput = {
   title: string;
-  content?: string | null;
-  url?: string | null;
-  storage_path?: string | null;
+  content?: string | null | undefined;
+  url?: string | null | undefined;
+  storage_path?: string | null | undefined;
   source_type: string;
-  assistant_id?: string | null;
+  assistant_id?: string | null | undefined;
 };
 
 export function useCreateVoiceKnowledge(workspaceId?: string) {
@@ -737,7 +737,7 @@ export function useCreateVoiceKnowledge(workspaceId?: string) {
 export function useUpdateVoiceKnowledge(workspaceId?: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, reprocess = true, ...patch }: Partial<VoiceKnowledgeSource> & { id: string; reprocess?: boolean }) => {
+    mutationFn: async ({ id, reprocess = true, ...patch }: Partial<VoiceKnowledgeSource> & { id: string; reprocess?: boolean | undefined }) => {
       const { error } = await supabase.from("voice_knowledge_sources").update(patch).eq("id", id);
       if (error) throw error;
       if (reprocess) await processKnowledgeSource(id);
@@ -804,11 +804,11 @@ export type VoiceKnowledgeMatch = {
 /** What the receptionist would find for a caller's question. */
 export function useVoiceKnowledgeSearch(workspaceId?: string) {
   return useMutation({
-    mutationFn: async ({ query, assistantId }: { query: string; assistantId?: string | null }) => {
+    mutationFn: async ({ query, assistantId }: { query: string; assistantId?: string | null | undefined }) => {
       const { data, error } = await supabase.rpc("voice_search_knowledge", {
         _workspace_id: workspaceId!,
         _query: query,
-        _assistant_id: assistantId ?? null,
+        _assistant_id: (assistantId ?? null) as string,
         _limit: 5,
       });
       if (error) throw error;
@@ -849,7 +849,7 @@ export function useVoiceUnansweredQuestions(workspaceId?: string) {
 export function useResolveUnansweredQuestion(workspaceId?: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { id: string; action: "approve" | "dismiss"; answer?: string; assistantId?: string | null }) => {
+    mutationFn: async (input: { id: string; action: "approve" | "dismiss"; answer?: string | undefined; assistantId?: string | null | undefined }) => {
       const { data: auth } = await supabase.auth.getUser();
       if (input.action === "approve") {
         const { data: q, error: loadError } = await supabase

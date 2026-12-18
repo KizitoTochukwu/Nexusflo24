@@ -3,18 +3,18 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 
 export interface OnboardingAnswers {
-  business_name?: string;
-  website?: string;
-  country?: string;
-  industry?: string;
-  team_size?: string;
-  goals?: string[];
-  contacts_imported?: boolean;
-  email_connected?: boolean;
-  calendar_connected?: boolean;
-  team_invited?: boolean;
-  pipeline_stages?: string[];
-  pipeline_configured?: boolean;
+  business_name?: string | undefined;
+  website?: string | undefined;
+  country?: string | undefined;
+  industry?: string | undefined;
+  team_size?: string | undefined;
+  goals?: string[] | undefined;
+  contacts_imported?: boolean | undefined;
+  email_connected?: boolean | undefined;
+  calendar_connected?: boolean | undefined;
+  team_invited?: boolean | undefined;
+  pipeline_stages?: string[] | undefined;
+  pipeline_configured?: boolean | undefined;
   [key: string]: unknown;
 }
 
@@ -123,7 +123,7 @@ export interface ChecklistItem {
   description: string;
   done: boolean;
   actionLabel: string;
-  to?: string;
+  to?: string | undefined;
 }
 
 async function count(tableName: string, build: (q: any) => any): Promise<number> {

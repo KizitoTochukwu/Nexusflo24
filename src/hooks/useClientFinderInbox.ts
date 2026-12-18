@@ -107,7 +107,7 @@ async function callMailbox(workspaceId: string, payload: Record<string, unknown>
   return data as any;
 }
 
-export function useCfReplies(workspaceId?: string, campaignId?: string) {
+export function useCfReplies(workspaceId?: string | undefined, campaignId?: string) {
   return useQuery({
     queryKey: ["cf-replies", workspaceId, campaignId ?? "all"],
     enabled: !!workspaceId,
@@ -136,10 +136,10 @@ export function useCfReplyActions(workspaceId?: string) {
   const logReply = useMutation({
     mutationFn: (payload: {
       from_email: string;
-      subject?: string;
+      subject?: string | undefined;
       body_text: string;
-      campaign_id?: string | null;
-      received_at?: string;
+      campaign_id?: string | null | undefined;
+      received_at?: string | undefined;
     }) => callInbox(workspaceId!, { action: "log_reply", ...payload }),
     onSuccess: (res) => {
       invalidate();

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { fbqSetConsent, fbqTrack } from "@/lib/analytics/metaPixel";
 
 type CookiePreferences = {

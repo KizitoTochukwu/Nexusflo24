@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -94,7 +94,7 @@ const DashboardAutomations = () => {
       paused: "bg-amber-100 text-amber-700 border-amber-200",
       draft: "bg-muted text-muted-foreground border-border",
     };
-    return <Badge variant="outline" className={colors[status] || colors.draft}>{status}</Badge>;
+    return <Badge variant="outline" className={colors[status] || colors["draft"]}>{status}</Badge>;
   };
 
 

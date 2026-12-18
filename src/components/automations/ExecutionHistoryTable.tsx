@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -24,8 +25,8 @@ type Props = {
   logs: AutomationLog[];
   stepsCount: number;
   leadLabelFor: (leadId: string | null) => string;
-  onJumpToTimeline?: (leadId: string | null) => void;
-  onOpenLead?: (leadId: string) => void;
+  onJumpToTimeline?: ((leadId: string | null) => void) | undefined;
+  onOpenLead?: ((leadId: string) => void) | undefined;
 };
 
 type ScheduledJob = {
@@ -376,8 +377,8 @@ function buildRuns(logs: AutomationLog[], jobs: ScheduledJob[]): Run[] {
 
 function toRun(leadKey: string, entries: AutomationLog[], allJobs: ScheduledJob[]): Run {
   const leadId = leadKey === "__none__" ? null : leadKey;
-  const startedAt = entries[0].created_at;
-  const endedAt = entries[entries.length - 1].created_at;
+  const startedAt = entries[0]!.created_at;
+  const endedAt = entries[entries.length - 1]!.created_at;
   const durationMs = new Date(endedAt).getTime() - new Date(startedAt).getTime();
 
   // Jobs belonging to this lead within or after this run window.
@@ -423,7 +424,7 @@ function toRun(leadKey: string, entries: AutomationLog[], allJobs: ScheduledJob[
   }
 
   return {
-    key: `${leadKey}-${entries[0].id}`,
+    key: `${leadKey}-${entries[0]!.id}`,
     leadId,
     startedAt,
     endedAt,

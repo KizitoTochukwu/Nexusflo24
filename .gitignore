@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Build output
+.wrangler
+.output
+.vinxi
+.tanstack

@@ -81,7 +81,7 @@ export async function uploadSocialImage(workspaceId: string, file: File) {
 
 export type SavePostInput = {
   workspaceId: string;
-  postId?: string;
+  postId?: string | undefined;
   caption: string;
   overrides: Partial<Record<SocialNetwork, string>>;
   linkUrl: string;

@@ -16,7 +16,7 @@ export function useAllOrganisations() {
   });
 }
 
-export function useSenderProfiles(workspaceId?: string, status?: string) {
+export function useSenderProfiles(workspaceId?: string | undefined, status?: string) {
   return useQuery({
     queryKey: ["sender-profiles", workspaceId, status],
     queryFn: async () => {
@@ -33,7 +33,7 @@ export function useSenderProfiles(workspaceId?: string, status?: string) {
 export function useApproveSenderProfile() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, status, reason }: { id: string; status: "approved" | "rejected" | "suspended"; reason?: string }) => {
+    mutationFn: async ({ id, status, reason }: { id: string; status: "approved" | "rejected" | "suspended"; reason?: string | undefined }) => {
       const { error } = await supabase
         .from("sender_profiles" as any)
         .update({
@@ -154,7 +154,7 @@ export function useUpsertPricingRule() {
 export function useAdjustWallet() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (args: { workspaceId: string; channel: string; amount: number; reason?: string }) => {
+    mutationFn: async (args: { workspaceId: string; channel: string; amount: number; reason?: string | undefined }) => {
       const { data, error } = await supabase.functions.invoke("admin-wallet-adjust", { body: args });
       if (error) throw error;
       return data;

@@ -25,7 +25,7 @@ type ApiKey = {
   created_at: string;
 };
 
-interface Props { workspaceId?: string | null }
+interface Props { workspaceId?: string | null | undefined }
 
 async function sha256Hex(input: string) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(input));
@@ -103,7 +103,7 @@ export default function ApiKeysTab({ workspaceId }: Props) {
       .from("workspace_api_keys")
       .update({ revoked_at: new Date().toISOString() })
       .eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Key revoked");
     load();
   };

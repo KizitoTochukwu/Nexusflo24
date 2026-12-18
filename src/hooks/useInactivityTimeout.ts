@@ -1,5 +1,5 @@
 import { useEffect, useRef, useCallback, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 
 const TIMEOUT_MS = 60 * 60 * 1000; // 60 minutes
 const WARNING_MS = 55 * 60 * 1000; // 55 minutes

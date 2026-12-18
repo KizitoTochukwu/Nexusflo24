@@ -32,8 +32,8 @@ interface UnifiedThread {
   subtitle: string;
   lastMessage: string;
   lastMessageAt: string;
-  badge?: number;
-  contactId?: string | null;
+  badge?: number | undefined;
+  contactId?: string | null | undefined;
 }
 
 export default function DashboardMessages() {
@@ -179,10 +179,10 @@ export default function DashboardMessages() {
         const payload: Record<string, unknown> = { workspaceId, to: selectedThread.identifier };
 
         if (templateMode) {
-          payload.template = { name: templateName, language: templateLang };
-          payload.body = ""; // body is optional for templates
+          payload["template"] = { name: templateName, language: templateLang };
+          payload["body"] = ""; // body is optional for templates
         } else {
-          payload.body = reply.trim();
+          payload["body"] = reply.trim();
         }
 
         const resp = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/whatsapp-send`, {

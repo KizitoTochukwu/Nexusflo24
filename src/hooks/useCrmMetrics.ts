@@ -56,7 +56,7 @@ export type CrmMetricSnapshot = {
   click_rate: number | null;
 };
 
-export function useCrmMetrics(workspaceId?: string, days = 30) {
+export function useCrmMetrics(workspaceId?: string | undefined, days = 30) {
   return useQuery({
     queryKey: ["crm-metrics", workspaceId, days],
     queryFn: async (): Promise<CrmMetricSnapshot> => {

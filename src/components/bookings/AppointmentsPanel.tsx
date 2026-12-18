@@ -13,7 +13,7 @@ interface Props {
   bookings: Booking[];
   pages: BookingPage[];
   workspaceId: string;
-  defaultView?: ViewMode;
+  defaultView?: ViewMode | undefined;
   onUpdateStatus: (id: string, status: string) => void;
 }
 

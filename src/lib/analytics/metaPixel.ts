@@ -9,14 +9,14 @@
 
 declare global {
   interface Window {
-    fbq?: (...args: any[]) => void;
+    fbq?: ((...args: any[]) => void) | undefined;
   }
 }
 
 const isAvailable = () => typeof window !== "undefined" && typeof window.fbq === "function";
 
 /** Fire a standard or custom Meta Pixel `track` event (optionally with an eventID for dedup). */
-export const fbqTrack = (event: string, params?: Record<string, any>, eventId?: string) => {
+export const fbqTrack = (event: string, params?: Record<string, any> | undefined, eventId?: string) => {
   if (!isAvailable()) return;
   try {
     if (eventId) window.fbq!("track", event, params, { eventID: eventId });

@@ -70,12 +70,12 @@ const eq = (a: unknown, b: unknown) =>
   String(a ?? "").trim().toLowerCase() === String(b ?? "").trim().toLowerCase();
 
 function recordTagList(record: Record<string, any> | null | undefined): string[] {
-  const tags = record?.tags;
+  const tags = record?.["tags"];
   return Array.isArray(tags) ? tags.map((t) => String(t).toLowerCase()) : [];
 }
 
 function recordOwnerIds(record: Record<string, any> | null | undefined): string[] {
-  return [record?.assigned_owner_id, record?.owner_user_id, record?.user_id]
+  return [record?.["assigned_owner_id"], record?.["owner_user_id"], record?.["user_id"]]
     .filter(Boolean)
     .map((v) => String(v));
 }
@@ -123,7 +123,7 @@ export function matchTriggerScope(params: {
     const wanted = scopeValueId(want);
 
     if (key === "threshold") {
-      const score = event.score ?? record?.score;
+      const score = event["score"] ?? record?.["score"];
       if (score === undefined || score === null || Number(score) < Number(wanted)) {
         return { matched: false, failedKey: key, reason: `Score ${score ?? "unknown"} is below ${wanted}` };
       }
@@ -142,8 +142,8 @@ export function matchTriggerScope(params: {
         continue;
       }
       if (key === "lead_source") {
-        if (!eq(record?.source, wanted) && !eq(record?.source, scopeValueLabel(want))) {
-          return { matched: false, failedKey: key, reason: `Source is ${record?.source ?? "unset"}` };
+        if (!eq(record?.["source"], wanted) && !eq(record?.["source"], scopeValueLabel(want))) {
+          return { matched: false, failedKey: key, reason: `Source is ${record?.["source"] ?? "unset"}` };
         }
         continue;
       }
@@ -261,7 +261,7 @@ export function evaluateFilterGroups(
     const evaluated = usable.map((c) => ({ c, ok: compare(record, c) }));
     const passed = combinator === "OR" ? evaluated.some((e) => e.ok) : evaluated.every((e) => e.ok);
     if (!passed) {
-      const failed = (evaluated.find((e) => !e.ok) || evaluated[0]).c;
+      const failed = (evaluated.find((e) => !e.ok) || evaluated[0])!.c;
       return {
         passed: false,
         failed,
@@ -314,7 +314,7 @@ export function canReEnrol(
     case "on_status_change":
       return true;
     case "after_wait": {
-      const waitMs = Number(config?.wait_amount || 0) * (UNIT_MS[String(config?.wait_unit || "hours")] ?? UNIT_MS.hours);
+      const waitMs = Number(config?.wait_amount || 0) * (UNIT_MS[String(config?.wait_unit || "hours")] ?? UNIT_MS["hours"])!;
       const started = last.started_at ? new Date(last.started_at).getTime() : 0;
       return Date.now() - started >= waitMs;
     }

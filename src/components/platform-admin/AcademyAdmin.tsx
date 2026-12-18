@@ -32,13 +32,13 @@ export function textToModules(text: string): Module[] {
     if (line.startsWith("##")) { mods.push({ title: line.replace(/^#+\s*/, ""), lessons: [] }); continue; }
     if (!mods.length) mods.push({ title: "Module 1", lessons: [] });
     const [title, duration = "", videoUrl = ""] = line.split("|").map((s) => s.trim());
-    mods[mods.length - 1].lessons.push({ title, duration, ...(videoUrl ? { videoUrl } : {}) });
+    mods[mods.length - 1]!.lessons.push({ title: title!, duration, ...(videoUrl ? { videoUrl } : {}) });
   }
   return mods;
 }
 
 type Draft = {
-  id?: string; slug: string; title: string; category: string; duration: string; premium: boolean;
+  id?: string | undefined; slug: string; title: string; category: string; duration: string; premium: boolean | undefined;
   price: string; currency: string; image: string; tagline: string; description: string;
   outcomes: string; audience: string; instructor_name: string; instructor_title: string;
   modulesText: string; published: boolean; position: number;
@@ -171,8 +171,8 @@ export function AcademyCoursesAdmin() {
                     <input type="file" accept="image/*" className="hidden" disabled={uploading} onChange={async (e) => {
                       const file = e.target.files?.[0]; e.target.value = "";
                       if (!file) return;
-                      if (!file.type.startsWith("image/")) return toast.error("Please choose an image file");
-                      if (file.size > 5 * 1024 * 1024) return toast.error("Image must be under 5MB");
+                      if (!file.type.startsWith("image/")) { toast.error("Please choose an image file"); return; }
+                      if (file.size > 5 * 1024 * 1024) { toast.error("Image must be under 5MB"); return; }
                       setUploading(true);
                       try {
                         const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";

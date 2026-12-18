@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, Legend,
@@ -72,7 +72,7 @@ export default function AdsOverview() {
     [accounts],
   );
   const currencies = useMemo(
-    () => Array.from(new Set(filtered.map((r) => accountCurrency[r.ad_account_id] ?? "GBP"))),
+    () => Array.from(new Set(filtered.map((r) => accountCurrency[r.ad_account_id!] ?? "GBP"))),
     [filtered, accountCurrency],
   );
   const mixedCurrency = currencies.length > 1;
@@ -239,17 +239,17 @@ export default function AdsOverview() {
       {/* KPIs */}
       {isLoading ? <CardSkeletonGrid count={8} /> : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <KpiCard label="Ad spend" icon={Banknote} value={money(totals.spend)} hint={METRIC_TOOLTIPS.spend} change={pctChange(totals.spend, prevTotals.spend)} />
-          <KpiCard label="Impressions" icon={Eye} value={formatNumber(totals.impressions)} hint={METRIC_TOOLTIPS.impressions} change={pctChange(totals.impressions, prevTotals.impressions)} />
-          <KpiCard label="Clicks" icon={MousePointerClick} value={formatNumber(totals.clicks)} hint={METRIC_TOOLTIPS.clicks} change={pctChange(totals.clicks, prevTotals.clicks)} />
-          <KpiCard label="CTR" icon={Percent} value={formatPct(totals.ctr)} hint={METRIC_TOOLTIPS.ctr} change={pctChange(totals.ctr, prevTotals.ctr)} />
-          <KpiCard label="Leads" icon={Users} value={formatNumber(totals.leads)} hint={METRIC_TOOLTIPS.leads} change={pctChange(totals.leads, prevTotals.leads)} />
-          <KpiCard label="Cost per lead" icon={Coins} value={money(totals.cpl)} hint={METRIC_TOOLTIPS.cpl} change={pctChange(totals.cpl, prevTotals.cpl)} invertChange />
-          <KpiCard label="Qualified leads" icon={BadgeCheck} value={formatNumber(totals.qualifiedLeads)} hint={METRIC_TOOLTIPS.qualifiedLeads} change={pctChange(totals.qualifiedLeads, prevTotals.qualifiedLeads)} />
-          <KpiCard label="Cost per qualified lead" icon={Target} value={money(totals.cpql)} hint={METRIC_TOOLTIPS.cpql} change={pctChange(totals.cpql, prevTotals.cpql)} invertChange />
-          <KpiCard label="Booked appointments" icon={CalendarCheck} value={formatNumber(totals.appointments)} hint={METRIC_TOOLTIPS.appointments} change={pctChange(totals.appointments, prevTotals.appointments)} />
-          <KpiCard label="Revenue attributed" icon={TrendingUp} value={money(totals.revenue)} hint={METRIC_TOOLTIPS.revenue} change={pctChange(totals.revenue, prevTotals.revenue)} />
-          <KpiCard label="ROAS" icon={Gauge} value={`${totals.roas.toFixed(2)}x`} hint={METRIC_TOOLTIPS.roas} change={pctChange(totals.roas, prevTotals.roas)} />
+          <KpiCard label="Ad spend" icon={Banknote} value={money(totals.spend)} hint={METRIC_TOOLTIPS["spend"]} change={pctChange(totals.spend, prevTotals.spend)} />
+          <KpiCard label="Impressions" icon={Eye} value={formatNumber(totals.impressions)} hint={METRIC_TOOLTIPS["impressions"]} change={pctChange(totals.impressions, prevTotals.impressions)} />
+          <KpiCard label="Clicks" icon={MousePointerClick} value={formatNumber(totals.clicks)} hint={METRIC_TOOLTIPS["clicks"]} change={pctChange(totals.clicks, prevTotals.clicks)} />
+          <KpiCard label="CTR" icon={Percent} value={formatPct(totals.ctr)} hint={METRIC_TOOLTIPS["ctr"]} change={pctChange(totals.ctr, prevTotals.ctr)} />
+          <KpiCard label="Leads" icon={Users} value={formatNumber(totals.leads)} hint={METRIC_TOOLTIPS["leads"]} change={pctChange(totals.leads, prevTotals.leads)} />
+          <KpiCard label="Cost per lead" icon={Coins} value={money(totals.cpl)} hint={METRIC_TOOLTIPS["cpl"]} change={pctChange(totals.cpl, prevTotals.cpl)} invertChange />
+          <KpiCard label="Qualified leads" icon={BadgeCheck} value={formatNumber(totals.qualifiedLeads)} hint={METRIC_TOOLTIPS["qualifiedLeads"]} change={pctChange(totals.qualifiedLeads, prevTotals.qualifiedLeads)} />
+          <KpiCard label="Cost per qualified lead" icon={Target} value={money(totals.cpql)} hint={METRIC_TOOLTIPS["cpql"]} change={pctChange(totals.cpql, prevTotals.cpql)} invertChange />
+          <KpiCard label="Booked appointments" icon={CalendarCheck} value={formatNumber(totals.appointments)} hint={METRIC_TOOLTIPS["appointments"]} change={pctChange(totals.appointments, prevTotals.appointments)} />
+          <KpiCard label="Revenue attributed" icon={TrendingUp} value={money(totals.revenue)} hint={METRIC_TOOLTIPS["revenue"]} change={pctChange(totals.revenue, prevTotals.revenue)} />
+          <KpiCard label="ROAS" icon={Gauge} value={`${totals.roas.toFixed(2)}x`} hint={METRIC_TOOLTIPS["roas"]} change={pctChange(totals.roas, prevTotals.roas)} />
           <KpiCard label="Won deals" icon={BadgeCheck} value={formatNumber(totals.wonDeals)} change={pctChange(totals.wonDeals, prevTotals.wonDeals)} />
         </div>
       )}
@@ -311,7 +311,7 @@ export default function AdsOverview() {
         </CardHeader>
         <CardContent className="space-y-3">
           {funnel.map((step, i) => {
-            const prev = i === 0 ? null : funnel[i - 1].value;
+            const prev = i === 0 ? null : funnel[i - 1]!.value;
             const rate = prev ? (prev > 0 ? (step.value / prev) * 100 : 0) : null;
             return (
               <div key={step.label} className="space-y-1">

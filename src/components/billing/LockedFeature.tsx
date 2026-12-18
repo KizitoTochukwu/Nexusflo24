@@ -7,7 +7,7 @@ import { usePlanGating } from "@/hooks/usePlanGating";
 interface LockedFeatureProps {
   locked: boolean;
   featureName: string;
-  requiredPlan?: PlanTier;
+  requiredPlan?: PlanTier | undefined;
   children: ReactNode;
 }
 

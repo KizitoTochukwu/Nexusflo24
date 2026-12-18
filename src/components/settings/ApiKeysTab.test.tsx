@@ -10,7 +10,7 @@ vi.mock("@/integrations/supabase/client", () => ({
     const builder = {
       select: () => removing ? Promise.resolve({ data: ids.map(id => ({ id })), error: null }) : builder,
       eq: (...args: unknown[]) => { if (removing) mocks.filters.push(args); return builder; },
-      order: () => Promise.resolve({ data: mocks.rows.filter(row => !mocks.deletedIds.includes(String(row.id))), error: null }),
+      order: () => Promise.resolve({ data: mocks.rows.filter(row => !mocks.deletedIds.includes(String(row["id"]))), error: null }),
       delete: () => { removing = true; return builder; },
       not: (...args: unknown[]) => { mocks.filters.push(args); return builder; },
       in: (_field: string, values: string[]) => { ids = values; mocks.deletedIds.push(...values); return builder; },

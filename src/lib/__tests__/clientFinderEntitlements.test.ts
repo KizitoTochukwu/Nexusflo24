@@ -33,7 +33,7 @@ export function decide(
   if (!ent) return { allowed: false, code: "unknown" };
   if (ent.suspended) return { allowed: false, code: "suspended" };
   if (ent.enabled === false) return { allowed: false, code: "disabled" };
-  const limit = Number(ent.limits[LIMIT_FOR[usageKey]] ?? 0);
+  const limit = Number(ent.limits[LIMIT_FOR[usageKey]!] ?? 0);
   const used = Number(ent.usage[usageKey] ?? 0);
   if (used + needed > limit) return { allowed: false, code: "limit_reached" };
   return { allowed: true };

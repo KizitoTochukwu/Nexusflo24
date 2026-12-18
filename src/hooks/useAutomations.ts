@@ -18,28 +18,28 @@ export type Automation = {
   created_at: string;
   updated_at: string;
   // Enrollment/trigger structure (mirrors workflows) — all optional/back-compat
-  enrollment_object_type?: string | null;
-  enrollment_method?: string | null;
-  trigger_source?: string | null;
-  trigger_event?: string | null;
-  filter_groups?: unknown[] | null;
-  reenrollment_config?: { mode?: string; wait_amount?: number; wait_unit?: string } | null;
-  deduplication_key?: string | null;
-  trigger_summary?: string | null;
-  last_tested_at?: string | null;
-  folder_id?: string | null;
+  enrollment_object_type?: string | null | undefined;
+  enrollment_method?: string | null | undefined;
+  trigger_source?: string | null | undefined;
+  trigger_event?: string | null | undefined;
+  filter_groups?: unknown[] | null | undefined;
+  reenrollment_config?: { mode?: string | undefined; wait_amount?: number | undefined; wait_unit?: string | undefined } | null | undefined;
+  deduplication_key?: string | null | undefined;
+  trigger_summary?: string | null | undefined;
+  last_tested_at?: string | null | undefined;
+  folder_id?: string | null | undefined;
 };
 
 export type AutomationEnrollmentPatch = {
-  enrollment_object_type?: string | null;
-  enrollment_method?: string | null;
-  trigger_source?: string | null;
-  trigger_event?: string | null;
-  trigger_config?: Record<string, unknown>;
-  filter_groups?: unknown[];
-  reenrollment_config?: { mode?: string; wait_amount?: number; wait_unit?: string };
-  deduplication_key?: string | null;
-  trigger_summary?: string | null;
+  enrollment_object_type?: string | null | undefined;
+  enrollment_method?: string | null | undefined;
+  trigger_source?: string | null | undefined;
+  trigger_event?: string | null | undefined;
+  trigger_config?: Record<string, unknown> | undefined;
+  filter_groups?: unknown[] | undefined;
+  reenrollment_config?: { mode?: string | undefined; wait_amount?: number | undefined; wait_unit?: string | undefined } | undefined;
+  deduplication_key?: string | null | undefined;
+  trigger_summary?: string | null | undefined;
 };
 
 export type AutomationStep = {
@@ -96,19 +96,19 @@ export type ConditionOption = {
   value: string;
   label: string;
   input: ConditionInputType;
-  placeholder?: string;
+  placeholder?: string | undefined;
   /** Operators offered for this condition. First one is the default. */
   operators: ConditionOperator[];
   /** If true, the UI exposes the "in the last X days" time window selector. */
-  timeWindow?: boolean;
+  timeWindow?: boolean | undefined;
   /** Suggested follow-up actions (curated mappings) shown as one-click chips. */
-  suggestedActions?: { action: string; label: string; defaults?: Record<string, unknown> }[];
+  suggestedActions?: { action: string; label: string; defaults?: Record<string, unknown> | undefined }[] | undefined;
   /** For `select` inputs — which workspace list to offer. */
-  optionsSource?: ConditionOptionsSource;
+  optionsSource?: ConditionOptionsSource | undefined;
   /** Static choices for `select` inputs that don't come from workspace data. */
-  choices?: string[];
+  choices?: string[] | undefined;
   /** Short helper shown under the row. */
-  hint?: string;
+  hint?: string | undefined;
 };
 
 const OPERATOR_LABELS: Record<ConditionOperator, string> = {
@@ -447,13 +447,13 @@ export const REPLY_STATUS_OPTIONS = [
 
 export type ConditionRow = {
   condition: string;
-  operator?: ConditionOperator;
-  value?: string;
-  value_to?: string;
-  time_window_days?: number;
-  reply_check?: string;
+  operator?: ConditionOperator | undefined;
+  value?: string | undefined;
+  value_to?: string | undefined;
+  time_window_days?: number | undefined;
+  reply_check?: string | undefined;
   /** Field key for the "Contact field" condition. */
-  field?: string;
+  field?: string | undefined;
 };
 
 export type ConditionLogic = "AND" | "OR";
@@ -477,7 +477,7 @@ export function isConditionRowComplete(row: ConditionRow | undefined): boolean {
   if (!opt) return false;
   if (opt.input === "field" && !row.field) return false;
   const op = row.operator || opt.operators[0];
-  if (OPERATORS_WITHOUT_VALUE.includes(op)) return true;
+  if (OPERATORS_WITHOUT_VALUE.includes(op!)) return true;
   if (opt.input === "none") return true;
   if (!String(row.value ?? "").trim()) return false;
   if (op === "between" && !String(row.value_to ?? "").trim()) return false;
@@ -486,17 +486,17 @@ export function isConditionRowComplete(row: ConditionRow | undefined): boolean {
 
 export function conditionRowsFromConfig(config: Record<string, any> | undefined): ConditionRow[] {
   const cfg = config ?? {};
-  const rows = Array.isArray(cfg.conditions) ? (cfg.conditions as ConditionRow[]) : [];
+  const rows = Array.isArray(cfg["conditions"]) ? (cfg["conditions"] as ConditionRow[]) : [];
   if (rows.length) return rows.filter(Boolean);
-  if (cfg.condition) {
+  if (cfg["condition"]) {
     return [{
-      condition: cfg.condition,
-      operator: cfg.operator,
-      value: cfg.value ?? "",
-      value_to: cfg.value_to ?? "",
-      time_window_days: cfg.time_window_days,
-      reply_check: cfg.reply_check,
-      field: cfg.field,
+      condition: cfg["condition"],
+      operator: cfg["operator"],
+      value: cfg["value"] ?? "",
+      value_to: cfg["value_to"] ?? "",
+      time_window_days: cfg["time_window_days"],
+      reply_check: cfg["reply_check"],
+      field: cfg["field"],
     }];
   }
   return [];
@@ -504,7 +504,7 @@ export function conditionRowsFromConfig(config: Record<string, any> | undefined)
 
 /** Returns the 1-based step numbers of condition steps that are not usable yet. */
 export function findIncompleteConditionSteps(
-  steps: { step_type: string; config?: Record<string, any> }[] | undefined,
+  steps: { step_type: string; config?: Record<string, any> | undefined }[] | undefined,
 ): { index: number; stepNumber: number; reason: string }[] {
   const out: { index: number; stepNumber: number; reason: string }[] = [];
   let n = 0;
@@ -547,7 +547,7 @@ export function phraseCondition(row: ConditionRow): string {
   };
   if (eventMap[row.condition]) {
     const base = eventMap[row.condition];
-    if (op === "not_happened") return `${base.replace(/^(\w+)/, "$1 Not").replace("Visited Not", "Did Not Visit").replace("Email Not Opened", "Email Not Opened")}${tw}`;
+    if (op === "not_happened") return `${base!.replace(/^(\w+)/, "$1 Not").replace("Visited Not", "Did Not Visit").replace("Email Not Opened", "Email Not Opened")}${tw}`;
     return `${base}${tw}`;
   }
 
@@ -608,7 +608,7 @@ export function phraseCondition(row: ConditionRow): string {
 export function phraseConditionGroup(rows: ConditionRow[], logic: ConditionLogic = "AND"): string {
   const parts = (rows || []).filter((r) => r?.condition).map(phraseCondition);
   if (parts.length === 0) return "No condition set";
-  if (parts.length === 1) return parts[0];
+  if (parts.length === 1) return parts[0]!;
   return parts.join(` ${logic} `);
 }
 
@@ -748,7 +748,7 @@ export function useCreateAutomation() {
   const qc = useQueryClient();
   const { user } = useAuth();
   return useMutation({
-    mutationFn: async (input: { workspace_id: string; name: string; description?: string; trigger_type: string; trigger_config?: Record<string, unknown>; exit_criteria?: unknown[]; steps: { step_type: string; config: Record<string, unknown> }[] } & AutomationEnrollmentPatch) => {
+    mutationFn: async (input: { workspace_id: string; name: string; description?: string | undefined; trigger_type: string; trigger_config?: Record<string, unknown> | undefined; exit_criteria?: unknown[] | undefined; steps: { step_type: string; config: Record<string, unknown> }[] } & AutomationEnrollmentPatch) => {
       const { steps, ...automationData } = input;
       const { data, error } = await supabase
         .from("automations")
@@ -780,7 +780,7 @@ export function useCreateAutomation() {
 export function useUpdateAutomation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, steps, workspace_id, ...updates }: Partial<Automation> & { id: string; steps?: { step_type: string; config: Record<string, unknown> }[]; workspace_id: string; exit_criteria?: unknown[] }) => {
+    mutationFn: async ({ id, steps, workspace_id, ...updates }: Partial<Automation> & { id: string; steps?: { step_type: string; config: Record<string, unknown> }[]; workspace_id: string; exit_criteria?: unknown[] | undefined }) => {
       const { data, error } = await supabase
         .from("automations")
         .update(updates as any)

@@ -16,7 +16,7 @@ import { useQueryClient } from "@tanstack/react-query";
 
 type Entity = "contacts" | "companies" | "crm_deals";
 
-const FIELDS: Record<Entity, { key: string; label: string; required?: boolean }[]> = {
+const FIELDS: Record<Entity, { key: string; label: string; required?: boolean | undefined }[]> = {
   contacts: [
     { key: "full_name", label: "Full name" },
     { key: "first_name", label: "First name" },
@@ -112,9 +112,9 @@ const DashboardImportExport = () => {
     const parsed = parseCsv(text);
     if (parsed.length < 2) { toast.error("That CSV has no data rows."); return; }
     const [hdrs, ...body] = parsed;
-    setHeaders(hdrs);
+    setHeaders(hdrs!);
     setRows(body.slice(0, 5000));
-    setMapping(autoMap(hdrs));
+    setMapping(autoMap(hdrs!));
     setResult(null);
   };
 

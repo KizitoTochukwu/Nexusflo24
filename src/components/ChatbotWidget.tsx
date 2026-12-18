@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 import { MessageCircle, X, Send, Zap, Loader2, UserPlus, PhoneCall } from "lucide-react";
 
 const AUTO_OPEN_KEY = "nexus_ai_auto_opened";
@@ -34,8 +34,8 @@ async function streamChat({
   onError,
 }: {
   messages: Message[];
-  capturedLead?: { name: string; email: string; intent?: string } | null;
-  workspaceId?: string | null;
+  capturedLead?: { name: string; email: string; intent?: string | undefined } | null | undefined;
+  workspaceId?: string | null | undefined;
   onDelta: (text: string) => void;
   onDone: () => void;
   onError: (err: string) => void;
@@ -235,7 +235,7 @@ const ChatbotWidget = () => {
       // Check for lead capture tag
       const match = assistantSoFar.match(LEAD_TAG_RE);
       if (match && !leadCaptured) {
-        pendingLead = { name: match[1], email: match[2] };
+        pendingLead = { name: match[1]!, email: match[2]! };
       }
 
       if (HANDOFF_TAG_RE.test(assistantSoFar) && !handoffTriggered) {

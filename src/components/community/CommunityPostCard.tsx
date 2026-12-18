@@ -17,7 +17,7 @@ export default function CommunityPostCard({
   workspaceId: string;
   liked: boolean;
   canModerate: boolean;
-  userId?: string;
+  userId?: string | undefined;
 }) {
   const [openComments, setOpenComments] = useState(false);
   const [comment, setComment] = useState("");

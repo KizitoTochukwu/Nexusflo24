@@ -66,7 +66,7 @@ export function useMyEntitlements(enabled = true) {
 }
 
 /** Does the signed-in user hold an active grant for this resource? */
-export function useHasEntitlement(kind: EntitlementKind, resourceRef?: string | null, enabled = true) {
+export function useHasEntitlement(kind: EntitlementKind, resourceRef?: string | null | undefined, enabled = true) {
   return useQuery({
     queryKey: ["has-entitlement", kind, resourceRef],
     enabled: enabled && !!resourceRef,
@@ -121,9 +121,9 @@ export function useGrantEntitlement(storeId?: string) {
       email: string;
       kind: EntitlementKind;
       resource_ref: string;
-      resource_label?: string | null;
-      product_id?: string | null;
-      expires_at?: string | null;
+      resource_label?: string | null | undefined;
+      product_id?: string | null | undefined;
+      expires_at?: string | null | undefined;
     }) => {
       const email = input.email.trim().toLowerCase();
       const { data: existing } = await db
@@ -172,7 +172,7 @@ export function useGrantEntitlement(storeId?: string) {
 export function useSetEntitlementStatus(storeId?: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, status, reason }: { id: string; status: "active" | "revoked"; reason?: string }) => {
+    mutationFn: async ({ id, status, reason }: { id: string; status: "active" | "revoked"; reason?: string | undefined }) => {
       const { error } = await db
         .from("shop_entitlements")
         .update(

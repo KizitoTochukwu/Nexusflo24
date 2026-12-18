@@ -2,7 +2,7 @@ import Layout from "@/components/layout/Layout";
 import Seo from "@/components/seo/Seo";
 import PricingFaq from "@/components/pricing/PricingFaq";
 import PricingCtaBanner from "@/components/pricing/PricingCtaBanner";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
@@ -37,8 +37,8 @@ interface PricingTier {
   subtitle: string;
   featureGroups: PlanFeatureGroup[];
   highlight: boolean;
-  badge?: string;
-  trialNote?: string;
+  badge?: string | undefined;
+  trialNote?: string | undefined;
 }
 
 const tiers: PricingTier[] = [
@@ -119,9 +119,9 @@ const comparisonFeatures = [
   { name: "Email", starter: "✓", plus: "✓", pro: "✓", enterprise: "✓" },
   { name: "WhatsApp", starter: "✓", plus: "✓", pro: "✓", enterprise: "✓" },
   { name: "SMS", starter: "—", plus: "✓", pro: "✓", enterprise: "✓" },
-  { name: "Wallet: email credits/mo", starter: fmtCredits(PLAN_CREDITS.starter.email), plus: fmtCredits(PLAN_CREDITS.plus.email), pro: fmtCredits(PLAN_CREDITS.pro.email), enterprise: fmtCredits(PLAN_CREDITS.enterprise.email) },
-  { name: "Wallet: WhatsApp credits/mo", starter: fmtCredits(PLAN_CREDITS.starter.whatsapp), plus: fmtCredits(PLAN_CREDITS.plus.whatsapp), pro: fmtCredits(PLAN_CREDITS.pro.whatsapp), enterprise: fmtCredits(PLAN_CREDITS.enterprise.whatsapp) },
-  { name: "Wallet: SMS credits/mo", starter: fmtCredits(PLAN_CREDITS.starter.sms), plus: fmtCredits(PLAN_CREDITS.plus.sms), pro: fmtCredits(PLAN_CREDITS.pro.sms), enterprise: fmtCredits(PLAN_CREDITS.enterprise.sms) },
+  { name: "Wallet: email credits/mo", starter: fmtCredits(PLAN_CREDITS["starter"]!.email), plus: fmtCredits(PLAN_CREDITS["plus"]!.email), pro: fmtCredits(PLAN_CREDITS["pro"]!.email), enterprise: fmtCredits(PLAN_CREDITS["enterprise"]!.email) },
+  { name: "Wallet: WhatsApp credits/mo", starter: fmtCredits(PLAN_CREDITS["starter"]!.whatsapp), plus: fmtCredits(PLAN_CREDITS["plus"]!.whatsapp), pro: fmtCredits(PLAN_CREDITS["pro"]!.whatsapp), enterprise: fmtCredits(PLAN_CREDITS["enterprise"]!.whatsapp) },
+  { name: "Wallet: SMS credits/mo", starter: fmtCredits(PLAN_CREDITS["starter"]!.sms), plus: fmtCredits(PLAN_CREDITS["plus"]!.sms), pro: fmtCredits(PLAN_CREDITS["pro"]!.sms), enterprise: fmtCredits(PLAN_CREDITS["enterprise"]!.sms) },
   { name: "Wallet top-ups", starter: "✓", plus: "✓", pro: "✓", enterprise: "Custom" },
   { name: "Analytics", starter: "Core", plus: "Campaign & funnel", pro: "Advanced", enterprise: "Advanced + multi-client" },
   { name: "Seats", starter: "1", plus: "3", pro: "10", enterprise: "50" },

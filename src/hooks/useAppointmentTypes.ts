@@ -10,7 +10,7 @@ export type BookingQuestion = {
   label: string;
   type: "text" | "textarea" | "select" | "phone" | "email" | "checkbox";
   required: boolean;
-  options?: string[];
+  options?: string[] | undefined;
 };
 
 export type ReminderStep = {

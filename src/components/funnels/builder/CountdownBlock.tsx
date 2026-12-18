@@ -1,28 +1,28 @@
 import { useEffect, useMemo, useState } from "react";
 
 interface CountdownProps {
-  targetDate?: string; // datetime-local "YYYY-MM-DDTHH:mm" — interpreted in `timezone`
-  timezone?: string;   // IANA tz, "viewer-local", or "" (treat as viewer-local)
-  expiredText?: string;
-  showLabels?: boolean;
-  showDateTime?: boolean;
-  showTimezone?: boolean;
-  dateLabel?: string;
-  timeLabel?: string;
-  introText?: string;
-  align?: "left" | "center" | "right";
+  targetDate?: string | undefined; // datetime-local "YYYY-MM-DDTHH:mm" — interpreted in `timezone`
+  timezone?: string | undefined; // IANA tz, "viewer-local", or "" (treat as viewer-local)
+  expiredText?: string | undefined;
+  showLabels?: boolean | undefined;
+  showDateTime?: boolean | undefined;
+  showTimezone?: boolean | undefined;
+  dateLabel?: string | undefined;
+  timeLabel?: string | undefined;
+  introText?: string | undefined;
+  align?: "left" | "center" | "right" | undefined;
   // styling
-  numberColor?: string;
-  labelColor?: string;
-  introColor?: string;
-  pillBg?: string;
-  pillBorderColor?: string;
-  pillBorderWidth?: number;
-  pillBorderRadius?: number;
-  numberSize?: number;
-  labelSize?: number;
-  introSize?: number;
-  gap?: number;
+  numberColor?: string | undefined;
+  labelColor?: string | undefined;
+  introColor?: string | undefined;
+  pillBg?: string | undefined;
+  pillBorderColor?: string | undefined;
+  pillBorderWidth?: number | undefined;
+  pillBorderRadius?: number | undefined;
+  numberSize?: number | undefined;
+  labelSize?: number | undefined;
+  introSize?: number | undefined;
+  gap?: number | undefined;
 }
 
 function pad(n: number) {
@@ -48,7 +48,7 @@ function wallClockInTzToUtcMs(local: string, tz: string): number {
   // Parse pieces from the datetime-local string.
   const m = local.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
   if (!m) return new Date(local).getTime();
-  const [, y, mo, d, h, mi] = m.map(Number) as unknown as number[];
+  const [, y, mo, d, h, mi] = m.map(Number) as unknown as [number, number, number, number, number, number];
   // Start by assuming the wall clock is UTC, then correct using the tz offset.
   const utcGuess = Date.UTC(y, (mo as number) - 1, d, h, mi, 0);
   const tzWall = getTzWallClock(utcGuess, tz);
@@ -82,13 +82,13 @@ function getTzWallClock(utcMs: number, tz: string) {
   const map: Record<string, string> = {};
   for (const p of parts) if (p.type !== "literal") map[p.type] = p.value;
   return {
-    year: Number(map.year),
-    month: Number(map.month),
-    day: Number(map.day),
+    year: Number(map["year"]),
+    month: Number(map["month"]),
+    day: Number(map["day"]),
     // Intl can return "24" for midnight in some locales — normalize.
-    hour: Number(map.hour) % 24,
-    minute: Number(map.minute),
-    second: Number(map.second),
+    hour: Number(map["hour"]) % 24,
+    minute: Number(map["minute"]),
+    second: Number(map["second"]),
   };
 }
 
@@ -271,27 +271,27 @@ export default function CountdownBlock(props: CountdownProps) {
 
 export function getCountdownPropsFromBlock(p: Record<string, unknown>): CountdownProps {
   return {
-    targetDate: p.targetDate as string | undefined,
-    timezone: (p.timezone as string) || "viewer-local",
-    expiredText: p.expiredText as string | undefined,
-    showLabels: p.showLabels !== false,
-    showDateTime: p.showDateTime !== false,
-    showTimezone: p.showTimezone !== false,
-    dateLabel: p.dateLabel as string | undefined,
-    timeLabel: p.timeLabel as string | undefined,
-    introText: p.introText as string | undefined,
-    align: (p.align as CountdownProps["align"]) || "center",
-    numberColor: (p.numberColor as string) || "#D4AF37",
-    labelColor: (p.labelColor as string) || "#94a3b8",
-    introColor: (p.introColor as string) || "#94a3b8",
-    pillBg: (p.pillBg as string) || "rgba(255,255,255,0.04)",
-    pillBorderColor: (p.pillBorderColor as string) || "rgba(255,255,255,0.08)",
-    pillBorderWidth: Number(p.pillBorderWidth ?? 1),
-    pillBorderRadius: Number(p.pillBorderRadius ?? 12),
-    numberSize: Number(p.numberSize ?? 32),
-    labelSize: Number(p.labelSize ?? 11),
-    introSize: Number(p.introSize ?? 12),
-    gap: Number(p.gap ?? 12),
+    targetDate: p["targetDate"] as string | undefined,
+    timezone: (p["timezone"] as string) || "viewer-local",
+    expiredText: p["expiredText"] as string | undefined,
+    showLabels: p["showLabels"] !== false,
+    showDateTime: p["showDateTime"] !== false,
+    showTimezone: p["showTimezone"] !== false,
+    dateLabel: p["dateLabel"] as string | undefined,
+    timeLabel: p["timeLabel"] as string | undefined,
+    introText: p["introText"] as string | undefined,
+    align: (p["align"] as CountdownProps["align"]) || "center",
+    numberColor: (p["numberColor"] as string) || "#D4AF37",
+    labelColor: (p["labelColor"] as string) || "#94a3b8",
+    introColor: (p["introColor"] as string) || "#94a3b8",
+    pillBg: (p["pillBg"] as string) || "rgba(255,255,255,0.04)",
+    pillBorderColor: (p["pillBorderColor"] as string) || "rgba(255,255,255,0.08)",
+    pillBorderWidth: Number(p["pillBorderWidth"] ?? 1),
+    pillBorderRadius: Number(p["pillBorderRadius"] ?? 12),
+    numberSize: Number(p["numberSize"] ?? 32),
+    labelSize: Number(p["labelSize"] ?? 11),
+    introSize: Number(p["introSize"] ?? 12),
+    gap: Number(p["gap"] ?? 12),
   };
 }
 

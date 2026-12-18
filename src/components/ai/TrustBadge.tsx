@@ -40,8 +40,8 @@ export default function TrustBadge({
   label,
 }: {
   level: TrustLevel;
-  className?: string;
-  label?: string;
+  className?: string | undefined;
+  label?: string | undefined;
 }) {
   const cfg = CONFIG[level];
   const Icon = cfg.icon;

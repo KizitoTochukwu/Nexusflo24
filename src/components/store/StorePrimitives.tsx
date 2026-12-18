@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import {
   ArrowRight, BarChart3, BellRing, CalendarCheck, CreditCard, Database, Feather, FlaskConical,
   Handshake, Headphones, Magnet, Megaphone, MessageCircle, Settings2, ShieldCheck, ShoppingBag,
@@ -13,7 +13,7 @@ const ICONS: Record<string, LucideIcon> = {
   Sparkles, Star, TrendingUp, UserPlus, Workflow, Zap,
 };
 
-export function StoreIcon({ name, className }: { name?: string | null; className?: string }) {
+export function StoreIcon({ name, className }: { name?: string | null | undefined; className?: string | undefined }) {
   const Icon = (name && ICONS[name]) || Sparkles;
   return <Icon className={className} />;
 }
@@ -33,10 +33,10 @@ export function SectionHeading({
   subtitle,
   align = "center",
 }: {
-  eyebrow?: string;
+  eyebrow?: string | undefined;
   title: string;
-  subtitle?: string;
-  align?: "center" | "left";
+  subtitle?: string | undefined;
+  align?: "center" | "left" | undefined;
 }) {
   return (
     <div className={`mb-12 ${align === "center" ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}`}>
@@ -99,7 +99,7 @@ export function StoreCta({
   title: string;
   body: string;
   primary: { label: string; to: string };
-  secondary?: { label: string; to: string };
+  secondary?: { label: string; to: string } | undefined;
 }) {
   return (
     <section className="bg-hero py-16 md:py-20">

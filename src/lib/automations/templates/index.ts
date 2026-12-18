@@ -659,7 +659,7 @@ export const AUTOMATION_TEMPLATE_CATEGORIES: AutomationTemplateCategory[] = [
 export function templateChannels(t: AutomationTemplate): string[] {
   const set = new Set<string>();
   for (const s of t.steps) {
-    const action = (s.config as { action?: string }).action;
+    const action = (s.config as { action?: string | undefined }).action;
     if (action === "send_email") set.add("Email");
     if (action === "send_whatsapp") set.add("WhatsApp");
     if (action === "send_sms") set.add("SMS");

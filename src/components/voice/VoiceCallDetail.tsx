@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { format } from "date-fns";
 import { RefreshCw, Sparkles, Trash2, Play, UserPlus } from "lucide-react";
 import {
@@ -39,8 +39,8 @@ export default function VoiceCallDetail({
   onOpenChange,
 }: {
   call: VoiceCallSession | null;
-  workspaceId?: string;
-  contactName?: string;
+  workspaceId?: string | undefined;
+  contactName?: string | undefined;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {

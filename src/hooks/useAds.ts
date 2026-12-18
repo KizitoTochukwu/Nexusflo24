@@ -59,22 +59,22 @@ export type AdCampaign = {
   external_url: string | null;
   is_demo: boolean;
   last_synced_at: string | null;
-  source?: string;
-  created_by?: string | null;
-  approved_by?: string | null;
-  approved_at?: string | null;
-  launched_at?: string | null;
-  destination_url?: string | null;
-  utm_campaign?: string | null;
-  page_id?: string | null;
-  page_name?: string | null;
-  instagram_actor_id?: string | null;
-  placements?: { facebook_feed?: boolean; instagram_feed?: boolean };
-  targeting?: { countries?: string[]; age_min?: number; age_max?: number };
-  creative?: { headline?: string; primary_text?: string; description?: string; cta?: string; image_path?: string | null; media_type?: "image" | "video"; video_path?: string | null; meta_video_id?: string };
-  effective_status?: string | null;
-  review_feedback?: string | null;
-  last_error?: string | null;
+  source?: string | undefined;
+  created_by?: string | null | undefined;
+  approved_by?: string | null | undefined;
+  approved_at?: string | null | undefined;
+  launched_at?: string | null | undefined;
+  destination_url?: string | null | undefined;
+  utm_campaign?: string | null | undefined;
+  page_id?: string | null | undefined;
+  page_name?: string | null | undefined;
+  instagram_actor_id?: string | null | undefined;
+  placements?: { facebook_feed?: boolean | undefined; instagram_feed?: boolean | undefined } | undefined;
+  targeting?: { countries?: string[] | undefined; age_min?: number | undefined; age_max?: number | undefined } | undefined;
+  creative?: { headline?: string | undefined; primary_text?: string | undefined; description?: string | undefined; cta?: string | undefined; image_path?: string | null | undefined; media_type?: "image" | "video" | undefined; video_path?: string | null | undefined; meta_video_id?: string | undefined } | undefined;
+  effective_status?: string | null | undefined;
+  review_feedback?: string | null | undefined;
+  last_error?: string | null | undefined;
 };
 
 export type AdSet = {
@@ -373,7 +373,7 @@ export function useSyncAdConnection() {
         body: { workspace_id: params.workspaceId, provider: params.provider },
       });
       if (error) throw error;
-      return data as { ok: boolean; message?: string; records?: number };
+      return data as { ok: boolean; message?: string | undefined; records?: number | undefined };
     },
     onSuccess: (data) => {
       qc.invalidateQueries({ queryKey: ["ad-connections"] });
@@ -411,7 +411,7 @@ export function useStartAdOAuth() {
         }
         throw new Error(serverMessage || error.message || "Could not start the advertising connection.");
       }
-      return data as { authorize_url?: string; configured: boolean; message?: string };
+      return data as { authorize_url?: string | undefined; configured: boolean; message?: string | undefined };
     },
   });
 }

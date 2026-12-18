@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 
 export const InsightsStat = ({
   label, value, hint, icon: Icon,
-}: { label: string; value: string; hint?: string; icon?: React.ComponentType<{ className?: string }> }) => (
+}: { label: string; value: string; hint?: string | undefined; icon?: React.ComponentType<{ className?: string | undefined }> }) => (
   <Card className="rounded-2xl">
     <CardContent className="p-5">
       <div className="flex items-start justify-between gap-3">
@@ -26,7 +26,7 @@ export const InsightsStat = ({
 
 export const InsightsCard = ({
   title, description, action, children,
-}: { title: string; description?: string; action?: React.ReactNode; children: React.ReactNode }) => (
+}: { title: string; description?: string | undefined; action?: React.ReactNode | undefined; children: React.ReactNode }) => (
   <Card className="rounded-2xl">
     <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0 pb-3">
       <div>
@@ -47,8 +47,8 @@ export const EmptyHint = ({ children }: { children: React.ReactNode }) => (
 export const BarList = ({
   items, formatValue, emptyLabel,
 }: {
-  items: { label: string; value: number; caption?: string; color?: string | null }[];
-  formatValue?: (n: number) => string;
+  items: { label: string; value: number; caption?: string | undefined; color?: string | null | undefined }[];
+  formatValue?: ((n: number) => string) | undefined;
   emptyLabel: string;
 }) => {
   const max = useMemo(() => Math.max(1, ...items.map((i) => i.value)), [items]);
@@ -71,7 +71,7 @@ export const BarList = ({
   );
 };
 
-export const CountRow = ({ label, value, tone }: { label: string; value: number; tone?: "danger" | "warn" | "ok" }) => (
+export const CountRow = ({ label, value, tone }: { label: string; value: number; tone?: "danger" | "warn" | "ok" | undefined }) => (
   <div className="flex items-center justify-between gap-3 border-b border-border/60 py-2 last:border-0">
     <span className="truncate text-sm">{label}</span>
     <Badge

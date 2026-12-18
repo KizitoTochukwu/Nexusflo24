@@ -8,7 +8,7 @@ export type CartItem = {
   unitPricePence: number;
   quantity: number;
   configuration: Record<string, unknown>;
-  deliveryEstimate?: string | null;
+  deliveryEstimate?: string | null | undefined;
 };
 
 export type CartPlan = {
@@ -20,7 +20,7 @@ export type CartPlan = {
 type CartState = {
   items: CartItem[];
   plan: CartPlan;
-  addItem: (item: Omit<CartItem, "key" | "quantity"> & { quantity?: number }) => void;
+  addItem: (item: Omit<CartItem, "key" | "quantity"> & { quantity?: number | undefined }) => void;
   removeItem: (key: string) => void;
   setQuantity: (key: string, quantity: number) => void;
   setPlan: (plan: CartPlan) => void;

@@ -36,7 +36,7 @@ export function useCatalogueRows(table: CatalogueTable) {
 export function useSaveCatalogueRow(table: CatalogueTable) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, values }: { id?: string; values: Record<string, any> }) => {
+    mutationFn: async ({ id, values }: { id?: string | undefined; values: Record<string, any> }) => {
       if (id) {
         const { error } = await db.from(table).update(values).eq("id", id);
         if (error) throw error;

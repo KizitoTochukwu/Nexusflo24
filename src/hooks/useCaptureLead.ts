@@ -2,23 +2,23 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
 interface CaptureLeadInput {
-  full_name?: string;
+  full_name?: string | undefined;
   email: string;
-  phone?: string;
+  phone?: string | undefined;
   source: string;
   tags: string[];
   notes: string;
   formId: string;
   page: string;
-  sms_consent?: boolean;
-  sms_consent_text?: string;
-  sms_consent_timestamp?: string;
-  sms_consent_source?: string;
+  sms_consent?: boolean | undefined;
+  sms_consent_text?: string | undefined;
+  sms_consent_timestamp?: string | undefined;
+  sms_consent_source?: string | undefined;
   lead_destination?: {
-    folder_name?: string;
-    apply_tags?: string[];
-    source?: string;
-    pipeline_stage?: string;
+    folder_name?: string | undefined;
+    apply_tags?: string[] | undefined;
+    source?: string | undefined;
+    pipeline_stage?: string | undefined;
   };
 }
 

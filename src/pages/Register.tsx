@@ -1,5 +1,5 @@
 import { ACADEMY_PENDING_COURSE_KEY } from "@/data/academyCourses";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "@/lib/router-compat";
 import nexusLogo from "@/assets/brand-logo-full.png.asset.json";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, useMemo, useRef } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "@/lib/router-compat";
 import { ArrowLeft, Save, Play, Pause, FlaskConical, Loader2, AlertTriangle, CheckCircle2, FileEdit, Archive, X, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Activity } from "lucide-react";
 import {
   ReactFlow, ReactFlowProvider, Background, Controls, MiniMap,
@@ -78,8 +78,9 @@ function WorkflowEditorInner() {
     );
     setEdges(
       (c.edges || []).map((e) => ({
-        id: e.id, source: e.source, target: e.target, sourceHandle: e.sourceHandle,
-        label: e.sourceHandle === "yes" ? "YES" : e.sourceHandle === "no" ? "NO" : undefined,
+        id: e.id, source: e.source, target: e.target,
+        ...(e.sourceHandle !== undefined ? { sourceHandle: e.sourceHandle } : {}),
+        ...(e.sourceHandle === "yes" ? { label: "YES" } : e.sourceHandle === "no" ? { label: "NO" } : {}),
         animated: true,
         markerEnd: { type: MarkerType.ArrowClosed },
         style: { stroke: e.sourceHandle === "no" ? "hsl(var(--destructive))" : e.sourceHandle === "yes" ? "hsl(var(--accent))" : "hsl(var(--primary))" },
@@ -576,7 +577,7 @@ function NodeInspector({ node, workspaceId, onChange, onDelete, onClose }: { nod
         <div>
           <label className="text-xs font-medium text-muted-foreground">Folder</label>
           <select
-            value={(data.config?.folder_id as string) || ""}
+            value={(data.config?.["folder_id"] as string) || ""}
             onChange={(e) => updateConfig("folder_id", e.target.value)}
             className="mt-1 h-10 w-full rounded-md border bg-background px-2 text-sm"
           >
@@ -585,7 +586,7 @@ function NodeInspector({ node, workspaceId, onChange, onDelete, onClose }: { nod
               <option key={f.id} value={f.id}>{f.name}</option>
             ))}
           </select>
-          {!data.config?.folder_id && (
+          {!data.config?.["folder_id"] && (
             <p className="mt-1 text-[11px] text-destructive">Pick a folder for this {data.kind === "trigger" ? "trigger" : "action"} to work.</p>
           )}
         </div>
@@ -596,11 +597,11 @@ function NodeInspector({ node, workspaceId, onChange, onDelete, onClose }: { nod
         <div className="rounded-md border bg-background p-2">
           <AutomationEmailEditor
             isEmail
-            subject={(data.config?.subject as string) || ""}
-            message={(data.config?.body as string) || ""}
+            subject={(data.config?.["subject"] as string) || ""}
+            message={(data.config?.["body"] as string) || ""}
             onSubjectChange={(v) => updateConfig("subject", v)}
             onMessageChange={(v) => updateConfig("body", v)}
-            templateSettings={(data.config?.templateSettings as TemplateSettings) || DEFAULT_TEMPLATE_SETTINGS}
+            templateSettings={(data.config?.["templateSettings"] as TemplateSettings) || DEFAULT_TEMPLATE_SETTINGS}
             onTemplateSettingsChange={(s) => updateConfig("templateSettings", s)}
           />
         </div>
@@ -612,7 +613,7 @@ function NodeInspector({ node, workspaceId, onChange, onDelete, onClose }: { nod
             isEmail={false}
             channel={data.subType === "send_whatsapp" ? "whatsapp" : "sms"}
             subject=""
-            message={(data.config?.message as string) || ""}
+            message={(data.config?.["message"] as string) || ""}
             onSubjectChange={() => {}}
             onMessageChange={(v) => updateConfig("message", v)}
           />
@@ -623,12 +624,12 @@ function NodeInspector({ node, workspaceId, onChange, onDelete, onClose }: { nod
         <div className="grid grid-cols-2 gap-2">
           <div>
             <label className="text-xs font-medium text-muted-foreground">Duration</label>
-            <Input type="number" value={(data.config?.duration as number) || 1} onChange={(e) => updateConfig("duration", Number(e.target.value))} className="mt-1" />
+            <Input type="number" value={(data.config?.["duration"] as number) || 1} onChange={(e) => updateConfig("duration", Number(e.target.value))} className="mt-1" />
           </div>
           <div>
             <label className="text-xs font-medium text-muted-foreground">Unit</label>
             <select
-              value={(data.config?.unit as string) || "days"}
+              value={(data.config?.["unit"] as string) || "days"}
               onChange={(e) => updateConfig("unit", e.target.value)}
               className="mt-1 h-10 w-full rounded-md border bg-background px-2 text-sm"
             >
@@ -644,49 +645,49 @@ function NodeInspector({ node, workspaceId, onChange, onDelete, onClose }: { nod
       {(data.subType === "add_tag" || data.subType === "remove_tag") && (
         <div>
           <label className="text-xs font-medium text-muted-foreground">Tag</label>
-          <Input value={(data.config?.tag as string) || ""} onChange={(e) => updateConfig("tag", e.target.value)} className="mt-1" />
+          <Input value={(data.config?.["tag"] as string) || ""} onChange={(e) => updateConfig("tag", e.target.value)} className="mt-1" />
         </div>
       )}
 
       {(data.subType === "increase_score" || data.subType === "decrease_score") && (
         <div>
           <label className="text-xs font-medium text-muted-foreground">Score change</label>
-          <Input type="number" value={(data.config?.delta as number) || 10} onChange={(e) => updateConfig("delta", Number(e.target.value))} className="mt-1" />
+          <Input type="number" value={(data.config?.["delta"] as number) || 10} onChange={(e) => updateConfig("delta", Number(e.target.value))} className="mt-1" />
         </div>
       )}
 
       {data.subType === "if_has_tag" || data.subType === "if_not_has_tag" ? (
         <div>
           <label className="text-xs font-medium text-muted-foreground">Tag to check</label>
-          <Input value={(data.config?.tag as string) || ""} onChange={(e) => updateConfig("tag", e.target.value)} className="mt-1" />
+          <Input value={(data.config?.["tag"] as string) || ""} onChange={(e) => updateConfig("tag", e.target.value)} className="mt-1" />
         </div>
       ) : null}
 
       {(data.subType === "if_score_gt" || data.subType === "if_score_lt") && (
         <div>
           <label className="text-xs font-medium text-muted-foreground">Score value</label>
-          <Input type="number" value={(data.config?.value as number) || 50} onChange={(e) => updateConfig("value", Number(e.target.value))} className="mt-1" />
+          <Input type="number" value={(data.config?.["value"] as number) || 50} onChange={(e) => updateConfig("value", Number(e.target.value))} className="mt-1" />
         </div>
       )}
 
       {(data.subType === "if_source_equals" || data.subType === "if_status_equals") && (
         <div>
           <label className="text-xs font-medium text-muted-foreground">Equals</label>
-          <Input value={(data.config?.value as string) || ""} onChange={(e) => updateConfig("value", e.target.value)} className="mt-1" />
+          <Input value={(data.config?.["value"] as string) || ""} onChange={(e) => updateConfig("value", e.target.value)} className="mt-1" />
         </div>
       )}
 
       {data.subType === "if_no_activity" && (
         <div>
           <label className="text-xs font-medium text-muted-foreground">Days inactive</label>
-          <Input type="number" value={(data.config?.days as number) || 7} onChange={(e) => updateConfig("days", Number(e.target.value))} className="mt-1" />
+          <Input type="number" value={(data.config?.["days"] as number) || 7} onChange={(e) => updateConfig("days", Number(e.target.value))} className="mt-1" />
         </div>
       )}
 
       {data.subType === "webhook" && (
         <div>
           <label className="text-xs font-medium text-muted-foreground">Webhook URL</label>
-          <Input value={(data.config?.url as string) || ""} onChange={(e) => updateConfig("url", e.target.value)} className="mt-1" placeholder="https://..." />
+          <Input value={(data.config?.["url"] as string) || ""} onChange={(e) => updateConfig("url", e.target.value)} className="mt-1" placeholder="https://..." />
         </div>
       )}
 

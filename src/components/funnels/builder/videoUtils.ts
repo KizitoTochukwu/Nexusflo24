@@ -29,7 +29,7 @@ export function parseVideoUrl(url: string): VideoInfo | null {
   return null;
 }
 
-export function buildEmbedParams(opts: { autoplay?: boolean; mute?: boolean; loop?: boolean; controls?: boolean }): string {
+export function buildEmbedParams(opts: { autoplay?: boolean | undefined; mute?: boolean | undefined; loop?: boolean | undefined; controls?: boolean | undefined }): string {
   const params: string[] = [];
   if (opts.autoplay) params.push("autoplay=1");
   if (opts.mute) params.push("mute=1");

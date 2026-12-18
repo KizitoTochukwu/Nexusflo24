@@ -8,10 +8,10 @@ export const VOICE_REALTIME_LABEL = "OpenAI Realtime";
 export const VOICE_GATEWAY_LABEL = "Google Cloud Run voice gateway";
 
 export type VoiceConnectionReadiness = {
-  gateway_reachable?: boolean;
-  realtime_configured?: boolean;
-  connected?: boolean;
-  live_calling_enabled?: boolean;
+  gateway_reachable?: boolean | undefined;
+  realtime_configured?: boolean | undefined;
+  connected?: boolean | undefined;
+  live_calling_enabled?: boolean | undefined;
 };
 
 export const VOICE_SETUP_STEPS = [

@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Mail, Facebook, Linkedin, Instagram, Loader2 } from "lucide-react";
 import logoWhite from "@/assets/brand-logo-white.png.asset.json";
 import { Button } from "@/components/ui/button";

@@ -4,9 +4,9 @@
 function hexToRgb(hex: string): { r: number; g: number; b: number } | null {
   const cleaned = hex.replace("#", "").trim();
   if (cleaned.length === 3) {
-    const r = parseInt(cleaned[0] + cleaned[0], 16);
-    const g = parseInt(cleaned[1] + cleaned[1], 16);
-    const b = parseInt(cleaned[2] + cleaned[2], 16);
+    const r = parseInt(cleaned[0]! + cleaned[0]!, 16);
+    const g = parseInt(cleaned[1]! + cleaned[1]!, 16);
+    const b = parseInt(cleaned[2]! + cleaned[2]!, 16);
     return { r, g, b };
   }
   if (cleaned.length === 6) {
@@ -45,7 +45,7 @@ export function readableForeground(
   bgHex: string,
   candidates: string[] = ["#FFFFFF", "#0B1F3B"],
 ): string {
-  let best = candidates[0];
+  let best = candidates[0]!;
   let bestRatio = 0;
   for (const c of candidates) {
     const r = contrastRatio(c, bgHex);

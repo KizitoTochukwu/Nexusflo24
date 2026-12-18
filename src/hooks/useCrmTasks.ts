@@ -25,19 +25,19 @@ export type CrmTask = {
 };
 
 export type TaskFilters = {
-  search?: string;
-  status?: string;
-  priority?: string;
-  assigned_to?: string;
+  search?: string | undefined;
+  status?: string | undefined;
+  priority?: string | undefined;
+  assigned_to?: string | undefined;
   /** "overdue" | "today" | "week" | "none" */
-  due?: string;
+  due?: string | undefined;
 };
 
 export type TaskLink = {
-  contact_id?: string | null;
-  company_id?: string | null;
-  deal_id?: string | null;
-  lead_id?: string | null;
+  contact_id?: string | null | undefined;
+  company_id?: string | null | undefined;
+  deal_id?: string | null | undefined;
+  lead_id?: string | null | undefined;
 };
 
 const startOfToday = () => {

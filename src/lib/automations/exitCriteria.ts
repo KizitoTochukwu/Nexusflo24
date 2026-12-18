@@ -14,14 +14,14 @@ export type ExitCriterion =
   | { type: "appointment_booked" }
   | { type: "tag_added"; tag: string }
   | { type: "status_equals"; status: string }
-  | { type: "deal_stage_reached"; pipeline?: string; from_position?: number }
+  | { type: "deal_stage_reached"; pipeline?: string | undefined; from_position?: number | undefined }
   | { type: "consent_withdrawn" };
 
 export const EXIT_CRITERION_TYPES: {
   value: ExitCriterion["type"];
   label: string;
   description: string;
-  needsValue?: "tag" | "status";
+  needsValue?: "tag" | "status" | undefined;
 }[] = [
   {
     value: "purchase_happened",
@@ -93,7 +93,7 @@ export function getDefaultExitCriteria(triggerType: string): ExitCriterion[] {
  */
 export function eventMatchesCriterion(
   criterion: ExitCriterion,
-  event: { type: string; tag?: string; status?: string }
+  event: { type: string; tag?: string | undefined; status?: string | undefined }
 ): boolean {
   switch (criterion.type) {
     case "purchase_happened":
@@ -219,8 +219,8 @@ export async function simulateExitEvent(params: {
       : "status_changed";
 
   const triggerConfigMatch: Record<string, string> = {};
-  if (criterion.type === "tag_added") triggerConfigMatch.tag = criterion.tag;
-  if (criterion.type === "status_equals") triggerConfigMatch.status = criterion.status;
+  if (criterion.type === "tag_added") triggerConfigMatch["tag"] = criterion.tag;
+  if (criterion.type === "status_equals") triggerConfigMatch["status"] = criterion.status;
 
   await fireAutomationsForLeads({
     workspaceId,

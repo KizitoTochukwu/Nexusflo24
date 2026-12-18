@@ -215,7 +215,7 @@ export function activationChecklist(input: {
   publishedVersion: number | null;
   numbersAssigned: number;
   knowledgeCount: number;
-  readiness?: VoiceConnectionReadiness;
+  readiness?: VoiceConnectionReadiness | undefined;
 }): ActivationCheck[] {
   const { config, name, publishedVersion, numbersAssigned, knowledgeCount } = input;
   const setupSteps = VOICE_WIZARD_STEPS.filter((s) => s.key !== "review");

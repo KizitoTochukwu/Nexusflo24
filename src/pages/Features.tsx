@@ -1,5 +1,5 @@
 import { useCallback, useEffect, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import Layout from "@/components/layout/Layout";
 import Seo from "@/components/seo/Seo";
 import { Button } from "@/components/ui/button";
@@ -151,7 +151,7 @@ const useCases = [
 ];
 
 /* ── Section 16: FAQ ── */
-const faqs: { q: string; a: string; node?: ReactNode }[] = [
+const faqs: { q: string; a: string; node?: ReactNode | undefined }[] = [
   { q: "What is NexusFlo24?", a: "NexusFlo24 is an AI-powered sales and marketing platform that combines CRM, funnels, email, WhatsApp and SMS messaging, automations, bookings and analytics in one connected system." },
   { q: "Who is NexusFlo24 built for?", a: "Coaches and consultants, creators, agencies, SMEs and local businesses, and busy professionals running service-based businesses." },
   { q: "Can I manage email, WhatsApp and SMS from NexusFlo24?", a: "Yes. You can send individual messages and bulk campaigns over email, WhatsApp (Meta Cloud API or Twilio) and SMS, with message history linked to the relevant CRM record." },
@@ -248,10 +248,10 @@ const Features = () => {
                 <Zap className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
                 All-in-One AI Sales and Marketing Platform
               </Badge>
-              <h1 className="text-3xl font-extrabold leading-[1.1] tracking-tight text-primary-foreground md:text-5xl">
+              <h1 className="text-3xl font-extrabold leading-[1.1] tracking-tight text-primary-foreground md:text-5xl md:leading-none">
                 Capture Leads. Follow Up Automatically. Convert More Customers.
               </h1>
-              <p className="mt-5 max-w-xl text-base leading-relaxed text-primary-foreground/80 md:text-lg">
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-primary-foreground/80 md:text-lg md:leading-7">
                 NexusFlo24 brings CRM, WhatsApp, email, SMS, funnels, bookings and AI
                 automation into one connected sales system—so every lead receives the
                 right next action.
@@ -271,7 +271,7 @@ const Features = () => {
               <button
                 type="button"
                 onClick={() => scrollTo("how-it-works")}
-                className="mt-6 inline-flex items-center gap-1.5 rounded-md text-sm font-medium text-primary-foreground/70 underline-offset-4 transition-colors hover:text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+                className="mt-6 inline-flex items-center gap-1.5 rounded-md text-sm font-medium text-primary-foreground/70 underline-offset-4 transition-colors hover:text-accent hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
               >
                 Explore the platform <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -739,7 +739,7 @@ const Features = () => {
                   <button
                     type="button"
                     onClick={() => scrollTo(u.target)}
-                    className="mt-4 inline-flex items-center gap-1.5 self-start rounded-md text-sm font-medium text-accent underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    className="mt-4 inline-flex items-center gap-1.5 self-start rounded-md text-sm font-medium text-accent underline-offset-4 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                   >
                     See how it works <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>

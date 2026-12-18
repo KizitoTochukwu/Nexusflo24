@@ -12,7 +12,7 @@ import { useWorkspaceId } from "@/hooks/useWorkspaceId";
 import { useCreateFunnel, OBJECTIVE_OPTIONS, STEP_TYPE_OPTIONS } from "@/hooks/useFunnels";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { toast } from "sonner";
 
 import AiFunnelPreferences, { DEFAULT_PREFERENCES, type LandingPreferences } from './AiFunnelPreferences';
@@ -44,10 +44,10 @@ const IDEAS = [
 ];
 
 interface CreateFunnelDialogProps {
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  initialMode?: Mode;
-  hideTrigger?: boolean;
+  open?: boolean | undefined;
+  onOpenChange?: ((open: boolean) => void) | undefined;
+  initialMode?: Mode | undefined;
+  hideTrigger?: boolean | undefined;
 }
 
 export default function CreateFunnelDialog({
@@ -84,7 +84,7 @@ export default function CreateFunnelDialog({
   const [aiLoading, setAiLoading] = useState(false);
   const [aiResult, setAiResult] = useState<AiFunnelResult | null>(null);
 
-  const suggestedSteps = DEFAULT_STEPS[objective] || DEFAULT_STEPS.lead_capture;
+  const suggestedSteps = DEFAULT_STEPS[objective] || DEFAULT_STEPS["lead_capture"];
 
   const resetAll = () => {
     setMode(initialMode);
@@ -108,7 +108,7 @@ export default function CreateFunnelDialog({
         name: name.trim(),
         description,
         objective,
-        steps: suggestedSteps.map((st) => ({ step_type: st })),
+        steps: suggestedSteps!.map((st) => ({ step_type: st })),
       },
       { onSuccess: () => { setOpen(false); resetAll(); } },
     );
@@ -125,7 +125,7 @@ export default function CreateFunnelDialog({
   const handleAiGenerate = async () => {
     if (!aiPrompt.trim() || aiLoading) return;
     let preferences: LandingPreferences;
-    try { preferences = parsePreferences(aiPreferences); } catch (e) { toast.error(e.message); return; }
+    try { preferences = parsePreferences(aiPreferences); } catch (e) { toast.error((e as Error).message); return; }
     setAiLoading(true);
     setAiResult(null);
     try {
@@ -233,7 +233,7 @@ export default function CreateFunnelDialog({
               <div>
                 <Label className="text-xs text-muted-foreground">Suggested Steps</Label>
                 <div className="mt-1 flex flex-wrap gap-1.5">
-                  {suggestedSteps.map((st, i) => {
+                  {suggestedSteps!.map((st, i) => {
                     const label = STEP_TYPE_OPTIONS.find((o) => o.value === st)?.label || st;
                     return (
                       <Badge key={i} variant="secondary" className="text-xs">

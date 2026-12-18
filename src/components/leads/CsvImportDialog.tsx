@@ -16,7 +16,7 @@ import { useCreateFolder, type LeadFolder } from "@/hooks/useLeadFolders";
 import { useMarkOnboardingFlag } from "@/hooks/useOnboarding";
 import { fireAutomationsForLeads } from "@/lib/automations/fireTriggers";
 
-type Props = { open: boolean; onOpenChange: (v: boolean) => void; workspaceId: string; folders?: LeadFolder[] };
+type Props = { open: boolean; onOpenChange: (v: boolean) => void; workspaceId: string; folders?: LeadFolder[] | undefined };
 
 type ImportMode = "skip" | "update" | "cancel";
 
@@ -47,7 +47,7 @@ function normalizePhone(raw: string): string {
 // ─── Build a CSV string from error rows ────────────────────────
 function buildErrorCsv(rows: ErrorRow[]): string {
   if (!rows.length) return "";
-  const keys = Object.keys(rows[0].data);
+  const keys = Object.keys(rows[0]!.data);
   const header = [...keys, "error", "row_number"].join(",");
   const body = rows.map((r) =>
     [...keys.map((k) => `"${(r.data[k] || "").replace(/"/g, '""')}"`), `"${r._error}"`, r._row].join(",")
@@ -124,9 +124,9 @@ const CsvImportDialog = ({ open, onOpenChange, workspaceId, folders = [] }: Prop
       const phoneCount = new Map<string, number>();
       const emailCount = new Map<string, number>();
       rows.forEach((r) => {
-        const p = normalizePhone(r.phone || "");
+        const p = normalizePhone(r["phone"] || "");
         if (p) phoneCount.set(p, (phoneCount.get(p) || 0) + 1);
-        const e = (r.email || "").trim().toLowerCase();
+        const e = (r["email"] || "").trim().toLowerCase();
         if (e) emailCount.set(e, (emailCount.get(e) || 0) + 1);
       });
       const fileDups = new Set<string>();
@@ -135,8 +135,8 @@ const CsvImportDialog = ({ open, onOpenChange, workspaceId, folders = [] }: Prop
       setDupsInFile(fileDups);
 
       // Detect phones AND emails already in DB for this workspace
-      const phonesInFile = [...new Set(rows.map((r) => normalizePhone(r.phone || "")).filter(Boolean))];
-      const emailsInFile = [...new Set(rows.map((r) => (r.email || "").trim().toLowerCase()).filter(Boolean))];
+      const phonesInFile = [...new Set(rows.map((r) => normalizePhone(r["phone"] || "")).filter(Boolean))];
+      const emailsInFile = [...new Set(rows.map((r) => (r["email"] || "").trim().toLowerCase()).filter(Boolean))];
       const existing = new Set<string>();
       if (phonesInFile.length > 0) {
         const { data } = await supabase
@@ -166,7 +166,7 @@ const CsvImportDialog = ({ open, onOpenChange, workspaceId, folders = [] }: Prop
   const summary = useMemo(() => {
     if (!analysed) return null;
     const total = allRows.length;
-    const withPhone = allRows.filter((r) => normalizePhone(r.phone || "")).length;
+    const withPhone = allRows.filter((r) => normalizePhone(r["phone"] || "")).length;
     const dupsInFileCount = dupsInFile.size;
     const existingCount = existingPhones.size;
     return { total, withPhone, dupsInFileCount, existingCount };
@@ -188,13 +188,13 @@ const CsvImportDialog = ({ open, onOpenChange, workspaceId, folders = [] }: Prop
       const seenEmails = new Set<string>();
 
       for (let i = 0; i < allRows.length; i++) {
-        const r = allRows[i];
-        const phone = normalizePhone(r.phone || "");
-        const email = (r.email || "").trim().toLowerCase() || null;
-        let fullName = (r.full_name || (r as any).name || "").trim() || null;
+        const r = allRows[i]!;
+        const phone = normalizePhone(r!["phone"] || "");
+        const email = (r!["email"] || "").trim().toLowerCase() || null;
+        let fullName = (r!["full_name"] || (r as any).name || "").trim() || null;
         // Fallback: derive a friendly name from the email local-part if no name provided
         if (!fullName && email) {
-          const local = email.split("@")[0].replace(/[._\-+]+/g, " ").trim();
+          const local = email.split("@")[0]!.replace(/[._\-+]+/g, " ").trim();
           if (local) fullName = local.replace(/\b\w/g, (c) => c.toUpperCase());
         }
 
@@ -236,10 +236,10 @@ const CsvImportDialog = ({ open, onOpenChange, workspaceId, folders = [] }: Prop
             .update({
               full_name: fullName,
               email,
-              phone: phone || undefined,
-              source: r.source || undefined,
-              status: r.status || undefined,
-              tags: r.tags ? r.tags.split(";").map((t: string) => t.trim()).filter(Boolean) : undefined,
+              ...(phone ? { phone } : {}),
+              ...(r["source"] ? { source: r["source"] } : {}),
+              ...(r["status"] ? { status: r["status"] } : {}),
+              ...(r["tags"] ? { tags: r["tags"].split(";").map((t: string) => t.trim()).filter(Boolean) } : {}),
             })
             .eq("workspace_id", workspaceId);
           updateQuery = phoneExists && phone
@@ -261,9 +261,9 @@ const CsvImportDialog = ({ open, onOpenChange, workspaceId, folders = [] }: Prop
           full_name: fullName,
           email,
           phone: phone || null,
-          source: r.source || "Organic",
-          status: r.status || "New",
-          tags: r.tags ? r.tags.split(";").map((t: string) => t.trim()).filter(Boolean) : [],
+          source: r!["source"] || "Organic",
+          status: r!["status"] || "New",
+          tags: r!["tags"] ? r!["tags"].split(";").map((t: string) => t.trim()).filter(Boolean) : [],
         } as any).select("id").single();
 
         if (error) {

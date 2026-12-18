@@ -7,7 +7,7 @@ export type LeadDbErrorKind = "duplicate_phone" | "duplicate_email" | "other";
 export interface ParsedLeadDbError {
   kind: LeadDbErrorKind;
   message: string;
-  field?: "phone" | "email";
+  field?: "phone" | "email" | undefined;
 }
 
 export function parseLeadDbError(err: unknown): ParsedLeadDbError {

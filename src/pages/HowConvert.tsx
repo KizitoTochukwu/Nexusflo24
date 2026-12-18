@@ -1,6 +1,6 @@
 import Layout from "@/components/layout/Layout";
 import Seo from "@/components/seo/Seo";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import {
   TrendingUp, ArrowRight, Brain, Bell, BarChart3, Handshake,
@@ -40,7 +40,7 @@ const HowConvert = () => (
           <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-2xl bg-accent/10 border border-accent/20">
             <TrendingUp className="h-10 w-10 text-accent" />
           </div>
-          <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-primary-foreground md:text-5xl lg:text-6xl">
+          <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-primary-foreground md:text-5xl md:leading-none lg:text-6xl lg:leading-none">
             Convert Leads Into{" "}
             <span className="text-gradient-gold">Revenue.</span>
           </h1>

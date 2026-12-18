@@ -80,9 +80,9 @@ export default function CommerceOrders() {
               <div className="rounded-lg border p-4">
                 <p className="font-medium">{selected.full_name ?? "Guest"}</p>
                 <p className="text-muted-foreground">{selected.email}</p>
-                {selected.shipping_address?.line1 && (
+                {selected.shipping_address?.["line1"] && (
                   <p className="mt-2 text-muted-foreground">
-                    {[selected.shipping_address.line1, selected.shipping_address.city, selected.shipping_address.postal_code, selected.shipping_address.country]
+                    {[selected.shipping_address["line1"], selected.shipping_address["city"], selected.shipping_address["postal_code"], selected.shipping_address["country"]]
                       .filter(Boolean)
                       .join(", ")}
                   </p>

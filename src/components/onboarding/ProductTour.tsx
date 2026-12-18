@@ -46,7 +46,7 @@ const ProductTour = ({ workspaceId }: { workspaceId: string }) => {
   };
 
   const step = TOUR[i];
-  const Icon = step.icon;
+  const Icon = step!.icon;
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) finish(); }}>
@@ -57,8 +57,8 @@ const ProductTour = ({ workspaceId }: { workspaceId: string }) => {
         <div className="mt-2 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
           <Icon className="h-5 w-5 text-primary" />
         </div>
-        <h2 className="mt-3 text-lg font-bold text-foreground">{step.title}</h2>
-        <p className="text-sm text-muted-foreground">{step.body}</p>
+        <h2 className="mt-3 text-lg font-bold text-foreground">{step!.title}</h2>
+        <p className="text-sm text-muted-foreground">{step!.body}</p>
 
         <div className="mt-4 flex gap-1.5">
           {TOUR.map((_, idx) => (

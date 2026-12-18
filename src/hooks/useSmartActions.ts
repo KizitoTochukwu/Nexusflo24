@@ -6,7 +6,7 @@ import { CONDITION_GROUPS } from "@/hooks/useAutomations";
 export type SmartAction = {
   action: string;
   label: string;
-  defaults?: Record<string, unknown>;
+  defaults?: Record<string, unknown> | undefined;
 };
 
 export type SmartActionRow = {

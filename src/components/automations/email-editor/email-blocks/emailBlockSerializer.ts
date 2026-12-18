@@ -16,7 +16,7 @@ function withOpacity(hex: string, opacity?: number): string {
   if (opacity === undefined || opacity >= 1) return hex;
   const m = /^#?([a-f\d]{6})$/i.exec(hex.trim());
   if (!m) return hex;
-  const n = parseInt(m[1], 16);
+  const n = parseInt(m[1]!, 16);
   const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
   return `rgba(${r},${g},${b},${Math.max(0, Math.min(1, opacity))})`;
 }

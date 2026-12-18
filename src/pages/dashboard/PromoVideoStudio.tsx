@@ -22,10 +22,10 @@ import { canGenerateVideo, estimatedVideoProgress } from "@/lib/video/videoJob";
 
 const RATE = { "480p": 0.4112, "720p": 0.9248 } as const;
 const MAX_BYTES = 15 * 1024 * 1024;
-type Item = { name: string; created_at: string; url: string | null; product_name?: string; duration?: number; mode?: "promo" | "animate"; description?: string; aspect_ratio?: string; resolution?: string; generate_audio?: boolean };
+type Item = { name: string; created_at: string; url: string | null; product_name?: string | undefined; duration?: number | undefined; mode?: "promo" | "animate" | undefined; description?: string | undefined; aspect_ratio?: string | undefined; resolution?: string | undefined; generate_audio?: boolean | undefined };
 const ratioClass = (r?: string) => r === "16:9" ? "aspect-video" : r === "1:1" ? "aspect-square" : "aspect-[9/16]";
 type ActiveJob = { video_id: string; started_at: number };
-type VideoReply = { items?: Item[]; active_job?: { video_id: string | null; started_at: number } | null; video_id?: string; started_at?: number; status?: string; progress?: number; url?: string; error?: string };
+type VideoReply = { items?: Item[] | undefined; active_job?: { video_id: string | null; started_at: number } | null; video_id?: string | undefined; started_at?: number | undefined; status?: string | undefined; progress?: number | undefined; url?: string | undefined; error?: string | undefined };
 const RATIOS = [
   { value: "9:16", label: "Vertical 9:16", hint: "Reels, TikTok, Shorts", Icon: Smartphone, box: "h-7 w-4" },
   { value: "1:1", label: "Square 1:1", hint: "Feed posts", Icon: Square, box: "h-5 w-5" },
@@ -130,8 +130,8 @@ export default function PromoVideoStudio() {
 
   const onFile = async (f?: File) => {
     if (!f) return;
-    if (!/^image\/(png|jpeg|webp)$/.test(f.type)) return toast.error("Use a PNG, JPG or WebP photo.");
-    if (f.size > MAX_BYTES) return toast.error("Photo must be under 15 MB.");
+    if (!/^image\/(png|jpeg|webp)$/.test(f.type)) { toast.error("Use a PNG, JPG or WebP photo."); return; }
+    if (f.size > MAX_BYTES) { toast.error("Photo must be under 15 MB."); return; }
     setPreparing(true); setError(null);
     try { const prepared = await prepareVideoImage(f); setImage(prepared.dataUrl); setImageNote(prepared.note); }
     catch (e) { toast.error(message(e)); }
@@ -179,7 +179,7 @@ export default function PromoVideoStudio() {
   };
 
   const remix = (it: Item) => {
-    if (busy) return toast.error("Wait for the current video to finish before remixing.");
+    if (busy) { toast.error("Wait for the current video to finish before remixing."); return; }
     const m = it.mode ?? "promo";
     setMode(m);
     setName(m === "promo" ? (it.product_name ?? "") : "");

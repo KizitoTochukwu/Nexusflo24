@@ -1,7 +1,7 @@
 import { Star, BadgeCheck } from "lucide-react";
 import { summariseRatings, useProductReviews } from "@/hooks/useStoreReviews";
 
-export function StarRow({ rating, className = "" }: { rating: number; className?: string }) {
+export function StarRow({ rating, className = "" }: { rating: number; className?: string | undefined }) {
   return (
     <span className={`inline-flex items-center gap-0.5 ${className}`} aria-label={`${rating} out of 5`}>
       {[1, 2, 3, 4, 5].map((i) => (

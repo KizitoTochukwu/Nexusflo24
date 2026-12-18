@@ -11,7 +11,7 @@ export class EditorErrorBoundary extends React.Component<
   { children: React.ReactNode; onReset?: () => void },
   State
 > {
-  state: State = { hasError: false, error: null };
+  override state: State = { hasError: false, error: null };
 
   static getDerivedStateFromError(error: Error): State {
     return { hasError: true, error };
@@ -22,7 +22,7 @@ export class EditorErrorBoundary extends React.Component<
     this.props.onReset?.();
   };
 
-  render() {
+  override render() {
     if (this.state.hasError) {
       return (
         <div className="flex h-full flex-col items-center justify-center gap-4 p-8 text-center">

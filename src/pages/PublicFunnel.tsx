@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, useMemo } from "react";
-import { useParams } from "react-router-dom";
+import { useParams } from "@/lib/router-compat";
 import { Eye } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -25,7 +25,7 @@ interface StepData {
 }
 
 export default function PublicFunnel() {
-  const { slug, stepPath } = useParams<{ slug: string; stepPath?: string }>();
+  const { slug, stepPath } = useParams<{ slug: string; stepPath?: string | undefined }>();
   const { user, loading: authLoading } = useAuth();
   const previewRequested = useMemo(
     () => new URLSearchParams(window.location.search).get("preview") === "1",
@@ -173,9 +173,9 @@ export default function PublicFunnel() {
     try {
       await supabase.functions.invoke("capture-lead", {
         body: {
-          full_name: [data.firstName, data.lastName].filter(Boolean).join(" ") || null,
-          email: data.email,
-          phone: data.phone || null,
+          full_name: [data["firstName"], data["lastName"]].filter(Boolean).join(" ") || null,
+          email: data["email"],
+          phone: data["phone"] || null,
           source: `funnel:${funnel.name}`,
           funnel_name: funnel.name,
           tags: ["funnel-lead"],
@@ -244,7 +244,7 @@ export default function PublicFunnel() {
     );
   }
 
-  const blocks = normalizeBlocks(currentStep.page_content?.blocks);
+  const blocks = normalizeBlocks(currentStep.page_content?.["blocks"]);
 
   return (
     <div className="min-h-screen bg-white">
@@ -252,12 +252,12 @@ export default function PublicFunnel() {
         <div className="sticky top-0 z-50 flex items-center justify-center gap-2 bg-primary px-4 py-2 text-center text-sm text-primary-foreground">
           <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>
-            <strong>{funnel.status === "draft" ? "Draft preview" : "Member preview"}</strong>
+            <strong>{funnel!.status === "draft" ? "Draft preview" : "Member preview"}</strong>
             {" · Only workspace members can open this link. Tracking and form submissions are disabled."}
           </span>
         </div>
       )}
-      {!memberPreview && <WorkspacePixelLoader workspaceId={funnel.workspace_id} />}
+      {!memberPreview && <WorkspacePixelLoader workspaceId={funnel!.workspace_id} />}
       <PublicBlockRenderer blocks={blocks} onFormSubmit={handleFormSubmit} formSubmitting={formSubmitting} leadData={leadData} />
     </div>
   );

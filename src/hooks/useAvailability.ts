@@ -91,7 +91,7 @@ export function useCreateSchedule() {
   const qc = useQueryClient();
   const { user } = useAuth();
   return useMutation({
-    mutationFn: async (input: { workspace_id: string; name: string; timezone: string; is_default?: boolean }) => {
+    mutationFn: async (input: { workspace_id: string; name: string; timezone: string; is_default?: boolean | undefined }) => {
       const { data, error } = await supabase
         .from("availability_schedules")
         .insert({ ...input, user_id: user?.id ?? null } as any)

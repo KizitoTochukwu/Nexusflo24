@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Info } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useWorkspaceId } from "@/hooks/useWorkspaceId";
 import { useClientFinderReport } from "@/hooks/useClientFinderReports";
 import EntitlementPanel from "@/components/client-finder/EntitlementPanel";
@@ -19,8 +19,8 @@ function Metric({
 }: {
   label: string;
   value: string | number;
-  definition?: string;
-  to?: string;
+  definition?: string | undefined;
+  to?: string | undefined;
 }) {
   const body = (
     <Card>

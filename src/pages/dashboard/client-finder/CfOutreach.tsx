@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -47,8 +47,8 @@ export default function CfOutreach() {
   const approvedIcps = icps.filter((i) => i.approval_status === "approved");
 
   const handleCreate = async () => {
-    if (!name.trim()) return toast.error("Give the campaign a name");
-    if (!offerId) return toast.error("Choose the offer this campaign promotes");
+    if (!name.trim()) { toast.error("Give the campaign a name"); return; }
+    if (!offerId) { toast.error("Choose the offer this campaign promotes"); return; }
     await create.mutateAsync({
       name: name.trim(),
       offer_id: offerId,

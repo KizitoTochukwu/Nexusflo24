@@ -224,7 +224,7 @@ export function useSaveProduct() {
   const workspaceId = useWorkspaceId();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ storeId, product }: { storeId: string; product: Partial<ShopProduct> & { id?: string } }) => {
+    mutationFn: async ({ storeId, product }: { storeId: string; product: Partial<ShopProduct> & { id?: string | undefined } }) => {
       if (product.id) {
         const { id, ...patch } = product;
         const { error } = await db.from("shop_products").update(patch).eq("id", id);
@@ -316,7 +316,7 @@ export function useMarkFulfilled() {
   const workspaceId = useWorkspaceId();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { orderId: string; carrier?: string; tracking?: string; trackingUrl?: string }) => {
+    mutationFn: async (input: { orderId: string; carrier?: string | undefined; tracking?: string | undefined; trackingUrl?: string | undefined }) => {
       const { data: fulfilment, error } = await db
         .from("shop_fulfilments")
         .insert({

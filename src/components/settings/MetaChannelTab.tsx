@@ -15,7 +15,7 @@ interface Props {
 }
 
 interface MetaSettings {
-  id?: string;
+  id?: string | undefined;
   page_id: string | null;
   page_name: string | null;
   ig_user_id: string | null;
@@ -23,7 +23,7 @@ interface MetaSettings {
   fb_user_name: string | null;
   is_active: boolean;
   connection_method: string;
-  updated_at?: string;
+  updated_at?: string | undefined;
 }
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;

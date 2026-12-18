@@ -44,7 +44,7 @@ const TagsManager = ({ workspaceId, canManage }: { workspaceId: string; canManag
       id: editing?.id,
       workspace_id: workspaceId,
       name: form.name,
-      color: form.color,
+      color: form.color!,
       description: form.description || null,
     });
     setOpen(false);

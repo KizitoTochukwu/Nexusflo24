@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspaceId } from "@/hooks/useWorkspaceId";
 import { toast } from "sonner";
@@ -19,11 +19,11 @@ export type NexusCapability =
   | "lead_score_explain";
 
 export interface NexusContext {
-  route?: string;
-  recordType?: string;
-  recordId?: string;
-  recordSummary?: string;
-  data?: unknown;
+  route?: string | undefined;
+  recordType?: string | undefined;
+  recordId?: string | undefined;
+  recordSummary?: string | undefined;
+  data?: unknown | undefined;
 }
 
 export interface ProposedAction {
@@ -41,9 +41,9 @@ export interface NexusMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
-  actions?: ProposedAction[];
-  pending?: boolean;
-  error?: boolean;
+  actions?: ProposedAction[] | undefined;
+  pending?: boolean | undefined;
+  error?: boolean | undefined;
 }
 
 async function invokeNexus(body: Record<string, unknown>) {
@@ -72,7 +72,7 @@ export async function runNexusCapability(opts: {
   workspaceId: string;
   capability: NexusCapability;
   prompt: string;
-  context?: NexusContext;
+  context?: NexusContext | undefined;
 }) {
   const data = await invokeNexus({
     workspaceId: opts.workspaceId,

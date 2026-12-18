@@ -6,7 +6,7 @@ interface StartCheckoutOpts {
   planKey: PlanKey;
   billingCycle: BillingCycle;
   currency: CurrencyCode;
-  workspaceId?: string;
+  workspaceId?: string | undefined;
 }
 
 export interface CheckoutResult {

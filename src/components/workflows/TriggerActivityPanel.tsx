@@ -7,18 +7,18 @@ import { Badge } from "@/components/ui/badge";
 import { Loader2, Activity } from "lucide-react";
 
 interface Props {
-  recordId?: string;
-  recordKind?: "workflow" | "automation";
-  workspaceId?: string;
+  recordId?: string | undefined;
+  recordKind?: "workflow" | "automation" | undefined;
+  workspaceId?: string | undefined;
 }
 
 type Row = {
   id: string;
   event_type: string | null;
   created_at: string;
-  message?: string | null;
-  details?: any;
-  status?: string | null;
+  message?: string | null | undefined;
+  details?: any | undefined;
+  status?: string | null | undefined;
 };
 
 const LABELS: Record<string, { text: string; tone: "good" | "info" | "warn" }> = {

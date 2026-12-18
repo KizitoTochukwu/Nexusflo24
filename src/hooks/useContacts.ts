@@ -36,23 +36,23 @@ export type Contact = {
 };
 
 export type ContactFilters = {
-  search?: string;
-  lifecycle_stage?: string;
-  owner_user_id?: string;
-  source?: string;
-  consent_status?: string;
-  tags?: string[];
-  company?: string;
-  scoreMin?: number;
-  scoreMax?: number;
-  createdFrom?: string;
-  createdTo?: string;
-  activityFrom?: string;
-  includeArchived?: boolean;
-  sortKey?: ContactColumnKey;
-  sortDir?: "asc" | "desc";
-  page?: number;
-  pageSize?: number;
+  search?: string | undefined;
+  lifecycle_stage?: string | undefined;
+  owner_user_id?: string | undefined;
+  source?: string | undefined;
+  consent_status?: string | undefined;
+  tags?: string[] | undefined;
+  company?: string | undefined;
+  scoreMin?: number | undefined;
+  scoreMax?: number | undefined;
+  createdFrom?: string | undefined;
+  createdTo?: string | undefined;
+  activityFrom?: string | undefined;
+  includeArchived?: boolean | undefined;
+  sortKey?: ContactColumnKey | undefined;
+  sortDir?: "asc" | "desc" | undefined;
+  page?: number | undefined;
+  pageSize?: number | undefined;
 };
 
 export const contactsKey = (workspaceId: string, filters: ContactFilters) =>
@@ -231,7 +231,7 @@ export function useUpdateContact() {
   const { user } = useAuth();
 
   return useMutation({
-    mutationFn: async ({ id, prev, silent, ...updates }: Partial<Contact> & { id: string; prev?: Contact; silent?: boolean }) => {
+    mutationFn: async ({ id, prev, silent, ...updates }: Partial<Contact> & { id: string; prev?: Contact | undefined; silent?: boolean | undefined }) => {
       const { data, error } = await supabase
         .from("contacts" as any)
         .update(updates as any)
@@ -300,11 +300,11 @@ export function useUpdateContact() {
 export type BulkContactUpdate = {
   ids: string[];
   workspaceId: string;
-  patch?: Partial<Pick<Contact, "owner_user_id" | "lifecycle_stage" | "consent_status">>;
-  addTags?: string[];
-  removeTags?: string[];
-  archive?: boolean;
-  restore?: boolean;
+  patch?: Partial<Pick<Contact, "owner_user_id" | "lifecycle_stage" | "consent_status">> | undefined;
+  addTags?: string[] | undefined;
+  removeTags?: string[] | undefined;
+  archive?: boolean | undefined;
+  restore?: boolean | undefined;
 };
 
 export function useBulkUpdateContacts() {
@@ -335,8 +335,8 @@ export function useBulkUpdateContacts() {
       }
 
       const flat: Record<string, unknown> = { ...(patch ?? {}) };
-      if (archive) flat.archived_at = new Date().toISOString();
-      if (restore) flat.archived_at = null;
+      if (archive) flat["archived_at"] = new Date().toISOString();
+      if (restore) flat["archived_at"] = null;
       if (Object.keys(flat).length) {
         const { error } = await supabase.from("contacts" as any).update(flat as any).in("id", ids);
         if (error) throw error;

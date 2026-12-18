@@ -163,7 +163,7 @@ export default function BrandingTab({ workspaceId }: BrandingTabProps) {
                   <img src={iconUrl} className="h-8 w-8 object-contain" alt="icon" />
                 ) : (
                   <div className="h-8 w-8 rounded-lg flex items-center justify-center text-sm font-bold text-white" style={{ backgroundColor: brandColor }}>
-                    {(brandName || "N")[0].toUpperCase()}
+                    {(brandName || "N")[0]!.toUpperCase()}
                   </div>
                 )}
                 {logoUrl ? (

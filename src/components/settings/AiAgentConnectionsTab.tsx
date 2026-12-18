@@ -32,8 +32,8 @@ import {
 } from "@/lib/mcp/capabilities";
 
 interface Props {
-  workspaceId?: string;
-  workspaceName?: string;
+  workspaceId?: string | undefined;
+  workspaceName?: string | undefined;
 }
 
 const CLIENTS = [

@@ -12,8 +12,8 @@ import { CURRENCY_LIST, type CurrencyCode } from "@/lib/currency/config";
 import { cn } from "@/lib/utils";
 
 interface Props {
-  variant?: "default" | "compact";
-  className?: string;
+  variant?: "default" | "compact" | undefined;
+  className?: string | undefined;
 }
 
 export default function CurrencySwitcher({ variant = "default", className }: Props) {
@@ -24,7 +24,7 @@ export default function CurrencySwitcher({ variant = "default", className }: Pro
     <DropdownMenu>
       <DropdownMenuTrigger
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground outline-none",
+          "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground outline-hidden",
           variant === "compact" && "px-2 py-1 text-xs",
           className,
         )}

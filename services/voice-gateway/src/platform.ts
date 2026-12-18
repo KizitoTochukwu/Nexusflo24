@@ -5,7 +5,7 @@
  * token it received on the WebSocket URL. Every request carries that token.
  */
 
-const PLATFORM_URL = (process.env.PLATFORM_FUNCTIONS_URL || "").replace(/\/+$/, "");
+const PLATFORM_URL = (process.env["PLATFORM_FUNCTIONS_URL"] || "").replace(/\/+$/, "");
 
 async function post(path: string, token: string, body: unknown): Promise<any> {
   const res = await fetch(`${PLATFORM_URL}/${path}`, {

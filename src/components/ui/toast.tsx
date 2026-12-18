@@ -74,7 +74,7 @@ const ToastAction = React.forwardRef<
     className={cn(
       "inline-flex h-8 shrink-0 items-center justify-center rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground",
       "transition-colors hover:bg-primary/90 hover:ring-2 hover:ring-accent/40",
-      "focus:outline-none focus:ring-2 focus:ring-accent/60 focus:ring-offset-1",
+      "focus:outline-hidden focus:ring-2 focus:ring-accent/60 focus:ring-offset-1",
       "disabled:pointer-events-none disabled:opacity-50",
       className,
     )}
@@ -92,7 +92,7 @@ const ToastClose = React.forwardRef<
     className={cn(
       "absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground",
       "opacity-0 transition-opacity hover:bg-muted hover:text-foreground group-hover:opacity-100",
-      "focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-accent/60",
+      "focus:opacity-100 focus:outline-hidden focus:ring-2 focus:ring-accent/60",
       className,
     )}
     toast-close=""

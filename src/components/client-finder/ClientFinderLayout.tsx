@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useParams } from "react-router-dom";
+import { NavLink, Outlet, useParams } from "@/lib/router-compat";
 import { BarChart3, Building2, Inbox, LineChart, Package, Send, Settings, Target } from "lucide-react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { cn } from "@/lib/utils";

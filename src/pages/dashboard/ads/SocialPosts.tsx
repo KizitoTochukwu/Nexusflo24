@@ -3,7 +3,7 @@ import { format, isSameDay, startOfDay, startOfMonth } from "date-fns";
 import {
   CalendarDays, Plus, Trash2, Loader2, ExternalLink, RotateCcw, Pencil, Ban, List, AlertTriangle, CheckCircle2,
 } from "lucide-react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -160,7 +160,7 @@ export default function SocialPosts() {
   );
 }
 
-function ChannelReadiness({ meta, linkedInReady, workspaceId }: { meta?: { state: "missing" | "reconnect" | "ready"; error: string | null }; linkedInReady: boolean; workspaceId: string }) {
+function ChannelReadiness({ meta, linkedInReady, workspaceId }: { meta?: { state: "missing" | "reconnect" | "ready"; error: string | null } | undefined; linkedInReady: boolean; workspaceId: string }) {
   if (!meta) return null;
   const accounts = `/dashboard/${workspaceId}/ads/accounts`;
   const rows = [

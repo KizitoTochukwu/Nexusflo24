@@ -14,7 +14,7 @@ import { Slider } from "@/components/ui/slider";
 import { Plus, Trash2, RotateCcw, Upload, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { useParams } from "react-router-dom";
+import { useParams } from "@/lib/router-compat";
 import { uploadImageAsset } from "@/lib/storage/uploadImageAsset";
 
 interface Props {
@@ -106,7 +106,7 @@ function SwitchField({ label, checked, onChange }: { label: string; checked: boo
         role="switch"
         aria-checked={checked}
         onClick={() => onChange(!checked)}
-        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${checked ? "bg-primary" : "bg-muted"}`}
+        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border-2 border-transparent transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring ${checked ? "bg-primary" : "bg-muted"}`}
       >
         <span className={`pointer-events-none block h-3.5 w-3.5 rounded-full bg-background shadow-sm transition-transform ${checked ? "translate-x-4" : "translate-x-0.5"}`} />
       </button>
@@ -116,7 +116,7 @@ function SwitchField({ label, checked, onChange }: { label: string; checked: boo
 
 /* ─── Section ─── */
 function SectionProps({ p, update }: { p: Record<string, unknown>; update: (k: string, v: unknown) => void }) {
-  const bgType = (p.backgroundType as string) || "solid";
+  const bgType = (p["backgroundType"] as string) || "solid";
   return (
     <>
       <Field label="Background Type">
@@ -129,19 +129,19 @@ function SectionProps({ p, update }: { p: Record<string, unknown>; update: (k: s
           </SelectContent>
         </Select>
       </Field>
-      {bgType === "solid" && <ColorField label="Background Color" value={p.backgroundColor as string} onChange={(v) => update("backgroundColor", v)} />}
+      {bgType === "solid" && <ColorField label="Background Color" value={p["backgroundColor"] as string} onChange={(v) => update("backgroundColor", v)} />}
       {bgType === "gradient" && (
         <>
-          <ColorField label="Gradient From" value={p.gradientFrom as string} onChange={(v) => update("gradientFrom", v)} />
-          <ColorField label="Gradient To" value={p.gradientTo as string} onChange={(v) => update("gradientTo", v)} />
+          <ColorField label="Gradient From" value={p["gradientFrom"] as string} onChange={(v) => update("gradientFrom", v)} />
+          <ColorField label="Gradient To" value={p["gradientTo"] as string} onChange={(v) => update("gradientTo", v)} />
         </>
       )}
       {bgType === "image" && (
         <>
-          <Field label="Background Image URL"><Input value={(p.backgroundImage as string) || ""} onChange={(e) => update("backgroundImage", e.target.value)} placeholder="https://…" /></Field>
+          <Field label="Background Image URL"><Input value={(p["backgroundImage"] as string) || ""} onChange={(e) => update("backgroundImage", e.target.value)} placeholder="https://…" /></Field>
           <ImageUploadButton onUploaded={(url) => update("backgroundImage", url)} label="Upload Background" />
           <Field label="Position">
-            <Select value={(p.backgroundPosition as string) || "center"} onValueChange={(v) => update("backgroundPosition", v)}>
+            <Select value={(p["backgroundPosition"] as string) || "center"} onValueChange={(v) => update("backgroundPosition", v)}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="center">Center</SelectItem>
@@ -157,7 +157,7 @@ function SectionProps({ p, update }: { p: Record<string, unknown>; update: (k: s
             </Select>
           </Field>
           <Field label="Size">
-            <Select value={(p.backgroundSize as string) || "cover"} onValueChange={(v) => update("backgroundSize", v)}>
+            <Select value={(p["backgroundSize"] as string) || "cover"} onValueChange={(v) => update("backgroundSize", v)}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="cover">Cover</SelectItem>
@@ -168,7 +168,7 @@ function SectionProps({ p, update }: { p: Record<string, unknown>; update: (k: s
             </Select>
           </Field>
           <Field label="Repeat">
-            <Select value={(p.backgroundRepeat as string) || "no-repeat"} onValueChange={(v) => update("backgroundRepeat", v)}>
+            <Select value={(p["backgroundRepeat"] as string) || "no-repeat"} onValueChange={(v) => update("backgroundRepeat", v)}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="no-repeat">No Repeat</SelectItem>
@@ -178,22 +178,22 @@ function SectionProps({ p, update }: { p: Record<string, unknown>; update: (k: s
               </SelectContent>
             </Select>
           </Field>
-          <ColorField label="Overlay Color" value={(p.overlayColor as string) || "#000000"} onChange={(v) => update("overlayColor", v)} />
-          <Field label="Overlay Opacity (0-100)"><Input type="number" min={0} max={100} value={String(p.backgroundOverlay ?? 0)} onChange={(e) => update("backgroundOverlay", Number(e.target.value))} /></Field>
+          <ColorField label="Overlay Color" value={(p["overlayColor"] as string) || "#000000"} onChange={(v) => update("overlayColor", v)} />
+          <Field label="Overlay Opacity (0-100)"><Input type="number" min={0} max={100} value={String(p["backgroundOverlay"] ?? 0)} onChange={(e) => update("backgroundOverlay", Number(e.target.value))} /></Field>
         </>
       )}
       <div className="grid grid-cols-2 gap-2">
-        <Field label="Pad Top"><Input value={String(p.paddingTop ?? "40")} onChange={(e) => update("paddingTop", e.target.value)} className="h-8 text-xs" /></Field>
-        <Field label="Pad Right"><Input value={String(p.paddingRight ?? "20")} onChange={(e) => update("paddingRight", e.target.value)} className="h-8 text-xs" /></Field>
-        <Field label="Pad Bottom"><Input value={String(p.paddingBottom ?? "40")} onChange={(e) => update("paddingBottom", e.target.value)} className="h-8 text-xs" /></Field>
-        <Field label="Pad Left"><Input value={String(p.paddingLeft ?? "20")} onChange={(e) => update("paddingLeft", e.target.value)} className="h-8 text-xs" /></Field>
+        <Field label="Pad Top"><Input value={String(p["paddingTop"] ?? "40")} onChange={(e) => update("paddingTop", e.target.value)} className="h-8 text-xs" /></Field>
+        <Field label="Pad Right"><Input value={String(p["paddingRight"] ?? "20")} onChange={(e) => update("paddingRight", e.target.value)} className="h-8 text-xs" /></Field>
+        <Field label="Pad Bottom"><Input value={String(p["paddingBottom"] ?? "40")} onChange={(e) => update("paddingBottom", e.target.value)} className="h-8 text-xs" /></Field>
+        <Field label="Pad Left"><Input value={String(p["paddingLeft"] ?? "20")} onChange={(e) => update("paddingLeft", e.target.value)} className="h-8 text-xs" /></Field>
       </div>
       <div className="grid grid-cols-2 gap-2">
-        <Field label="Margin Top"><Input value={String(p.marginTop ?? "0")} onChange={(e) => update("marginTop", e.target.value)} className="h-8 text-xs" /></Field>
-        <Field label="Margin Bottom"><Input value={String(p.marginBottom ?? "0")} onChange={(e) => update("marginBottom", e.target.value)} className="h-8 text-xs" /></Field>
+        <Field label="Margin Top"><Input value={String(p["marginTop"] ?? "0")} onChange={(e) => update("marginTop", e.target.value)} className="h-8 text-xs" /></Field>
+        <Field label="Margin Bottom"><Input value={String(p["marginBottom"] ?? "0")} onChange={(e) => update("marginBottom", e.target.value)} className="h-8 text-xs" /></Field>
       </div>
       <Field label="Max Width">
-        <Select value={(p.maxWidth as string) || "960px"} onValueChange={(v) => update("maxWidth", v)}>
+        <Select value={(p["maxWidth"] as string) || "960px"} onValueChange={(v) => update("maxWidth", v)}>
           <SelectTrigger><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="720px">720px</SelectItem>
@@ -204,13 +204,13 @@ function SectionProps({ p, update }: { p: Record<string, unknown>; update: (k: s
           </SelectContent>
         </Select>
       </Field>
-      <AlignField value={(p.alignment as string) || "center"} onChange={(v) => update("alignment", v)} />
-      <Field label="Border Radius"><Input value={String(p.borderRadius ?? "0")} onChange={(e) => update("borderRadius", e.target.value)} className="h-8 text-xs" /></Field>
-      <Field label="Border Width"><Input value={String(p.borderWidth ?? "0")} onChange={(e) => update("borderWidth", e.target.value)} className="h-8 text-xs" /></Field>
-      <SwitchField label="Shadow" checked={!!p.shadow} onChange={(v) => update("shadow", v)} />
-      {!!p.shadow && (
+      <AlignField value={(p["alignment"] as string) || "center"} onChange={(v) => update("alignment", v)} />
+      <Field label="Border Radius"><Input value={String(p["borderRadius"] ?? "0")} onChange={(e) => update("borderRadius", e.target.value)} className="h-8 text-xs" /></Field>
+      <Field label="Border Width"><Input value={String(p["borderWidth"] ?? "0")} onChange={(e) => update("borderWidth", e.target.value)} className="h-8 text-xs" /></Field>
+      <SwitchField label="Shadow" checked={!!p["shadow"]} onChange={(v) => update("shadow", v)} />
+      {!!p["shadow"] && (
         <Field label="Shadow Intensity">
-          <Select value={(p.shadowIntensity as string) || "medium"} onValueChange={(v) => update("shadowIntensity", v)}>
+          <Select value={(p["shadowIntensity"] as string) || "medium"} onValueChange={(v) => update("shadowIntensity", v)}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="light">Light</SelectItem>
@@ -222,9 +222,9 @@ function SectionProps({ p, update }: { p: Record<string, unknown>; update: (k: s
       )}
       <div className="space-y-1 pt-1">
         <p className="text-[11px] font-medium text-muted-foreground">Visibility</p>
-        <SwitchField label="Hide on Mobile" checked={!!p.hideOnMobile} onChange={(v) => update("hideOnMobile", v)} />
-        <SwitchField label="Hide on Tablet" checked={!!p.hideOnTablet} onChange={(v) => update("hideOnTablet", v)} />
-        <SwitchField label="Hide on Desktop" checked={!!p.hideOnDesktop} onChange={(v) => update("hideOnDesktop", v)} />
+        <SwitchField label="Hide on Mobile" checked={!!p["hideOnMobile"]} onChange={(v) => update("hideOnMobile", v)} />
+        <SwitchField label="Hide on Tablet" checked={!!p["hideOnTablet"]} onChange={(v) => update("hideOnTablet", v)} />
+        <SwitchField label="Hide on Desktop" checked={!!p["hideOnDesktop"]} onChange={(v) => update("hideOnDesktop", v)} />
       </div>
     </>
   );
@@ -237,18 +237,18 @@ function ColumnsProps({ p, update, type }: { p: Record<string, unknown>; update:
     : type === "columns3"
     ? ["33/33/33", "50/25/25", "25/50/25", "25/25/50"]
     : ["25/25/25/25", "40/20/20/20", "20/20/20/40", "30/20/20/30"];
-  const useCustom = !presets.includes((p.columnWidths as string) || presets[0]);
+  const useCustom = !presets.includes((p["columnWidths"] as string) || presets[0]!);
   
   return (
     <>
-      <Field label="Gap"><Input value={(p.gap as string) || "24px"} onChange={(e) => update("gap", e.target.value)} /></Field>
+      <Field label="Gap"><Input value={(p["gap"] as string) || "24px"} onChange={(e) => update("gap", e.target.value)} /></Field>
       <SwitchField label="Custom Widths" checked={useCustom} onChange={(v) => {
         if (!v) update("columnWidths", presets[0]);
         else update("columnWidths", "custom");
       }} />
       {!useCustom ? (
         <Field label="Column Widths">
-          <Select value={(p.columnWidths as string) || presets[0]} onValueChange={(v) => update("columnWidths", v)}>
+          <Select value={(p["columnWidths"] as string) || presets[0]} onValueChange={(v) => update("columnWidths", v)}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
               {presets.map((pr) => <SelectItem key={pr} value={pr}>{pr}</SelectItem>)}
@@ -257,11 +257,11 @@ function ColumnsProps({ p, update, type }: { p: Record<string, unknown>; update:
         </Field>
       ) : (
         <Field label="Custom Widths (e.g. 40/60)">
-          <Input value={(p.columnWidths as string) || presets[0]} onChange={(e) => update("columnWidths", e.target.value)} placeholder="40/60" className="h-8 text-xs" />
+          <Input value={(p["columnWidths"] as string) || presets[0]} onChange={(e) => update("columnWidths", e.target.value)} placeholder="40/60" className="h-8 text-xs" />
         </Field>
       )}
       <Field label="Vertical Align">
-        <Select value={(p.verticalAlign as string) || "top"} onValueChange={(v) => update("verticalAlign", v)}>
+        <Select value={(p["verticalAlign"] as string) || "top"} onValueChange={(v) => update("verticalAlign", v)}>
           <SelectTrigger><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="top">Top</SelectItem>
@@ -270,7 +270,7 @@ function ColumnsProps({ p, update, type }: { p: Record<string, unknown>; update:
           </SelectContent>
         </Select>
       </Field>
-      <SwitchField label="Stack on Mobile" checked={p.stackOnMobile !== false} onChange={(v) => update("stackOnMobile", v)} />
+      <SwitchField label="Stack on Mobile" checked={p["stackOnMobile"] !== false} onChange={(v) => update("stackOnMobile", v)} />
     </>
   );
 }
@@ -281,7 +281,7 @@ function HeadingProps({ p, update }: { p: Record<string, unknown>; update: (k: s
   const LEVEL_DEFAULT_SIZE: Record<string, string> = { h1: "48px", h2: "36px", h3: "28px" };
 
   const handleLevelChange = (newLevel: string) => {
-    const currentSize = (p.fontSize as string) || "";
+    const currentSize = (p["fontSize"] as string) || "";
     const isAtLevelDefault = Object.values(LEVEL_DEFAULT_SIZE).includes(currentSize) || currentSize === "";
     // If the user hasn't customized away from a default, snap font size to new level's default
     if (isAtLevelDefault) {
@@ -299,7 +299,7 @@ function HeadingProps({ p, update }: { p: Record<string, unknown>; update: (k: s
         <Label className="text-xs">Text</Label>
         <div className="mt-1">
           <FunnelTextEditor
-            value={(p.text as string) || ""}
+            value={(p["text"] as string) || ""}
             onChange={(v) => update("text", v)}
             placeholder="Enter heading text…"
             minHeight="80px"
@@ -307,7 +307,7 @@ function HeadingProps({ p, update }: { p: Record<string, unknown>; update: (k: s
         </div>
       </div>
       <Field label="Level">
-        <Select value={(p.level as string) || "h2"} onValueChange={handleLevelChange}>
+        <Select value={(p["level"] as string) || "h2"} onValueChange={handleLevelChange}>
           <SelectTrigger><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="h1">H1</SelectItem>
@@ -316,10 +316,10 @@ function HeadingProps({ p, update }: { p: Record<string, unknown>; update: (k: s
           </SelectContent>
         </Select>
       </Field>
-      <AlignField value={p.align as string} onChange={(v) => update("align", v)} />
-      <ColorField label="Color" value={p.color as string} onChange={(v) => update("color", v)} />
+      <AlignField value={p["align"] as string} onChange={(v) => update("align", v)} />
+      <ColorField label="Color" value={p["color"] as string} onChange={(v) => update("color", v)} />
       <FontSizeField
-        value={(p.fontSize as string) || ""}
+        value={(p["fontSize"] as string) || ""}
         onChange={(v) => update("fontSize", v)}
         presets={HEADING_FONT_PRESETS}
         step={2}
@@ -328,7 +328,7 @@ function HeadingProps({ p, update }: { p: Record<string, unknown>; update: (k: s
         fallbackPx={36}
       />
       <Field label="Font Weight">
-        <Select value={(p.fontWeight as string) || "bold"} onValueChange={(v) => update("fontWeight", v)}>
+        <Select value={(p["fontWeight"] as string) || "bold"} onValueChange={(v) => update("fontWeight", v)}>
           <SelectTrigger><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="normal">Normal</SelectItem>
@@ -339,11 +339,11 @@ function HeadingProps({ p, update }: { p: Record<string, unknown>; update: (k: s
           </SelectContent>
         </Select>
       </Field>
-      <Field label="Line Height"><Input value={(p.lineHeight as string) || ""} onChange={(e) => update("lineHeight", e.target.value)} placeholder="e.g. 1.2" /></Field>
-      <Field label="Max Width"><Input value={(p.maxWidth as string) || ""} onChange={(e) => update("maxWidth", e.target.value)} placeholder="e.g. 600px" /></Field>
+      <Field label="Line Height"><Input value={(p["lineHeight"] as string) || ""} onChange={(e) => update("lineHeight", e.target.value)} placeholder="e.g. 1.2" /></Field>
+      <Field label="Max Width"><Input value={(p["maxWidth"] as string) || ""} onChange={(e) => update("maxWidth", e.target.value)} placeholder="e.g. 600px" /></Field>
       <div className="grid grid-cols-2 gap-2">
-        <Field label="Border Width"><Input value={String(p.borderWidth ?? "0")} onChange={(e) => update("borderWidth", e.target.value)} placeholder="e.g. 2" className="h-8 text-xs" /></Field>
-        <ColorField label="Border Color" value={(p.borderColor as string) || "#e5e7eb"} onChange={(v) => update("borderColor", v)} />
+        <Field label="Border Width"><Input value={String(p["borderWidth"] ?? "0")} onChange={(e) => update("borderWidth", e.target.value)} placeholder="e.g. 2" className="h-8 text-xs" /></Field>
+        <ColorField label="Border Color" value={(p["borderColor"] as string) || "#e5e7eb"} onChange={(v) => update("borderColor", v)} />
       </div>
     </>
   );
@@ -357,17 +357,17 @@ function TextProps({ p, update }: { p: Record<string, unknown>; update: (k: stri
         <Label className="text-xs">Content</Label>
         <div className="mt-1">
           <FunnelTextEditor
-            value={(p.text as string) || ""}
+            value={(p["text"] as string) || ""}
             onChange={(v) => update("text", v)}
             placeholder="Enter text content with {{variables}}…"
             minHeight="200px"
           />
         </div>
       </div>
-      <AlignField value={p.align as string} onChange={(v) => update("align", v)} />
-      <ColorField label="Color" value={p.color as string} onChange={(v) => update("color", v)} />
+      <AlignField value={p["align"] as string} onChange={(v) => update("align", v)} />
+      <ColorField label="Color" value={p["color"] as string} onChange={(v) => update("color", v)} />
       <FontSizeField
-        value={(p.fontSize as string) || ""}
+        value={(p["fontSize"] as string) || ""}
         onChange={(v) => update("fontSize", v)}
         presets={TEXT_FONT_PRESETS}
         step={1}
@@ -377,7 +377,7 @@ function TextProps({ p, update }: { p: Record<string, unknown>; update: (k: stri
       />
 
       <Field label="Font Weight">
-        <Select value={(p.fontWeight as string) || "normal"} onValueChange={(v) => update("fontWeight", v)}>
+        <Select value={(p["fontWeight"] as string) || "normal"} onValueChange={(v) => update("fontWeight", v)}>
           <SelectTrigger><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="normal">Normal</SelectItem>
@@ -388,11 +388,11 @@ function TextProps({ p, update }: { p: Record<string, unknown>; update: (k: stri
           </SelectContent>
         </Select>
       </Field>
-      <Field label="Line Height"><Input value={(p.lineHeight as string) || ""} onChange={(e) => update("lineHeight", e.target.value)} placeholder="e.g. 1.6" /></Field>
-      <Field label="Max Width"><Input value={(p.maxWidth as string) || ""} onChange={(e) => update("maxWidth", e.target.value)} placeholder="e.g. 600px" /></Field>
+      <Field label="Line Height"><Input value={(p["lineHeight"] as string) || ""} onChange={(e) => update("lineHeight", e.target.value)} placeholder="e.g. 1.6" /></Field>
+      <Field label="Max Width"><Input value={(p["maxWidth"] as string) || ""} onChange={(e) => update("maxWidth", e.target.value)} placeholder="e.g. 600px" /></Field>
       <div className="grid grid-cols-2 gap-2">
-        <Field label="Border Width"><Input value={String(p.borderWidth ?? "0")} onChange={(e) => update("borderWidth", e.target.value)} placeholder="e.g. 1" className="h-8 text-xs" /></Field>
-        <ColorField label="Border Color" value={(p.borderColor as string) || "#e5e7eb"} onChange={(v) => update("borderColor", v)} />
+        <Field label="Border Width"><Input value={String(p["borderWidth"] ?? "0")} onChange={(e) => update("borderWidth", e.target.value)} placeholder="e.g. 1" className="h-8 text-xs" /></Field>
+        <ColorField label="Border Color" value={(p["borderColor"] as string) || "#e5e7eb"} onChange={(v) => update("borderColor", v)} />
       </div>
     </>
   );
@@ -402,13 +402,13 @@ function TextProps({ p, update }: { p: Record<string, unknown>; update: (k: stri
 function ImageProps({ p, update }: { p: Record<string, unknown>; update: (k: string, v: unknown) => void }) {
   return (
     <>
-      <Field label="Image URL"><Input value={(p.src as string) || ""} onChange={(e) => update("src", e.target.value)} placeholder="https://…" /></Field>
+      <Field label="Image URL"><Input value={(p["src"] as string) || ""} onChange={(e) => update("src", e.target.value)} placeholder="https://…" /></Field>
       <ImageUploadButton onUploaded={(url) => update("src", url)} label="Upload Image" />
-      <Field label="Alt Text"><Input value={(p.alt as string) || ""} onChange={(e) => update("alt", e.target.value)} /></Field>
-      <Field label="Width"><Input value={(p.width as string) || "100%"} onChange={(e) => update("width", e.target.value)} /></Field>
-      <Field label="Border Radius"><Input value={(p.borderRadius as string) || "8px"} onChange={(e) => update("borderRadius", e.target.value)} /></Field>
+      <Field label="Alt Text"><Input value={(p["alt"] as string) || ""} onChange={(e) => update("alt", e.target.value)} /></Field>
+      <Field label="Width"><Input value={(p["width"] as string) || "100%"} onChange={(e) => update("width", e.target.value)} /></Field>
+      <Field label="Border Radius"><Input value={(p["borderRadius"] as string) || "8px"} onChange={(e) => update("borderRadius", e.target.value)} /></Field>
       <Field label="Object Fit">
-        <Select value={(p.objectFit as string) || "cover"} onValueChange={(v) => update("objectFit", v)}>
+        <Select value={(p["objectFit"] as string) || "cover"} onValueChange={(v) => update("objectFit", v)}>
           <SelectTrigger><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="cover">Cover</SelectItem>
@@ -417,9 +417,9 @@ function ImageProps({ p, update }: { p: Record<string, unknown>; update: (k: str
           </SelectContent>
         </Select>
       </Field>
-      <AlignField value={(p.alignment as string) || "center"} onChange={(v) => update("alignment", v)} />
-      <SwitchField label="Shadow" checked={!!p.shadow} onChange={(v) => update("shadow", v)} />
-      <Field label="Link URL"><Input value={(p.linkUrl as string) || ""} onChange={(e) => update("linkUrl", e.target.value)} placeholder="Optional link wrap" /></Field>
+      <AlignField value={(p["alignment"] as string) || "center"} onChange={(v) => update("alignment", v)} />
+      <SwitchField label="Shadow" checked={!!p["shadow"]} onChange={(v) => update("shadow", v)} />
+      <Field label="Link URL"><Input value={(p["linkUrl"] as string) || ""} onChange={(e) => update("linkUrl", e.target.value)} placeholder="Optional link wrap" /></Field>
     </>
   );
 }
@@ -462,13 +462,13 @@ function ImageUploadButton({ onUploaded, label }: { onUploaded: (url: string) =>
 function ButtonProps({ p, update }: { p: Record<string, unknown>; update: (k: string, v: unknown) => void }) {
   return (
     <>
-      <Field label="Text"><Input value={(p.text as string) || ""} onChange={(e) => update("text", e.target.value)} /></Field>
-      <Field label="Link"><Input value={(p.link as string) || "#"} onChange={(e) => update("link", e.target.value)} /></Field>
-      <ColorField label="Background" value={p.backgroundColor as string} onChange={(v) => update("backgroundColor", v)} />
-      <ColorField label="Text Color" value={p.textColor as string} onChange={(v) => update("textColor", v)} />
-      <AlignField value={p.align as string} onChange={(v) => update("align", v)} />
+      <Field label="Text"><Input value={(p["text"] as string) || ""} onChange={(e) => update("text", e.target.value)} /></Field>
+      <Field label="Link"><Input value={(p["link"] as string) || "#"} onChange={(e) => update("link", e.target.value)} /></Field>
+      <ColorField label="Background" value={p["backgroundColor"] as string} onChange={(v) => update("backgroundColor", v)} />
+      <ColorField label="Text Color" value={p["textColor"] as string} onChange={(v) => update("textColor", v)} />
+      <AlignField value={p["align"] as string} onChange={(v) => update("align", v)} />
       <Field label="Size">
-        <Select value={(p.size as string) || "lg"} onValueChange={(v) => update("size", v)}>
+        <Select value={(p["size"] as string) || "lg"} onValueChange={(v) => update("size", v)}>
           <SelectTrigger><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="sm">Small</SelectItem>
@@ -476,11 +476,11 @@ function ButtonProps({ p, update }: { p: Record<string, unknown>; update: (k: st
           </SelectContent>
         </Select>
       </Field>
-      <Field label="Border Radius"><Input value={(p.borderRadius as string) || "8px"} onChange={(e) => update("borderRadius", e.target.value)} /></Field>
-      <SwitchField label="Open in New Tab" checked={!!p.openNewTab} onChange={(v) => update("openNewTab", v)} />
+      <Field label="Border Radius"><Input value={(p["borderRadius"] as string) || "8px"} onChange={(e) => update("borderRadius", e.target.value)} /></Field>
+      <SwitchField label="Open in New Tab" checked={!!p["openNewTab"]} onChange={(v) => update("openNewTab", v)} />
       <div className="grid grid-cols-2 gap-2">
-        <Field label="Padding X"><Input value={String(p.paddingX ?? "32")} onChange={(e) => update("paddingX", e.target.value)} className="h-8 text-xs" /></Field>
-        <Field label="Padding Y"><Input value={String(p.paddingY ?? "12")} onChange={(e) => update("paddingY", e.target.value)} className="h-8 text-xs" /></Field>
+        <Field label="Padding X"><Input value={String(p["paddingX"] ?? "32")} onChange={(e) => update("paddingX", e.target.value)} className="h-8 text-xs" /></Field>
+        <Field label="Padding Y"><Input value={String(p["paddingY"] ?? "12")} onChange={(e) => update("paddingY", e.target.value)} className="h-8 text-xs" /></Field>
       </div>
     </>
   );
@@ -490,10 +490,10 @@ function ButtonProps({ p, update }: { p: Record<string, unknown>; update: (k: st
 function DividerProps({ p, update }: { p: Record<string, unknown>; update: (k: string, v: unknown) => void }) {
   return (
     <>
-      <ColorField label="Color" value={p.color as string} onChange={(v) => update("color", v)} />
-      <Field label="Thickness"><Input value={(p.thickness as string) || "1px"} onChange={(e) => update("thickness", e.target.value)} /></Field>
+      <ColorField label="Color" value={p["color"] as string} onChange={(v) => update("color", v)} />
+      <Field label="Thickness"><Input value={(p["thickness"] as string) || "1px"} onChange={(e) => update("thickness", e.target.value)} /></Field>
       <Field label="Style">
-        <Select value={(p.style as string) || "solid"} onValueChange={(v) => update("style", v)}>
+        <Select value={(p["style"] as string) || "solid"} onValueChange={(v) => update("style", v)}>
           <SelectTrigger><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="solid">Solid</SelectItem>
@@ -502,14 +502,14 @@ function DividerProps({ p, update }: { p: Record<string, unknown>; update: (k: s
           </SelectContent>
         </Select>
       </Field>
-      <Field label="Width"><Input value={(p.width as string) || "100%"} onChange={(e) => update("width", e.target.value)} /></Field>
+      <Field label="Width"><Input value={(p["width"] as string) || "100%"} onChange={(e) => update("width", e.target.value)} /></Field>
     </>
   );
 }
 
 /* ─── Spacer ─── */
 function SpacerProps({ p, update }: { p: Record<string, unknown>; update: (k: string, v: unknown) => void }) {
-  return <Field label="Height"><Input value={(p.height as string) || "40px"} onChange={(e) => update("height", e.target.value)} /></Field>;
+  return <Field label="Height"><Input value={(p["height"] as string) || "40px"} onChange={(e) => update("height", e.target.value)} /></Field>;
 }
 
 /* ─── Form ─── */
@@ -520,7 +520,7 @@ function FormProps({ p, update }: { p: Record<string, unknown>; update: (k: stri
         <Label className="text-xs">Fields</Label>
         <div className="mt-1 space-y-1">
           {["firstName", "lastName", "email", "phone"].map((f) => {
-            const fields = (p.fields as string[]) || ["email"];
+            const fields = (p["fields"] as string[]) || ["email"];
             const checked = fields.includes(f);
             return (
               <label key={f} className="flex items-center gap-2 text-sm cursor-pointer select-none">
@@ -541,8 +541,8 @@ function FormProps({ p, update }: { p: Record<string, unknown>; update: (k: stri
           })}
         </div>
       </div>
-      <Field label="Button Text"><Input value={(p.buttonText as string) || "Submit"} onChange={(e) => update("buttonText", e.target.value)} /></Field>
-      <ColorField label="Button Color" value={p.buttonColor as string} onChange={(v) => update("buttonColor", v)} />
+      <Field label="Button Text"><Input value={(p["buttonText"] as string) || "Submit"} onChange={(e) => update("buttonText", e.target.value)} /></Field>
+      <ColorField label="Button Color" value={p["buttonColor"] as string} onChange={(v) => update("buttonColor", v)} />
     </>
   );
 }
@@ -551,7 +551,7 @@ function FormProps({ p, update }: { p: Record<string, unknown>; update: (k: stri
 function TestimonialsProps({ p, update }: { p: Record<string, unknown>; update: (k: string, v: unknown) => void }) {
   return (
     <ListEditor
-      items={(p.items as any[]) || []}
+      items={(p["items"] as any[]) || []}
       renderItem={(item, i, updateItem, removeItem) => (
         <div key={i} className="space-y-1 rounded border p-2">
           <Input value={item.name} onChange={(e) => updateItem(i, { ...item, name: e.target.value })} placeholder="Name" className="h-8 text-xs" />
@@ -560,7 +560,7 @@ function TestimonialsProps({ p, update }: { p: Record<string, unknown>; update: 
           <Button variant="ghost" size="sm" onClick={() => removeItem(i)} className="h-6 text-xs text-destructive"><Trash2 className="mr-1 h-3 w-3" />Remove</Button>
         </div>
       )}
-      onAdd={() => update("items", [...(p.items as any[] || []), { name: "Name", text: "Quote", role: "Role" }])}
+      onAdd={() => update("items", [...(p["items"] as any[] || []), { name: "Name", text: "Quote", role: "Role" }])}
       onUpdate={(items) => update("items", items)}
       label="Testimonials"
     />
@@ -571,25 +571,25 @@ function TestimonialsProps({ p, update }: { p: Record<string, unknown>; update: 
 function PricingProps({ p, update }: { p: Record<string, unknown>; update: (k: string, v: unknown) => void }) {
   return (
     <>
-      <Field label="Title"><Input value={(p.title as string) || ""} onChange={(e) => update("title", e.target.value)} /></Field>
-      <Field label="Price"><Input value={(p.price as string) || ""} onChange={(e) => update("price", e.target.value)} /></Field>
-      <Field label="Button Text"><Input value={(p.buttonText as string) || ""} onChange={(e) => update("buttonText", e.target.value)} /></Field>
-      <ColorField label="Button Color" value={p.buttonColor as string} onChange={(v) => update("buttonColor", v)} />
+      <Field label="Title"><Input value={(p["title"] as string) || ""} onChange={(e) => update("title", e.target.value)} /></Field>
+      <Field label="Price"><Input value={(p["price"] as string) || ""} onChange={(e) => update("price", e.target.value)} /></Field>
+      <Field label="Button Text"><Input value={(p["buttonText"] as string) || ""} onChange={(e) => update("buttonText", e.target.value)} /></Field>
+      <ColorField label="Button Color" value={p["buttonColor"] as string} onChange={(v) => update("buttonColor", v)} />
       <div>
         <Label className="text-xs">Features</Label>
-        {((p.features as string[]) || []).map((f, i) => (
+        {((p["features"] as string[]) || []).map((f, i) => (
           <div key={i} className="mt-1 flex gap-1">
             <Input value={f} className="h-8 text-xs" onChange={(e) => {
-              const next = [...(p.features as string[])];
+              const next = [...(p["features"] as string[])];
               next[i] = e.target.value;
               update("features", next);
             }} />
-            <Button variant="ghost" size="sm" className="h-8 px-2 text-destructive" onClick={() => update("features", (p.features as string[]).filter((_, j) => j !== i))}>
+            <Button variant="ghost" size="sm" className="h-8 px-2 text-destructive" onClick={() => update("features", (p["features"] as string[]).filter((_, j) => j !== i))}>
               <Trash2 className="h-3 w-3" />
             </Button>
           </div>
         ))}
-        <Button variant="ghost" size="sm" className="mt-1 h-7 text-xs" onClick={() => update("features", [...(p.features as string[] || []), "New feature"])}>
+        <Button variant="ghost" size="sm" className="mt-1 h-7 text-xs" onClick={() => update("features", [...(p["features"] as string[] || []), "New feature"])}>
           <Plus className="mr-1 h-3 w-3" />Add Feature
         </Button>
       </div>
@@ -601,7 +601,7 @@ function PricingProps({ p, update }: { p: Record<string, unknown>; update: (k: s
 function FaqProps({ p, update }: { p: Record<string, unknown>; update: (k: string, v: unknown) => void }) {
   return (
     <ListEditor
-      items={(p.items as any[]) || []}
+      items={(p["items"] as any[]) || []}
       renderItem={(item, i, updateItem, removeItem) => (
         <div key={i} className="space-y-1 rounded border p-2">
           <Input value={item.q} onChange={(e) => updateItem(i, { ...item, q: e.target.value })} placeholder="Question" className="h-8 text-xs" />
@@ -609,7 +609,7 @@ function FaqProps({ p, update }: { p: Record<string, unknown>; update: (k: strin
           <Button variant="ghost" size="sm" onClick={() => removeItem(i)} className="h-6 text-xs text-destructive"><Trash2 className="mr-1 h-3 w-3" />Remove</Button>
         </div>
       )}
-      onAdd={() => update("items", [...(p.items as any[] || []), { q: "Question?", a: "Answer." }])}
+      onAdd={() => update("items", [...(p["items"] as any[] || []), { q: "Question?", a: "Answer." }])}
       onUpdate={(items) => update("items", items)}
       label="Items"
     />
@@ -620,12 +620,12 @@ function FaqProps({ p, update }: { p: Record<string, unknown>; update: (k: strin
 function EmbedProps({ p, update }: { p: Record<string, unknown>; update: (k: string, v: unknown) => void }) {
   return (
     <>
-      <Field label="Embed URL"><Input value={(p.src as string) || ""} onChange={(e) => update("src", e.target.value)} placeholder="https://…" /></Field>
-      <Field label="Height"><Input value={(p.height as string) || "400px"} onChange={(e) => update("height", e.target.value)} /></Field>
-      <SwitchField label="Use Aspect Ratio" checked={!!p.useAspectRatio} onChange={(v) => update("useAspectRatio", v)} />
-      {!!p.useAspectRatio && (
+      <Field label="Embed URL"><Input value={(p["src"] as string) || ""} onChange={(e) => update("src", e.target.value)} placeholder="https://…" /></Field>
+      <Field label="Height"><Input value={(p["height"] as string) || "400px"} onChange={(e) => update("height", e.target.value)} /></Field>
+      <SwitchField label="Use Aspect Ratio" checked={!!p["useAspectRatio"]} onChange={(v) => update("useAspectRatio", v)} />
+      {!!p["useAspectRatio"] && (
         <Field label="Aspect Ratio">
-          <Select value={(p.aspectRatio as string) || "16:9"} onValueChange={(v) => update("aspectRatio", v)}>
+          <Select value={(p["aspectRatio"] as string) || "16:9"} onValueChange={(v) => update("aspectRatio", v)}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="16:9">16:9</SelectItem>
@@ -636,11 +636,11 @@ function EmbedProps({ p, update }: { p: Record<string, unknown>; update: (k: str
           </Select>
         </Field>
       )}
-      <Field label="Max Width"><Input value={(p.maxWidth as string) || ""} onChange={(e) => update("maxWidth", e.target.value)} placeholder="e.g. 800px" /></Field>
-      <AlignField value={(p.alignment as string) || "center"} onChange={(v) => update("alignment", v)} />
+      <Field label="Max Width"><Input value={(p["maxWidth"] as string) || ""} onChange={(e) => update("maxWidth", e.target.value)} placeholder="e.g. 800px" /></Field>
+      <AlignField value={(p["alignment"] as string) || "center"} onChange={(v) => update("alignment", v)} />
       <div className="grid grid-cols-2 gap-2">
-        <Field label="Margin Top"><Input value={String(p.marginTop ?? "0")} onChange={(e) => update("marginTop", e.target.value)} className="h-8 text-xs" /></Field>
-        <Field label="Margin Bottom"><Input value={String(p.marginBottom ?? "0")} onChange={(e) => update("marginBottom", e.target.value)} className="h-8 text-xs" /></Field>
+        <Field label="Margin Top"><Input value={String(p["marginTop"] ?? "0")} onChange={(e) => update("marginTop", e.target.value)} className="h-8 text-xs" /></Field>
+        <Field label="Margin Bottom"><Input value={String(p["marginBottom"] ?? "0")} onChange={(e) => update("marginBottom", e.target.value)} className="h-8 text-xs" /></Field>
       </div>
     </>
   );
@@ -650,9 +650,9 @@ function EmbedProps({ p, update }: { p: Record<string, unknown>; update: (k: str
 function VideoProps({ p, update }: { p: Record<string, unknown>; update: (k: string, v: unknown) => void }) {
   return (
     <>
-      <Field label="Video URL"><Input value={(p.src as string) || ""} onChange={(e) => update("src", e.target.value)} placeholder="YouTube, Vimeo, or .mp4 URL" /></Field>
+      <Field label="Video URL"><Input value={(p["src"] as string) || ""} onChange={(e) => update("src", e.target.value)} placeholder="YouTube, Vimeo, or .mp4 URL" /></Field>
       <Field label="Aspect Ratio">
-        <Select value={(p.aspectRatio as string) || "16:9"} onValueChange={(v) => update("aspectRatio", v)}>
+        <Select value={(p["aspectRatio"] as string) || "16:9"} onValueChange={(v) => update("aspectRatio", v)}>
           <SelectTrigger><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="16:9">16:9</SelectItem>
@@ -663,10 +663,10 @@ function VideoProps({ p, update }: { p: Record<string, unknown>; update: (k: str
         </Select>
       </Field>
       <div className="space-y-1">
-        <SwitchField label="Autoplay" checked={!!p.autoplay} onChange={(v) => update("autoplay", v)} />
-        <SwitchField label="Mute" checked={!!p.mute} onChange={(v) => update("mute", v)} />
-        <SwitchField label="Loop" checked={!!p.loop} onChange={(v) => update("loop", v)} />
-        <SwitchField label="Show Controls" checked={p.controls !== false} onChange={(v) => update("controls", v)} />
+        <SwitchField label="Autoplay" checked={!!p["autoplay"]} onChange={(v) => update("autoplay", v)} />
+        <SwitchField label="Mute" checked={!!p["mute"]} onChange={(v) => update("mute", v)} />
+        <SwitchField label="Loop" checked={!!p["loop"]} onChange={(v) => update("loop", v)} />
+        <SwitchField label="Show Controls" checked={p["controls"] !== false} onChange={(v) => update("controls", v)} />
       </div>
     </>
   );
@@ -720,7 +720,7 @@ function BookingProps({ p, update }: { p: Record<string, unknown>; update: (k: s
         ) : bookingPages.length === 0 ? (
           <p className="text-xs text-muted-foreground">No booking pages found. Create one in Bookings first.</p>
         ) : (
-          <Select value={(p.booking_page_id as string) || ""} onValueChange={(v) => update("booking_page_id", v)}>
+          <Select value={(p["booking_page_id"] as string) || ""} onValueChange={(v) => update("booking_page_id", v)}>
             <SelectTrigger><SelectValue placeholder="Select a booking page" /></SelectTrigger>
             <SelectContent>
               {bookingPages.map((bp) => (
@@ -731,11 +731,11 @@ function BookingProps({ p, update }: { p: Record<string, unknown>; update: (k: s
         )}
       </Field>
       <Field label="Button Text">
-        <Input value={(p.buttonText as string) || "Book a Call"} onChange={(e) => update("buttonText", e.target.value)} className="h-8 text-xs" />
+        <Input value={(p["buttonText"] as string) || "Book a Call"} onChange={(e) => update("buttonText", e.target.value)} className="h-8 text-xs" />
       </Field>
-      <ColorField label="Button Color" value={(p.buttonColor as string) || "#D4AF37"} onChange={(v) => update("buttonColor", v)} />
+      <ColorField label="Button Color" value={(p["buttonColor"] as string) || "#D4AF37"} onChange={(v) => update("buttonColor", v)} />
       <Field label="Button Alignment">
-        <Select value={(p.align as string) || "center"} onValueChange={(v) => update("align", v)}>
+        <Select value={(p["align"] as string) || "center"} onValueChange={(v) => update("align", v)}>
           <SelectTrigger><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="left">Left</SelectItem>
@@ -745,7 +745,7 @@ function BookingProps({ p, update }: { p: Record<string, unknown>; update: (k: s
         </Select>
       </Field>
       <Field label="Button Size">
-        <Select value={(p.size as string) || "lg"} onValueChange={(v) => update("size", v)}>
+        <Select value={(p["size"] as string) || "lg"} onValueChange={(v) => update("size", v)}>
           <SelectTrigger><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="sm">Small</SelectItem>
@@ -755,16 +755,16 @@ function BookingProps({ p, update }: { p: Record<string, unknown>; update: (k: s
         </Select>
       </Field>
       <Field label="Border Radius">
-        <Input value={(p.borderRadius as string) || "8px"} onChange={(e) => update("borderRadius", e.target.value)} placeholder="e.g. 8px" className="h-8 text-xs" />
+        <Input value={(p["borderRadius"] as string) || "8px"} onChange={(e) => update("borderRadius", e.target.value)} placeholder="e.g. 8px" className="h-8 text-xs" />
       </Field>
-      <SwitchField label="Open in New Tab" checked={p.openNewTab !== false} onChange={(v) => update("openNewTab", v)} />
+      <SwitchField label="Open in New Tab" checked={p["openNewTab"] !== false} onChange={(v) => update("openNewTab", v)} />
     </>
   );
 }
 
 /* ─── Cards ─── */
 function CardsProps({ p, update, onChange, blockId }: { p: Record<string, unknown>; update: (k: string, v: unknown) => void; onChange: (id: string, props: Record<string, unknown>) => void; blockId: string }) {
-  const items = (p.items as { icon: string; title: string; description: string }[]) || [];
+  const items = (p["items"] as { icon: string; title: string; description: string }[]) || [];
 
   const updateItem = (index: number, field: string, value: string) => {
     const next = items.map((item, i) => i === index ? { ...item, [field]: value } : item);
@@ -782,7 +782,7 @@ function CardsProps({ p, update, onChange, blockId }: { p: Record<string, unknow
   return (
     <>
       <Field label="Columns">
-        <Select value={String(p.columns ?? 3)} onValueChange={(v) => update("columns", Number(v))}>
+        <Select value={String(p["columns"] ?? 3)} onValueChange={(v) => update("columns", Number(v))}>
           <SelectTrigger><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="1">1 Column</SelectItem>
@@ -791,13 +791,13 @@ function CardsProps({ p, update, onChange, blockId }: { p: Record<string, unknow
           </SelectContent>
         </Select>
       </Field>
-      <ColorField label="Card Background" value={(p.cardBg as string) || "#ffffff"} onChange={(v) => update("cardBg", v)} />
-      <ColorField label="Icon Background" value={(p.iconBg as string) || "#fef3c7"} onChange={(v) => update("iconBg", v)} />
-      <ColorField label="Icon Color" value={(p.iconColor as string) || "#d4af37"} onChange={(v) => update("iconColor", v)} />
-      <ColorField label="Title Color" value={(p.titleColor as string) || "#0B1F3B"} onChange={(v) => update("titleColor", v)} />
-      <ColorField label="Text Color" value={(p.textColor as string) || "#64748b"} onChange={(v) => update("textColor", v)} />
+      <ColorField label="Card Background" value={(p["cardBg"] as string) || "#ffffff"} onChange={(v) => update("cardBg", v)} />
+      <ColorField label="Icon Background" value={(p["iconBg"] as string) || "#fef3c7"} onChange={(v) => update("iconBg", v)} />
+      <ColorField label="Icon Color" value={(p["iconColor"] as string) || "#d4af37"} onChange={(v) => update("iconColor", v)} />
+      <ColorField label="Title Color" value={(p["titleColor"] as string) || "#0B1F3B"} onChange={(v) => update("titleColor", v)} />
+      <ColorField label="Text Color" value={(p["textColor"] as string) || "#64748b"} onChange={(v) => update("textColor", v)} />
       <Field label="Card Border Radius">
-        <Input value={(p.cardBorderRadius as string) || "12px"} onChange={(e) => update("cardBorderRadius", e.target.value)} className="h-8 text-xs" />
+        <Input value={(p["cardBorderRadius"] as string) || "12px"} onChange={(e) => update("cardBorderRadius", e.target.value)} className="h-8 text-xs" />
       </Field>
 
       <div className="pt-2 space-y-3">
@@ -828,14 +828,14 @@ function CountdownProps({ p, update }: { p: Record<string, unknown>; update: (k:
       <Field label="Target Date & Time">
         <Input
           type="datetime-local"
-          value={(p.targetDate as string) || ""}
+          value={(p["targetDate"] as string) || ""}
           onChange={(e) => update("targetDate", e.target.value)}
           className="h-9 text-xs"
         />
       </Field>
       <Field label="Timezone">
         <Select
-          value={(p.timezone as string) || "viewer-local"}
+          value={(p["timezone"] as string) || "viewer-local"}
           onValueChange={(v) => update("timezone", v)}
         >
           <SelectTrigger><SelectValue /></SelectTrigger>
@@ -852,33 +852,33 @@ function CountdownProps({ p, update }: { p: Record<string, unknown>; update: (k:
       </Field>
       <SwitchField
         label="Show timezone abbreviation (e.g. GMT)"
-        checked={p.showTimezone !== false}
+        checked={p["showTimezone"] !== false}
         onChange={(v) => update("showTimezone", v)}
       />
       <Field label="Intro Text (above timer)">
         <Input
-          value={(p.introText as string) || ""}
+          value={(p["introText"] as string) || ""}
           onChange={(e) => update("introText", e.target.value)}
           placeholder="EVENT STARTS IN"
         />
       </Field>
       <Field label="Expired Message">
         <Input
-          value={(p.expiredText as string) || ""}
+          value={(p["expiredText"] as string) || ""}
           onChange={(e) => update("expiredText", e.target.value)}
           placeholder="Event has started"
         />
       </Field>
       <SwitchField
         label="Show Date & Time pills"
-        checked={p.showDateTime !== false}
+        checked={p["showDateTime"] !== false}
         onChange={(v) => update("showDateTime", v)}
       />
-      {p.showDateTime !== false && (
+      {p["showDateTime"] !== false && (
         <div className="grid grid-cols-2 gap-2">
           <Field label="Date Label (override)">
             <Input
-              value={(p.dateLabel as string) || ""}
+              value={(p["dateLabel"] as string) || ""}
               onChange={(e) => update("dateLabel", e.target.value)}
               placeholder="Auto"
               className="h-8 text-xs"
@@ -886,7 +886,7 @@ function CountdownProps({ p, update }: { p: Record<string, unknown>; update: (k:
           </Field>
           <Field label="Time Label (override)">
             <Input
-              value={(p.timeLabel as string) || ""}
+              value={(p["timeLabel"] as string) || ""}
               onChange={(e) => update("timeLabel", e.target.value)}
               placeholder="Auto"
               className="h-8 text-xs"
@@ -896,19 +896,19 @@ function CountdownProps({ p, update }: { p: Record<string, unknown>; update: (k:
       )}
       <SwitchField
         label="Show Unit Labels (DAYS, HOURS…)"
-        checked={p.showLabels !== false}
+        checked={p["showLabels"] !== false}
         onChange={(v) => update("showLabels", v)}
       />
-      <AlignField value={(p.align as string) || "center"} onChange={(v) => update("align", v)} />
+      <AlignField value={(p["align"] as string) || "center"} onChange={(v) => update("align", v)} />
 
       <div className="pt-2">
         <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">Style</p>
         <div className="space-y-3">
-          <ColorField label="Number Color" value={(p.numberColor as string) || "#D4AF37"} onChange={(v) => update("numberColor", v)} />
-          <ColorField label="Label Color" value={(p.labelColor as string) || "#94a3b8"} onChange={(v) => update("labelColor", v)} />
-          <ColorField label="Intro Text Color" value={(p.introColor as string) || "#94a3b8"} onChange={(v) => update("introColor", v)} />
-          <ColorField label="Pill Background" value={(p.pillBg as string) || "rgba(255,255,255,0.04)"} onChange={(v) => update("pillBg", v)} />
-          <ColorField label="Pill Border Color" value={(p.pillBorderColor as string) || "rgba(255,255,255,0.08)"} onChange={(v) => update("pillBorderColor", v)} />
+          <ColorField label="Number Color" value={(p["numberColor"] as string) || "#D4AF37"} onChange={(v) => update("numberColor", v)} />
+          <ColorField label="Label Color" value={(p["labelColor"] as string) || "#94a3b8"} onChange={(v) => update("labelColor", v)} />
+          <ColorField label="Intro Text Color" value={(p["introColor"] as string) || "#94a3b8"} onChange={(v) => update("introColor", v)} />
+          <ColorField label="Pill Background" value={(p["pillBg"] as string) || "rgba(255,255,255,0.04)"} onChange={(v) => update("pillBg", v)} />
+          <ColorField label="Pill Border Color" value={(p["pillBorderColor"] as string) || "rgba(255,255,255,0.08)"} onChange={(v) => update("pillBorderColor", v)} />
         </div>
       </div>
 
@@ -918,7 +918,7 @@ function CountdownProps({ p, update }: { p: Record<string, unknown>; update: (k:
             type="number"
             min={12}
             max={120}
-            value={String(p.numberSize ?? 32)}
+            value={String(p["numberSize"] ?? 32)}
             onChange={(e) => update("numberSize", Number(e.target.value))}
             className="h-8 text-xs"
           />
@@ -928,7 +928,7 @@ function CountdownProps({ p, update }: { p: Record<string, unknown>; update: (k:
             type="number"
             min={8}
             max={32}
-            value={String(p.labelSize ?? 11)}
+            value={String(p["labelSize"] ?? 11)}
             onChange={(e) => update("labelSize", Number(e.target.value))}
             className="h-8 text-xs"
           />
@@ -938,7 +938,7 @@ function CountdownProps({ p, update }: { p: Record<string, unknown>; update: (k:
             type="number"
             min={0}
             max={48}
-            value={String(p.pillBorderRadius ?? 12)}
+            value={String(p["pillBorderRadius"] ?? 12)}
             onChange={(e) => update("pillBorderRadius", Number(e.target.value))}
             className="h-8 text-xs"
           />
@@ -948,7 +948,7 @@ function CountdownProps({ p, update }: { p: Record<string, unknown>; update: (k:
             type="number"
             min={0}
             max={6}
-            value={String(p.pillBorderWidth ?? 1)}
+            value={String(p["pillBorderWidth"] ?? 1)}
             onChange={(e) => update("pillBorderWidth", Number(e.target.value))}
             className="h-8 text-xs"
           />
@@ -958,7 +958,7 @@ function CountdownProps({ p, update }: { p: Record<string, unknown>; update: (k:
             type="number"
             min={0}
             max={48}
-            value={String(p.gap ?? 12)}
+            value={String(p["gap"] ?? 12)}
             onChange={(e) => update("gap", Number(e.target.value))}
             className="h-8 text-xs"
           />
@@ -968,7 +968,7 @@ function CountdownProps({ p, update }: { p: Record<string, unknown>; update: (k:
             type="number"
             min={8}
             max={32}
-            value={String(p.introSize ?? 12)}
+            value={String(p["introSize"] ?? 12)}
             onChange={(e) => update("introSize", Number(e.target.value))}
             className="h-8 text-xs"
           />

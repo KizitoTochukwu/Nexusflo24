@@ -38,7 +38,7 @@ const PRESET_RANGES = [
 ];
 
 function StatCard({ label, value, change, icon: Icon, color = "text-accent" }: {
-  label: string; value: string; change?: string; icon: any; color?: string;
+  label: string; value: string; change?: string | undefined; icon: any; color?: string | undefined;
 }) {
   const isPositive = change?.startsWith("+") || !change?.startsWith("-");
   return (
@@ -60,7 +60,7 @@ function StatCard({ label, value, change, icon: Icon, color = "text-accent" }: {
 
 function exportCSV(rows: Record<string, any>[], filename: string) {
   if (!rows.length) return;
-  const keys = Object.keys(rows[0]);
+  const keys = Object.keys(rows[0]!);
   const csv = [keys.join(","), ...rows.map((r) => keys.map((k) => `"${r[k] ?? ""}"`).join(","))].join("\n");
   const blob = new Blob([csv], { type: "text/csv" });
   const a = document.createElement("a");

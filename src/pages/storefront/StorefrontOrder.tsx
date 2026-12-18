@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "@/lib/router-compat";
 import { CheckCircle2, Download, Loader2, RefreshCw, Repeat } from "lucide-react";
 import { toast } from "sonner";
 import Seo from "@/components/seo/Seo";
@@ -228,11 +228,11 @@ export default function StorefrontOrder() {
           </div>
         )}
 
-        {order.shipping_address?.line1 && (
+        {order.shipping_address?.["line1"] && (
           <div className="mt-6 rounded-2xl border bg-card p-6 text-sm">
             <h2 className="font-semibold">Delivery address</h2>
             <p className="mt-2 text-muted-foreground">
-              {[order.shipping_address.line1, order.shipping_address.city, order.shipping_address.postal_code, order.shipping_address.country]
+              {[order.shipping_address["line1"], order.shipping_address["city"], order.shipping_address["postal_code"], order.shipping_address["country"]]
                 .filter(Boolean)
                 .join(", ")}
             </p>

@@ -77,7 +77,7 @@ export default function CfProspects() {
       return;
     }
     setRows(parsed);
-    setMapping(autoMapHeaders(parsed[0]));
+    setMapping(autoMapHeaders(parsed[0]!));
     setImportOpen(true);
   };
 
@@ -90,7 +90,7 @@ export default function CfProspects() {
     }
     const payload: ImportRow[] = body.map((r) => {
       const obj: any = {};
-      headers.forEach((_, i) => {
+      headers!.forEach((_, i) => {
         const field = mapping[i];
         if (field) obj[field] = r[i]?.trim() ?? "";
       });

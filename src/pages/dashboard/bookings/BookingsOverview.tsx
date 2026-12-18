@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useWorkspaceId } from "@/hooks/useWorkspaceId";
 import { useBookings, useBookingPages } from "@/hooks/useBookings";
 import { useAppointmentTypes } from "@/hooks/useAppointmentTypes";

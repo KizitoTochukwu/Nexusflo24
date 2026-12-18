@@ -63,7 +63,7 @@ function normalizeVarKey(raw: string): string {
   let normalized = String(raw);
   if (normalized.includes(".")) {
     const parts = normalized.split(".");
-    const prefix = parts[0].replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase();
+    const prefix = parts[0]!.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase();
     const tail = parts.slice(1).join("_");
     if (["contact", "lead", "customer", "person"].includes(prefix)) normalized = tail;
     else if (["opportunity", "deal"].includes(prefix)) normalized = `opportunity_${tail}`;

@@ -13,8 +13,8 @@ type Props = {
   recordType: CrmRecordType;
   recordId: string;
   /** Restrict to a subset of activity types (used by the channel tabs). */
-  limitToTypes?: string[];
-  emptyLabel?: string;
+  limitToTypes?: string[] | undefined;
+  emptyLabel?: string | undefined;
 };
 
 const CrmTimeline = ({ recordType, recordId, limitToTypes, emptyLabel }: Props) => {

@@ -7,7 +7,7 @@ export const csvEscape = (v: unknown) => {
 
 export function buildCsv<T extends Record<string, any>>(
   rows: T[],
-  columns: { key: keyof T | string; label?: string; value?: (row: T) => unknown }[],
+  columns: { key: keyof T | string; label?: string | undefined; value?: (row: T) => unknown }[],
 ) {
   const header = columns.map((c) => csvEscape(c.label ?? String(c.key))).join(",");
   const body = rows.map((r) =>
@@ -28,7 +28,7 @@ export function downloadCsv(filename: string, csv: string) {
 export function exportRowsToCsv<T extends Record<string, any>>(
   filename: string,
   rows: T[],
-  columns: { key: keyof T | string; label?: string; value?: (row: T) => unknown }[],
+  columns: { key: keyof T | string; label?: string | undefined; value?: (row: T) => unknown }[],
 ) {
   downloadCsv(filename, buildCsv(rows, columns));
 }

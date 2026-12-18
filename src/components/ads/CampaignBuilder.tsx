@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { format } from "date-fns";
 import { AlertTriangle, Clapperboard, ImagePlus, Loader2, Rocket, ShieldCheck, Sparkles } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
@@ -72,7 +72,7 @@ export function CampaignBuilder({ open, onOpenChange, workspaceId, campaign }: {
 
   const pages = assets.data?.pages ?? [];
   useEffect(() => {
-    if (!d.page_id && pages[0]) setD((x) => ({ ...x, page_id: pages[0].id, instagram_actor_id: pages[0].instagram?.id ?? null }));
+    if (!d.page_id && pages[0]) setD((x) => ({ ...x, page_id: pages[0]!.id, instagram_actor_id: pages[0]!.instagram?.id ?? null }));
   }, [pages.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const page = pages.find((p) => p.id === d.page_id) ?? null;
@@ -86,7 +86,7 @@ export function CampaignBuilder({ open, onOpenChange, workspaceId, campaign }: {
     return p;
   }, [d]);
   const postMedia = posts.filter((p) => p.media_urls?.length).slice(0, 12);
-  const { data: urls = {} } = useSocialMediaUrls([...(d.image_path ? [d.image_path] : []), ...postMedia.map((p) => p.media_urls[0])]);
+  const { data: urls = {} } = useSocialMediaUrls([...(d.image_path ? [d.image_path] : []), ...postMedia.map((p) => p.media_urls[0]!)]);
   const cap = maxSpend(d);
   const trackedPreview = (() => { try { return withUtm(d.destination_url, campaignUtmTag(d.name || "campaign", campaignId ?? requestId)); } catch { return ""; } })();
   const canManage = assets.data?.can_manage_ads !== false;
@@ -206,9 +206,9 @@ export function CampaignBuilder({ open, onOpenChange, workspaceId, campaign }: {
                   </button>
                   <input ref={fileRef} type="file" accept="image/jpeg,image/png" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
                   {postMedia.length > 0 && (
-                    <div className="grid grid-cols-4 gap-1">{postMedia.slice(0, 8).map((p) => urls[p.media_urls[0]] && (
-                      <button key={p.id} type="button" aria-label="Use this post image" onClick={() => set("image_path", p.media_urls[0])} className="aspect-square overflow-hidden rounded border hover:ring-2 hover:ring-primary">
-                        <img src={urls[p.media_urls[0]]} alt="" className="h-full w-full object-cover" /></button>))}</div>
+                    <div className="grid grid-cols-4 gap-1">{postMedia.slice(0, 8).map((p) => urls[p.media_urls[0]!] && (
+                      <button key={p.id} type="button" aria-label="Use this post image" onClick={() => set("image_path", p.media_urls[0]!)} className="aspect-square overflow-hidden rounded border hover:ring-2 hover:ring-primary">
+                        <img src={urls[p.media_urls[0]!]} alt="" className="h-full w-full object-cover" /></button>))}</div>
                   )}
                   </>) : (
                     <div className="space-y-2">

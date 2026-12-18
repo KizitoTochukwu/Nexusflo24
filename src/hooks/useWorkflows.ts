@@ -57,9 +57,9 @@ export function useCreateWorkflow(workspaceId: string) {
   return useMutation({
     mutationFn: async (input: {
       name: string;
-      description?: string;
-      canvas_json?: WorkflowCanvasJSON;
-      template_slug?: string | null;
+      description?: string | undefined;
+      canvas_json?: WorkflowCanvasJSON | undefined;
+      template_slug?: string | null | undefined;
     }) => {
       if (!user?.id) throw new Error("Not authenticated");
       const { data, error } = await supabase
@@ -217,7 +217,7 @@ export function useTestEnrollWorkflow() {
       workflow_id: string;
       workspace_id: string;
       lead_id: string;
-      mode?: "test" | "live";
+      mode?: "test" | "live" | undefined;
     }) => {
       const isTest = (input.mode ?? "test") === "test";
 
@@ -291,7 +291,7 @@ export function useLeadSearch(workspaceId: string, search: string) {
 export function useResumeEnrollment() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { enrollment_id: string; start_from_node?: string | null; workflow_id: string }) => {
+    mutationFn: async (input: { enrollment_id: string; start_from_node?: string | null | undefined; workflow_id: string }) => {
       const { error } = await supabase.functions.invoke("execute-workflow", {
         body: { enrollment_id: input.enrollment_id, start_from_node: input.start_from_node || undefined },
       });

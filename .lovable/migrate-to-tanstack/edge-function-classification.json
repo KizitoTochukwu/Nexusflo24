@@ -1,0 +1,700 @@
+{
+ "functions": [
+  {
+   "name": "academy-enrol",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s); public (no sign-in) endpoint; left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "accept-invite",
+   "classification": "external caller",
+   "signal": "called by other backend functions: send-workspace-invite",
+   "outcome": "left"
+  },
+  {
+   "name": "admin-wallet-adjust",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "ads-campaigns",
+   "classification": "Deno-only dependency",
+   "signal": "imports deno.land/jsr modules",
+   "outcome": "left"
+  },
+  {
+   "name": "ads-oauth-callback",
+   "classification": "webhook receiver",
+   "signal": "external caller: fixed public URL by name",
+   "outcome": "left"
+  },
+  {
+   "name": "ads-oauth-start",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "ads-sync",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "ai-sales-closer",
+   "classification": "external caller",
+   "signal": "called by other backend functions: twilio-whatsapp-webhook, whatsapp-webhook",
+   "outcome": "left"
+  },
+  {
+   "name": "auth-email-hook",
+   "classification": "webhook receiver",
+   "signal": "external caller: fixed public URL by name",
+   "outcome": "left"
+  },
+  {
+   "name": "automations-recover",
+   "classification": "unknown",
+   "signal": "no in-app call site, no signature signal",
+   "outcome": "left"
+  },
+  {
+   "name": "blog-ingest",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "book-appointment",
+   "classification": "external caller",
+   "signal": "called by other backend functions: voice-tools",
+   "outcome": "left"
+  },
+  {
+   "name": "booking-availability",
+   "classification": "external caller",
+   "signal": "called by other backend functions: voice-tools",
+   "outcome": "left"
+  },
+  {
+   "name": "cancel-booking",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "capture-lead",
+   "classification": "internal-only",
+   "signal": "called from 5 src/ file(s); public (no sign-in) endpoint; left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "channel-settings-get",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); public (no sign-in) endpoint; left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "channel-settings-save",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); public (no sign-in) endpoint; left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "check-campaign-triggers",
+   "classification": "cron target",
+   "signal": "called from the database on a schedule/trigger (supabase/migrations)",
+   "outcome": "left"
+  },
+  {
+   "name": "client-finder-ai",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "client-finder-analyse-website",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "client-finder-campaign",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "client-finder-gmail",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "client-finder-inbox",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "client-finder-mailbox",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "client-finder-process-sends",
+   "classification": "cron target",
+   "signal": "called from the database on a schedule/trigger (supabase/migrations)",
+   "outcome": "left"
+  },
+  {
+   "name": "client-finder-providers",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "client-finder-sequence",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "cold-lead-reactivation",
+   "classification": "unknown",
+   "signal": "public endpoint, no in-app call site",
+   "outcome": "left"
+  },
+  {
+   "name": "create-checkout-session",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "create-credit-purchase",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s); public (no sign-in) endpoint; left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "create-portal-session",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "credit-package-checkout",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "email-domain-verify",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "email-save-settings",
+   "classification": "unknown",
+   "signal": "public endpoint, no in-app call site",
+   "outcome": "left"
+  },
+  {
+   "name": "email-send",
+   "classification": "external caller",
+   "signal": "called by other backend functions: ai-sales-closer, client-finder-campaign, client-finder-process-sends",
+   "outcome": "left"
+  },
+  {
+   "name": "enroll-workflow-leads",
+   "classification": "external caller",
+   "signal": "called by other backend functions:  (+shared)",
+   "outcome": "left"
+  },
+  {
+   "name": "execute-automation",
+   "classification": "external caller",
+   "signal": "called by other backend functions: cold-lead-reactivation, meta-webhook, process-scheduled-jobs (+shared)",
+   "outcome": "left"
+  },
+  {
+   "name": "execute-campaign",
+   "classification": "external caller",
+   "signal": "called by other backend functions: capture-lead, check-campaign-triggers, ingest-leads",
+   "outcome": "left"
+  },
+  {
+   "name": "execute-workflow",
+   "classification": "external caller",
+   "signal": "called by other backend functions: enroll-workflow-leads, platform-admin-action, process-scheduled-jobs",
+   "outcome": "left"
+  },
+  {
+   "name": "form-upload-url",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-automation",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-campaign-copy",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s); public (no sign-in) endpoint; left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-form",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-funnel",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-promo-video",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-workflow",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); public (no sign-in) endpoint; left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "google-calendar-auth",
+   "classification": "internal-only (custom response)",
+   "signal": "called from 1 src/ file(s); returns stream/redirect/non-JSON; public (no sign-in) endpoint; left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "ingest-leads",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s); public (no sign-in) endpoint; left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "integration-status",
+   "classification": "webhook receiver",
+   "signal": "external caller: fixed public URL by name",
+   "outcome": "left"
+  },
+  {
+   "name": "linkedin-page-connect",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "mcp",
+   "classification": "MCP server",
+   "signal": "imports the MCP server library",
+   "outcome": "left"
+  },
+  {
+   "name": "meta-save-settings",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); public (no sign-in) endpoint; left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "meta-send",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); public (no sign-in) endpoint; left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "meta-webhook",
+   "classification": "webhook receiver",
+   "signal": "external caller: verifies a provider signature/token",
+   "outcome": "left"
+  },
+  {
+   "name": "nexus-ai",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "nexus-ai-chat",
+   "classification": "internal-only (custom response)",
+   "signal": "called from 1 src/ file(s); returns stream/redirect/non-JSON; public (no sign-in) endpoint; left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "nexus-ai-execute",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "notify-form-submission",
+   "classification": "internal-only",
+   "signal": "called from 3 src/ file(s); public (no sign-in) endpoint; left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "notify-hot-lead",
+   "classification": "cron target",
+   "signal": "called from the database on a schedule/trigger (supabase/migrations)",
+   "outcome": "left"
+  },
+  {
+   "name": "notify-new-signup",
+   "classification": "unknown",
+   "signal": "no in-app call site, no signature signal",
+   "outcome": "left"
+  },
+  {
+   "name": "paystack-checkout",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); public (no sign-in) endpoint; left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "paystack-webhook",
+   "classification": "webhook receiver",
+   "signal": "external caller: verifies a provider signature/token",
+   "outcome": "left"
+  },
+  {
+   "name": "platform-admin-action",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "process-scheduled-jobs",
+   "classification": "unknown",
+   "signal": "public endpoint, no in-app call site",
+   "outcome": "left"
+  },
+  {
+   "name": "qualify-lead",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); public (no sign-in) endpoint; left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "reschedule-booking",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); public (no sign-in) endpoint; left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "resend-domain-verify",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); public (no sign-in) endpoint; left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "roi-calculator-submit",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "send-workspace-invite",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "sender-profile-approve",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "sender-profile-save",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "share-to-linkedin",
+   "classification": "cron target",
+   "signal": "called from the database on a schedule/trigger (supabase/migrations)",
+   "outcome": "left"
+  },
+  {
+   "name": "share-to-meta",
+   "classification": "cron target",
+   "signal": "called from the database on a schedule/trigger (supabase/migrations)",
+   "outcome": "left"
+  },
+  {
+   "name": "shop-checkout",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "shop-connect-stripe",
+   "classification": "webhook receiver",
+   "signal": "external caller: verifies a provider signature/token",
+   "outcome": "left"
+  },
+  {
+   "name": "shop-customer-portal",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "shop-download-url",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "shop-notify",
+   "classification": "external caller",
+   "signal": "called by other backend functions: shop-webhook",
+   "outcome": "left"
+  },
+  {
+   "name": "shop-webhook",
+   "classification": "webhook receiver",
+   "signal": "external caller: verifies a provider signature/token",
+   "outcome": "left"
+  },
+  {
+   "name": "sms-save-settings",
+   "classification": "unknown",
+   "signal": "public endpoint, no in-app call site",
+   "outcome": "left"
+  },
+  {
+   "name": "sms-send",
+   "classification": "external caller",
+   "signal": "called by other backend functions: ai-sales-closer, execute-automation, execute-campaign",
+   "outcome": "left"
+  },
+  {
+   "name": "social-publish",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "social-publish-due",
+   "classification": "unknown",
+   "signal": "no in-app call site, no signature signal",
+   "outcome": "left"
+  },
+  {
+   "name": "store-checkout",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "store-notify",
+   "classification": "external caller",
+   "signal": "called by other backend functions: stripe-webhook",
+   "outcome": "left"
+  },
+  {
+   "name": "store-recommend",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "stripe-webhook",
+   "classification": "webhook receiver",
+   "signal": "external caller: verifies a provider signature/token",
+   "outcome": "left"
+  },
+  {
+   "name": "test-workflow-trigger",
+   "classification": "internal-only",
+   "signal": "called from 3 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "track-click",
+   "classification": "webhook receiver",
+   "signal": "external caller: fixed public URL by name",
+   "outcome": "left"
+  },
+  {
+   "name": "track-event",
+   "classification": "webhook receiver",
+   "signal": "external caller: fixed public URL by name",
+   "outcome": "left"
+  },
+  {
+   "name": "track-open",
+   "classification": "webhook receiver",
+   "signal": "external caller: fixed public URL by name",
+   "outcome": "left"
+  },
+  {
+   "name": "track-referral",
+   "classification": "webhook receiver",
+   "signal": "external caller: fixed public URL by name",
+   "outcome": "left"
+  },
+  {
+   "name": "twilio-buy-number",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); public (no sign-in) endpoint; left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "twilio-provision-subaccount",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); public (no sign-in) endpoint; left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "twilio-whatsapp-send",
+   "classification": "external caller",
+   "signal": "called by other backend functions: whatsapp-send",
+   "outcome": "left"
+  },
+  {
+   "name": "twilio-whatsapp-status",
+   "classification": "webhook receiver",
+   "signal": "external caller: fixed public URL by name",
+   "outcome": "left"
+  },
+  {
+   "name": "twilio-whatsapp-webhook",
+   "classification": "webhook receiver",
+   "signal": "external caller: verifies a provider signature/token",
+   "outcome": "left"
+  },
+  {
+   "name": "unsubscribe",
+   "classification": "webhook receiver",
+   "signal": "external caller: fixed public URL by name",
+   "outcome": "left"
+  },
+  {
+   "name": "voice-call-process",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "voice-call-status",
+   "classification": "webhook receiver",
+   "signal": "external caller: verifies a provider signature/token",
+   "outcome": "left"
+  },
+  {
+   "name": "voice-call-sync",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "voice-gateway-session",
+   "classification": "external caller",
+   "signal": "referenced by external gateway/docs, no in-app call site",
+   "outcome": "left"
+  },
+  {
+   "name": "voice-inbound-call",
+   "classification": "webhook receiver",
+   "signal": "external caller: verifies a provider signature/token",
+   "outcome": "left"
+  },
+  {
+   "name": "voice-knowledge-process",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "voice-numbers",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "voice-recording-access",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "voice-tools",
+   "classification": "external caller",
+   "signal": "referenced by external gateway/docs, no in-app call site",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-disconnect",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); public (no sign-in) endpoint; left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-embedded-config",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); public (no sign-in) endpoint; left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-embedded-signup",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); public (no sign-in) endpoint; left in place: the owner asked for the existing backend to stay exactly as it is",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-provider-switch",
+   "classification": "unknown",
+   "signal": "no in-app call site, no signature signal",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-save-settings",
+   "classification": "unknown",
+   "signal": "public endpoint, no in-app call site",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-send",
+   "classification": "external caller",
+   "signal": "called by other backend functions: ai-sales-closer, book-appointment, execute-automation",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-sync-templates",
+   "classification": "external caller",
+   "signal": "called by other backend functions: whatsapp-embedded-signup",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-verify-token",
+   "classification": "unknown",
+   "signal": "public endpoint, no in-app call site",
+   "outcome": "left"
+  },
+  {
+   "name": "whatsapp-webhook",
+   "classification": "webhook receiver",
+   "signal": "external caller: verifies a provider signature/token",
+   "outcome": "left"
+  }
+ ]
+}

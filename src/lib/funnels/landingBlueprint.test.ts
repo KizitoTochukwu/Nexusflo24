@@ -14,19 +14,19 @@ export const sampleCopy: LandingCopy = {
 describe('Professional landing page assembly', () => {
   it('creates a complete editable page instead of disconnected text blocks', () => {
     const funnel = assembleLanding(sampleCopy);
-    const blocks = normalizeBlocks(funnel.steps[0].page_content.blocks);
+    const blocks = normalizeBlocks(funnel.steps[0]!.page_content.blocks);
     expect(blocks).toHaveLength(6);
     expect(blocks.every(b => b.type === 'section')).toBe(true);
-    expect(blocks[0].children?.[0].type).toBe('columns2');
-    expect(blocks[1].children?.find(b => b.type === 'cards')?.props.items).toHaveLength(3);
+    expect(blocks[0]!.children?.[0]!.type).toBe('columns2');
+    expect(blocks[1]!.children?.find(b => b.type === 'cards')?.props["items"]).toHaveLength(3);
     expect(funnel.steps.map(s => s.step_type)).toEqual(['landing', 'thankyou']);
   });
   it('links every landing CTA to the actual enquiry form', () => {
-    const landing = assembleLanding(sampleCopy).steps[0].page_content.blocks;
+    const landing = assembleLanding(sampleCopy).steps[0]!.page_content.blocks;
     const flatten = (blocks: typeof landing): typeof landing => blocks.flatMap(b => [b, ...flatten(b.children || [])]);
     const all = flatten(landing);
-    expect(all.filter(b => b.type === 'button').map(b => b.props.link)).toEqual(['#funnel-optin', '#funnel-optin']);
-    expect(all.find(b => b.props.anchorId === 'funnel-optin')?.children?.some(b => b.type === 'form')).toBe(true);
+    expect(all.filter(b => b.type === 'button').map(b => b.props["link"])).toEqual(['#funnel-optin', '#funnel-optin']);
+    expect(all.find(b => b.props["anchorId"] === 'funnel-optin')?.children?.some(b => b.type === 'form')).toBe(true);
   });
   it('does not insert default testimonials, prices or countdown scarcity', () => {
     const serialized = JSON.stringify(assembleLanding(sampleCopy));

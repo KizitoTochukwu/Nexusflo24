@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useState } from "react";
 import nexusLogo from "@/assets/brand-logo-full.png.asset.json";
 import { Button } from "@/components/ui/button";

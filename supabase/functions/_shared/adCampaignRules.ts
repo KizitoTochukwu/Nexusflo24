@@ -124,7 +124,7 @@ export type AdCopyVariant = { angle: string; headline: string; primary_text: str
  */
 export function parseAdCopyVariants(text: string): AdCopyVariant[] {
   const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/);
-  const raw = (fenced ? fenced[1] : text).trim();
+  const raw = (fenced ? fenced[1] : text)!.trim();
   const start = raw.indexOf("["), end = raw.lastIndexOf("]");
   if (start < 0 || end <= start) return [];
   let data: unknown;

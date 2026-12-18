@@ -11,7 +11,7 @@ interface Props {
   inputs: CalculatorInputs;
   setInputs: (i: CalculatorInputs) => void;
   onCalculate: () => void;
-  onStart?: () => void;
+  onStart?: (() => void) | undefined;
 }
 
 type NumKey = Exclude<keyof CalculatorInputs, "currency">;
@@ -27,9 +27,9 @@ interface StepDef {
   heading: string;
   help: string;
   kind: "currency-select" | "number" | "percent" | "money";
-  placeholder?: string;
-  chips?: number[];
-  optional?: boolean;
+  placeholder?: string | undefined;
+  chips?: number[] | undefined;
+  optional?: boolean | undefined;
 }
 
 const STEPS: StepDef[] = [
@@ -142,18 +142,18 @@ export default function RoiCalculatorWizard({ inputs, setInputs, onCalculate, on
   const isFinal = step === TOTAL_STEPS;
 
   const currentValue = (): number | string => {
-    const v = inputs[def.key];
+    const v = inputs[def!.key];
     return v as number | string;
   };
 
   const validate = (): string | null => {
-    if (def.kind === "currency-select") return null;
-    const raw = inputs[def.key as NumKey];
-    if (def.optional && (raw === 0 || raw === undefined || raw === null)) return null;
+    if (def!.kind === "currency-select") return null;
+    const raw = inputs[def!.key as NumKey];
+    if (def!.optional && (raw === 0 || raw === undefined || raw === null)) return null;
     if (typeof raw !== "number" || !Number.isFinite(raw)) return "Please enter a valid number.";
     if (raw < 0) return "Value cannot be negative.";
-    if (def.kind === "percent" && raw > 100) return "Percentage must be between 0 and 100.";
-    if (!def.optional && raw === 0 && def.kind !== "percent")
+    if (def!.kind === "percent" && raw > 100) return "Percentage must be between 0 and 100.";
+    if (!def!.optional && raw === 0 && def!.kind !== "percent")
       return "Please enter a value greater than zero.";
     return null;
   };
@@ -176,8 +176,8 @@ export default function RoiCalculatorWizard({ inputs, setInputs, onCalculate, on
   const handlePrev = () => setStep((s) => Math.max(1, s - 1));
 
   const handleSkip = () => {
-    if (!def.optional) return;
-    setInputs({ ...inputs, [def.key]: 0 });
+    if (!def!.optional) return;
+    setInputs({ ...inputs, [def!.key]: 0 });
     try { sessionStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
     onCalculate();
   };
@@ -185,14 +185,14 @@ export default function RoiCalculatorWizard({ inputs, setInputs, onCalculate, on
   const setNumberValue = (raw: string) => {
     if (onStart) onStart();
     if (raw === "") {
-      setInputs({ ...inputs, [def.key]: 0 });
+      setInputs({ ...inputs, [def!.key]: 0 });
       return;
     }
     let n = parseFloat(raw);
     if (!Number.isFinite(n)) n = 0;
     if (n < 0) n = 0;
-    if (def.kind === "percent") n = Math.min(100, n);
-    setInputs({ ...inputs, [def.key]: n });
+    if (def!.kind === "percent") n = Math.min(100, n);
+    setInputs({ ...inputs, [def!.key]: n });
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -227,14 +227,14 @@ export default function RoiCalculatorWizard({ inputs, setInputs, onCalculate, on
           <h3
             ref={headingRef}
             tabIndex={-1}
-            className="text-xl font-semibold text-primary outline-none md:text-2xl"
+            className="text-xl font-semibold text-primary outline-hidden md:text-2xl"
           >
-            {def.heading}
+            {def!.heading}
           </h3>
-          <p className="mt-2 text-sm text-muted-foreground">{def.help}</p>
+          <p className="mt-2 text-sm text-muted-foreground">{def!.help}</p>
 
           <div className="mt-6 space-y-4">
-            {def.kind === "currency-select" ? (
+            {def!.kind === "currency-select" ? (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {CURRENCIES.map((c) => {
                   const active = inputs.currency === c.code;
@@ -260,10 +260,10 @@ export default function RoiCalculatorWizard({ inputs, setInputs, onCalculate, on
             ) : (
               <div>
                 <Label htmlFor={`step-${step}`} className="sr-only">
-                  {def.heading}
+                  {def!.heading}
                 </Label>
                 <div className="relative">
-                  {def.kind === "money" && (
+                  {def!.kind === "money" && (
                     <span
                       aria-hidden
                       className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-lg font-semibold text-muted-foreground"
@@ -277,11 +277,11 @@ export default function RoiCalculatorWizard({ inputs, setInputs, onCalculate, on
                     type="number"
                     inputMode="decimal"
                     min={0}
-                    max={def.kind === "percent" ? 100 : undefined}
-                    step={def.kind === "money" ? "0.01" : "1"}
-                    placeholder={def.placeholder}
+                    max={def!.kind === "percent" ? 100 : undefined}
+                    step={def!.kind === "money" ? "0.01" : "1"}
+                    placeholder={def!.placeholder}
                     value={
-                      currentValue() === 0 && !touched && def.optional
+                      currentValue() === 0 && !touched && def!.optional
                         ? ""
                         : (currentValue() as number | string)
                     }
@@ -289,11 +289,11 @@ export default function RoiCalculatorWizard({ inputs, setInputs, onCalculate, on
                     onKeyDown={onKeyDown}
                     aria-invalid={!!error}
                     aria-describedby={error ? `step-${step}-err` : undefined}
-                    className={`h-14 text-lg ${def.kind === "money" ? "pl-10" : ""} ${
-                      def.kind === "percent" ? "pr-10" : ""
+                    className={`h-14 text-lg ${def!.kind === "money" ? "pl-10" : ""} ${
+                      def!.kind === "percent" ? "pr-10" : ""
                     }`}
                   />
-                  {def.kind === "percent" && (
+                  {def!.kind === "percent" && (
                     <span
                       aria-hidden
                       className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-lg font-semibold text-muted-foreground"
@@ -303,9 +303,9 @@ export default function RoiCalculatorWizard({ inputs, setInputs, onCalculate, on
                   )}
                 </div>
 
-                {def.chips && def.chips.length > 0 && (
+                {def!.chips && def!.chips.length > 0 && (
                   <div className="mt-3 flex flex-wrap gap-2">
-                    {def.chips.map((c) => (
+                    {def!.chips.map((c) => (
                       <button
                         key={c}
                         type="button"
@@ -316,13 +316,13 @@ export default function RoiCalculatorWizard({ inputs, setInputs, onCalculate, on
                             : "border-border bg-background text-muted-foreground hover:border-accent/60"
                         }`}
                       >
-                        {def.kind === "percent"
+                        {def!.kind === "percent"
                           ? `${c}%`
-                          : def.key === "manual_follow_up_hours"
+                          : def!.key === "manual_follow_up_hours"
                             ? `${c} hours`
-                            : c === 500 && def.key === "leads_per_month"
+                            : c === 500 && def!.key === "leads_per_month"
                               ? "500+"
-                              : c === 25 && def.key === "conversion_rate"
+                              : c === 25 && def!.key === "conversion_rate"
                                 ? "25%+"
                                 : String(c)}
                       </button>
@@ -343,7 +343,7 @@ export default function RoiCalculatorWizard({ inputs, setInputs, onCalculate, on
               </p>
             )}
 
-            {def.optional && isFinal && (
+            {def!.optional && isFinal && (
               <button
                 type="button"
                 onClick={handleSkip}

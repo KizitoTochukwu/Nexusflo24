@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "@/lib/router-compat";
 import { toast } from "sonner";
 import Seo from "@/components/seo/Seo";
 import { Button } from "@/components/ui/button";

@@ -41,7 +41,7 @@ export const TaskRow = ({
           {task.title}
         </button>
         <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <Badge variant="outline" className={priorityStyles[task.priority] ?? priorityStyles.low}>
+          <Badge variant="outline" className={priorityStyles[task.priority] ?? priorityStyles["low"]}>
             {task.priority}
           </Badge>
           <span className="capitalize">{task.task_type?.replace("_", " ")}</span>

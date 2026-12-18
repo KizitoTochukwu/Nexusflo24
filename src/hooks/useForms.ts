@@ -33,7 +33,7 @@ export type ConditionOperator =
 export interface FieldCondition {
   field: string; // the `name` of another field
   operator: ConditionOperator;
-  value?: string;
+  value?: string | undefined;
 }
 
 export interface VisibilityRule {
@@ -47,57 +47,57 @@ export interface FormField {
   type: FormFieldType;
   label: string;
   name: string; // maps to lead field or extra meta key
-  placeholder?: string;
-  help_text?: string;
-  required?: boolean;
-  default_value?: string;
-  options?: { label: string; value: string }[];
+  placeholder?: string | undefined;
+  help_text?: string | undefined;
+  required?: boolean | undefined;
+  default_value?: string | undefined;
+  options?: { label: string; value: string }[] | undefined;
   // mapping target: "full_name" | "email" | "phone" | "notes" | "meta"
-  map_to?: "full_name" | "email" | "phone" | "notes" | "meta";
+  map_to?: "full_name" | "email" | "phone" | "notes" | "meta" | undefined;
   // image field
-  image_url?: string;
-  image_alt?: string;
-  image_align?: "left" | "center" | "right";
-  image_width?: number; // % of container
+  image_url?: string | undefined;
+  image_alt?: string | undefined;
+  image_align?: "left" | "center" | "right" | undefined;
+  image_width?: number | undefined; // % of container
   // short_text / long_text — visual styling
-  text_color?: string;
-  background_color?: string;
-  border_color?: string;
-  border_radius?: number; // px
-  font_size?: number; // px
-  font_weight?: "normal" | "medium" | "semibold" | "bold";
-  text_align?: "left" | "center" | "right";
-  label_color?: string;
-  label_size?: number; // px
-  label_weight?: "normal" | "medium" | "semibold" | "bold";
+  text_color?: string | undefined;
+  background_color?: string | undefined;
+  border_color?: string | undefined;
+  border_radius?: number | undefined; // px
+  font_size?: number | undefined; // px
+  font_weight?: "normal" | "medium" | "semibold" | "bold" | undefined;
+  text_align?: "left" | "center" | "right" | undefined;
+  label_color?: string | undefined;
+  label_size?: number | undefined; // px
+  label_weight?: "normal" | "medium" | "semibold" | "bold" | undefined;
   // short_text / long_text — validation & behavior
-  min_length?: number;
-  max_length?: number;
-  pattern?: string; // regex source
-  pattern_message?: string;
-  autocomplete?: string; // e.g. "name", "off"
+  min_length?: number | undefined;
+  max_length?: number | undefined;
+  pattern?: string | undefined; // regex source
+  pattern_message?: string | undefined;
+  autocomplete?: string | undefined; // e.g. "name", "off"
   // long_text only
-  rows?: number;
-  resize?: "none" | "vertical" | "horizontal" | "both";
-  show_counter?: boolean;
+  rows?: number | undefined;
+  resize?: "none" | "vertical" | "horizontal" | "both" | undefined;
+  show_counter?: boolean | undefined;
   // heading / paragraph styling
-  heading_level?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
-  letter_spacing?: number; // px (can be negative)
-  line_height?: number; // unitless multiplier
-  margin_top?: number; // px
-  margin_bottom?: number; // px
+  heading_level?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | undefined;
+  letter_spacing?: number | undefined; // px (can be negative)
+  line_height?: number | undefined; // unitless multiplier
+  margin_top?: number | undefined; // px
+  margin_bottom?: number | undefined; // px
   // conditional logic — field only renders when the rule passes
-  visible_when?: VisibilityRule;
+  visible_when?: VisibilityRule | undefined;
   // file upload
-  accept?: string; // e.g. ".pdf,.png,image/*"
-  max_size_mb?: number;
-  multiple?: boolean;
+  accept?: string | undefined; // e.g. ".pdf,.png,image/*"
+  max_size_mb?: number | undefined;
+  multiple?: boolean | undefined;
 }
 
 
 export interface FormStep {
   id: string;
-  title?: string;
+  title?: string | undefined;
   fields: FormField[];
 }
 
@@ -119,12 +119,12 @@ export interface FormSettings {
   tags: string[];
   folder_name: string;
   pipeline_stage: string;
-  notify_channels?: FormNotifyChannels;
-  notify_emails?: string[];
-  notify_phones?: string[];
-  spam?: FormSpamSettings;
-  popup?: FormPopupSettings;
-  messaging_consent_text?: string;
+  notify_channels?: FormNotifyChannels | undefined;
+  notify_emails?: string[] | undefined;
+  notify_phones?: string[] | undefined;
+  spam?: FormSpamSettings | undefined;
+  popup?: FormPopupSettings | undefined;
+  messaging_consent_text?: string | undefined;
 }
 
 export interface FormSpamSettings {

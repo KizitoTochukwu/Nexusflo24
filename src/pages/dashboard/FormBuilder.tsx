@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "@/lib/router-compat";
 import { useForm, useUpdateForm, type FormField } from "@/hooks/useForms";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -101,7 +101,7 @@ export default function FormBuilder() {
         const idx = fields.findIndex((f) => f.id === fieldId);
         const tgt = idx + dir;
         if (tgt < 0 || tgt >= fields.length) return s;
-        [fields[idx], fields[tgt]] = [fields[tgt], fields[idx]];
+        [fields[idx], fields[tgt]] = [fields[tgt]!, fields[idx]!];
         return { ...s, fields };
       }),
     });
@@ -114,7 +114,7 @@ export default function FormBuilder() {
         if (i !== stepIdx) return s;
         const fields = [...s.fields];
         const [moved] = fields.splice(from, 1);
-        fields.splice(to, 0, moved);
+        fields.splice(to, 0, moved!);
         return { ...s, fields };
       }),
     });

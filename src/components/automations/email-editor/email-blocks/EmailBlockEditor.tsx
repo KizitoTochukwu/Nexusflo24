@@ -64,9 +64,9 @@ export default function EmailBlockEditor({ message, onMessageChange }: EmailBloc
       if (idx === -1) return prev;
       const orig = prev[idx];
       const clone: EmailBlock = {
-        ...orig,
+        ...orig!,
         id: `blk_${Date.now()}_dup`,
-        props: JSON.parse(JSON.stringify(orig.props)),
+        props: JSON.parse(JSON.stringify(orig!.props)),
       };
       const newBlocks = [...prev.slice(0, idx + 1), clone, ...prev.slice(idx + 1)];
       syncToMessage(newBlocks);

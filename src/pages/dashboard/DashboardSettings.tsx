@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWorkspaceId } from "@/hooks/useWorkspaceId";
 import { supabase } from "@/integrations/supabase/client";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "@/lib/router-compat";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import AiAgentConnectionsTab from "@/components/settings/AiAgentConnectionsTab";
@@ -744,7 +744,7 @@ const DashboardSettings = () => {
     if (tabParam && (VALID_TABS as readonly string[]).includes(tabParam)) {
       return tabParam;
     }
-    if ((VALID_TABS as readonly string[]).includes(lastSegment)) {
+    if ((VALID_TABS as readonly string[]).includes(lastSegment!)) {
       if (lastSegment === "integrations" && !isAdmin) return "webhooks";
       return lastSegment;
     }

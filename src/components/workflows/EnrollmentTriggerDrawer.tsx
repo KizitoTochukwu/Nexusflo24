@@ -27,7 +27,7 @@ export interface EnrollmentTriggerPatch {
   trigger_event: string | null;
   trigger_config: Record<string, any>;
   filter_groups: FilterGroup[];
-  reenrollment_config: { mode: string; wait_amount?: number; wait_unit?: string };
+  reenrollment_config: { mode: string; wait_amount?: number | undefined; wait_unit?: string | undefined };
   deduplication_key: string | null;
   trigger_summary: string;
 }
@@ -39,7 +39,7 @@ interface Props {
   enrollmentObject: EnrollmentObject;
   onSave: (patch: EnrollmentTriggerPatch) => Promise<void>;
   /** Which record type this drawer is editing. Defaults to "workflow" for back-compat. */
-  recordKind?: "workflow" | "automation";
+  recordKind?: "workflow" | "automation" | undefined;
 }
 
 export default function EnrollmentTriggerDrawer({ open, onOpenChange, workflow, enrollmentObject, onSave, recordKind = "workflow" }: Props) {
@@ -132,8 +132,8 @@ export default function EnrollmentTriggerDrawer({ open, onOpenChange, workflow, 
         record_kind: recordKind,
         workspace_id: workflow?.workspace_id,
       };
-      if (recordKind === "automation") body.automation_id = workflow.id;
-      else body.workflow_id = workflow.id;
+      if (recordKind === "automation") body["automation_id"] = workflow.id;
+      else body["workflow_id"] = workflow.id;
       const { data, error } = await supabase.functions.invoke("test-workflow-trigger", { body });
       if (error) throw error;
       setTestResult(data);
@@ -266,7 +266,7 @@ export default function EnrollmentTriggerDrawer({ open, onOpenChange, workflow, 
                         value={config[f.key]}
                         allowAny={f.allowAny !== false && !f.required}
                         pipelineId={
-                          typeof config.pipeline === "object" ? config.pipeline?.id : config.pipeline
+                          typeof config["pipeline"] === "object" ? config["pipeline"]?.id : config["pipeline"]
                         }
                         onChange={(v) => setConfig({ ...config, [f.key]: v })}
                       />

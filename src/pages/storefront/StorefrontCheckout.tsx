@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams } from "@/lib/router-compat";
 import { Loader2, Lock, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import Seo from "@/components/seo/Seo";

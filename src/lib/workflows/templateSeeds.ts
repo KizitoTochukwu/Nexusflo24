@@ -9,7 +9,7 @@ export interface TemplateSeed {
   is_featured: boolean;
   sort_order: number;
   canvas_json: WorkflowCanvasJSON;
-  enrollment_config?: Record<string, unknown>;
+  enrollment_config?: Record<string, unknown> | undefined;
 }
 
 const pos = (x: number, y: number) => ({ x, y });

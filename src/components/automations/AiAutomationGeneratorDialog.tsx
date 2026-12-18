@@ -25,7 +25,7 @@ import { toast } from "@/hooks/use-toast";
 interface GeneratedStep {
   step_type: string;
   config: Record<string, any>;
-  needsSetup?: string[];
+  needsSetup?: string[] | undefined;
 }
 
 interface GeneratedAutomation {
@@ -62,27 +62,27 @@ function actionLabel(value: string) {
 
 function summarize(step: GeneratedStep): string {
   const cfg = step.config || {};
-  if (step.step_type === "delay") return `Wait ${cfg.duration ?? "?"} ${cfg.unit ?? "days"}`;
+  if (step.step_type === "delay") return `Wait ${cfg["duration"] ?? "?"} ${cfg["unit"] ?? "days"}`;
   if (step.step_type === "condition") {
-    const rows = (cfg.rows ?? []) as ConditionRow[];
-    return rows.map((r) => phraseCondition(r)).join(cfg.logic === "OR" ? " OR " : " AND ");
+    const rows = (cfg["rows"] ?? []) as ConditionRow[];
+    return rows.map((r) => phraseCondition(r)).join(cfg["logic"] === "OR" ? " OR " : " AND ");
   }
   if (step.step_type === "branch_yes_start") return "If YES";
   if (step.step_type === "branch_no_start") return "If NO";
   if (step.step_type === "branch_yes_end" || step.step_type === "branch_no_end") return "";
-  const label = actionLabel(String(cfg.action ?? ""));
-  if (cfg.subject) return `${label} — ${cfg.subject}`;
-  if (cfg.tag) return `${label} — ${cfg.tag}`;
-  if (cfg.new_status) return `${label} — ${cfg.new_status}`;
-  if (cfg.score_delta !== undefined) return `${label} — ${cfg.score_delta > 0 ? "+" : ""}${cfg.score_delta}`;
-  if (cfg.message) return `${label} — ${String(cfg.message).slice(0, 60)}`;
+  const label = actionLabel(String(cfg["action"] ?? ""));
+  if (cfg["subject"]) return `${label} — ${cfg["subject"]}`;
+  if (cfg["tag"]) return `${label} — ${cfg["tag"]}`;
+  if (cfg["new_status"]) return `${label} — ${cfg["new_status"]}`;
+  if (cfg["score_delta"] !== undefined) return `${label} — ${cfg["score_delta"] > 0 ? "+" : ""}${cfg["score_delta"]}`;
+  if (cfg["message"]) return `${label} — ${String(cfg["message"]).slice(0, 60)}`;
   return label;
 }
 
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onCreated?: (automationId: string) => void;
+  onCreated?: ((automationId: string) => void) | undefined;
 }
 
 export default function AiAutomationGeneratorDialog({ open, onOpenChange, onCreated }: Props) {

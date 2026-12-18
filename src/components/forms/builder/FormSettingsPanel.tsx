@@ -16,7 +16,7 @@ interface Props {
   description: string;
   settings: FormSettings;
   theme: FormTheme;
-  workspaceId?: string;
+  workspaceId?: string | undefined;
   onChangeDescription: (v: string) => void;
   onChangeSettings: (s: FormSettings) => void;
   onChangeTheme: (t: FormTheme) => void;

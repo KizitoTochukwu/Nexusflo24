@@ -34,16 +34,16 @@ export type Company = {
 };
 
 export type CompanyFilters = {
-  search?: string;
-  industry?: string;
-  size_band?: string;
-  owner_user_id?: string;
-  lifecycle_stage?: string;
-  includeArchived?: boolean;
-  sortKey?: string;
-  sortDir?: "asc" | "desc";
-  page?: number;
-  pageSize?: number;
+  search?: string | undefined;
+  industry?: string | undefined;
+  size_band?: string | undefined;
+  owner_user_id?: string | undefined;
+  lifecycle_stage?: string | undefined;
+  includeArchived?: boolean | undefined;
+  sortKey?: string | undefined;
+  sortDir?: "asc" | "desc" | undefined;
+  page?: number | undefined;
+  pageSize?: number | undefined;
 };
 
 export const COMPANY_PAGE_SIZE = 25;
@@ -235,7 +235,7 @@ export function useUpdateCompany() {
   const { user } = useAuth();
 
   return useMutation({
-    mutationFn: async ({ id, prev, silent, ...updates }: Partial<Company> & { id: string; prev?: Company; silent?: boolean }) => {
+    mutationFn: async ({ id, prev, silent, ...updates }: Partial<Company> & { id: string; prev?: Company | undefined; silent?: boolean | undefined }) => {
       const { data, error } = await supabase
         .from("companies" as any)
         .update(updates as any)

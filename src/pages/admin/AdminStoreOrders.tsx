@@ -246,7 +246,7 @@ function ReviewsTab() {
   );
 }
 
-export default function AdminStoreOrders({ bare = false }: { bare?: boolean }) {
+export default function AdminStoreOrders({ bare = false }: { bare?: boolean | undefined }) {
   const Wrapper: any = bare ? Fragment : DashboardLayout;
   const { data: orders = [], isLoading } = useAdminStoreOrders();
   const { data: projects = [], isLoading: loadingProjects } = useAdminStoreProjects();

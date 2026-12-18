@@ -185,7 +185,7 @@ export default function EmailBlockCanvas({
       const newBlocks = [...blocks];
       const [moved] = newBlocks.splice(dragSourceIndex, 1);
       const adjustedIndex = dropIndex > dragSourceIndex ? dropIndex - 1 : dropIndex;
-      newBlocks.splice(adjustedIndex, 0, moved);
+      newBlocks.splice(adjustedIndex, 0, moved!);
       onReorder(newBlocks);
     }
     setDragSourceIndex(null);
@@ -195,7 +195,7 @@ export default function EmailBlockCanvas({
     const target = index + dir;
     if (target < 0 || target >= blocks.length) return;
     const newBlocks = [...blocks];
-    [newBlocks[index], newBlocks[target]] = [newBlocks[target], newBlocks[index]];
+    [newBlocks[index], newBlocks[target]] = [newBlocks[target]!, newBlocks[index]!];
     onReorder(newBlocks);
   }, [blocks, onReorder]);
 

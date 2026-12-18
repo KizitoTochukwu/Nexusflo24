@@ -81,18 +81,18 @@ export type StorePlan = {
 
 export type StoreRequestInput = {
   request_type: "configuration" | "finder" | "custom" | "bundle" | "plan";
-  product_slug?: string | null;
-  bundle_slug?: string | null;
-  plan_slug?: string | null;
-  full_name?: string | null;
-  email?: string | null;
-  phone?: string | null;
-  business_name?: string | null;
-  website?: string | null;
-  industry?: string | null;
-  answers?: Record<string, unknown>;
-  message?: string | null;
-  estimated_price_pence?: number | null;
+  product_slug?: string | null | undefined;
+  bundle_slug?: string | null | undefined;
+  plan_slug?: string | null | undefined;
+  full_name?: string | null | undefined;
+  email?: string | null | undefined;
+  phone?: string | null | undefined;
+  business_name?: string | null | undefined;
+  website?: string | null | undefined;
+  industry?: string | null | undefined;
+  answers?: Record<string, unknown> | undefined;
+  message?: string | null | undefined;
+  estimated_price_pence?: number | null | undefined;
 };
 
 export function useStoreCategories() {

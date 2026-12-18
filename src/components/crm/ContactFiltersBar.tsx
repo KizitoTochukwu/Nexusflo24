@@ -14,7 +14,7 @@ import { LIFECYCLE_STAGES, CONSENT_STATUSES } from "@/lib/crm/constants";
 import type { ContactFilters } from "@/hooks/useContacts";
 import { useSavedViews, useCreateSavedView, useDeleteSavedView, type CrmSavedView } from "@/hooks/useCrmSavedViews";
 
-type Member = { user_id: string; profile?: { full_name?: string | null; email?: string | null } | null };
+type Member = { user_id: string; profile?: { full_name?: string | null | undefined; email?: string | null | undefined } | null };
 
 type Props = {
   workspaceId: string;

@@ -22,7 +22,7 @@ import { useLeadTasks, useCreateLeadTask, useToggleLeadTask, useDeleteLeadTask }
 import SalesConversationTimeline from "@/components/leads/SalesConversationTimeline";
 import { openNexusAi } from "@/components/ai/NexusAiPanel";
 import type { NexusCapability } from "@/hooks/useNexusAi";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useConvertLeadToContact } from "@/hooks/useConvertLead";
 import { useLeadScoringSettings } from "@/hooks/useLeadScoringSettings";
 import { activityLabel as scoringActivityLabel } from "@/lib/crm/leadScoring";
@@ -115,7 +115,7 @@ const LeadDetailsDrawer = ({ lead, open, onOpenChange, workspaceId }: Props) => 
   if (!lead) return null;
 
   const aiQ = (lead as any).ai_qualification as AiQualification | null;
-  const vConfig = aiQ ? verdictConfig[aiQ.verdict] || verdictConfig.not_qualified : null;
+  const vConfig = aiQ ? verdictConfig[aiQ.verdict] || verdictConfig["not_qualified"] : null;
 
   const handleStatusChange = (newStatus: string) => {
     updateLead.mutate({ id: lead.id, status: newStatus, prev: { status: lead.status }, workspace_id: workspaceId });

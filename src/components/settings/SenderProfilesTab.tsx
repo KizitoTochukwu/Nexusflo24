@@ -163,7 +163,7 @@ export default function SenderProfilesTab({ workspaceId }: Props) {
                       <p className="text-xs text-muted-foreground truncate font-mono">{p.address}</p>
                     </div>
                   </div>
-                  <Badge variant="outline" className={STATUS_BADGE[p.status] || STATUS_BADGE.draft}>
+                  <Badge variant="outline" className={STATUS_BADGE[p.status] || STATUS_BADGE["draft"]}>
                     {p.status}
                   </Badge>
                 </div>

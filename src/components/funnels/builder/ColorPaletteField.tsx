@@ -10,7 +10,7 @@ interface ColorPaletteFieldProps {
   value: string;
   onChange: (value: string) => void;
   /** Optional swatch palette override */
-  palette?: string[];
+  palette?: string[] | undefined;
 }
 
 /**
@@ -54,7 +54,7 @@ export default function ColorPaletteField({
           <PopoverTrigger asChild>
             <button
               type="button"
-              className="h-9 w-9 shrink-0 rounded-md border border-border shadow-sm transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="h-9 w-9 shrink-0 rounded-md border border-border shadow-sm transition-transform hover:scale-105 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
               style={{
                 backgroundColor: current || "transparent",
                 backgroundImage: !current

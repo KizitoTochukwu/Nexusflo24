@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import type { CrmMetricSnapshot } from "@/hooks/useCrmMetrics";
@@ -8,7 +8,7 @@ type Stage = {
   label: string;
   value: number;
   hint: string;
-  to?: string;
+  to?: string | undefined;
 };
 
 /**
@@ -42,7 +42,7 @@ const JourneyFunnel = ({
       </CardHeader>
       <CardContent className="space-y-4">
         {stages.map((stage, i) => {
-          const prev = i === 0 ? null : stages[i - 1].value;
+          const prev = i === 0 ? null : stages[i - 1]!.value;
           const conv = prev && prev > 0 ? (stage.value / prev) * 100 : null;
           return (
             <div key={stage.key} className="space-y-1.5">

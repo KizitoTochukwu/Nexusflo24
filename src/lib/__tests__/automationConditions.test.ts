@@ -41,12 +41,12 @@ describe("config normalisation", () => {
   it("reads new rows", () => {
     const rows = conditionRowsFromConfig({ conditions: [{ condition: "has_tag", operator: "equals", value: "customer" }] });
     expect(rows).toHaveLength(1);
-    expect(rows[0].condition).toBe("has_tag");
+    expect(rows[0]!.condition).toBe("has_tag");
   });
 
   it("reads the legacy single-row shape", () => {
     const rows = conditionRowsFromConfig({ condition: "score_gt", operator: "greater_than", value: "50" });
-    expect(rows[0].value).toBe("50");
+    expect(rows[0]!.value).toBe("50");
   });
 
   it("returns nothing when unconfigured", () => {
@@ -64,8 +64,8 @@ describe("step validation", () => {
     ];
     const bad = findIncompleteConditionSteps(steps);
     expect(bad).toHaveLength(2);
-    expect(bad[0].reason).toBe("No condition chosen");
-    expect(bad[1].reason).toBe("A condition is missing its value");
+    expect(bad[0]!.reason).toBe("No condition chosen");
+    expect(bad[1]!.reason).toBe("A condition is missing its value");
   });
 });
 

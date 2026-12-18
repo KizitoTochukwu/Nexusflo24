@@ -10,8 +10,8 @@ import { META_REDIRECT_URI } from "../../../supabase/functions/_shared/meta.ts";
 declare global {
   interface Window {
     // deno-lint-ignore no-explicit-any
-    FB?: any;
-    fbAsyncInit?: () => void;
+    FB?: any | undefined;
+    fbAsyncInit?: (() => void) | undefined;
   }
 }
 
@@ -163,7 +163,7 @@ export function launchEmbeddedSignup(
       console.info("[Meta Embedded Signup] launching FB.login without redirect_uri (SDK-managed)");
 
       window.FB.login(
-        (response: { authResponse?: { code?: string }; status?: string }) => {
+        (response: { authResponse?: { code?: string | undefined }; status?: string | undefined }) => {
           if (settled) return;
           cleanup();
           if (response?.authResponse?.code) {

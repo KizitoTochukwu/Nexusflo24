@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -178,7 +178,7 @@ const ContactQuickActions = ({ contact, workspaceId }: { contact: Contact; works
     key: Channel,
     icon: React.ReactNode,
     label: string,
-    disabledReason?: string | null,
+    disabledReason?: string | null | undefined,
   ) => (
     <TooltipProvider key={label} delayDuration={200}>
       <Tooltip>

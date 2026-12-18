@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useParams } from "@/lib/router-compat";
 
 export function useWorkspaceId(): string {
   const { workspaceId } = useParams<{ workspaceId: string }>();

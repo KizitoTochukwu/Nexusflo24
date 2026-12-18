@@ -17,7 +17,7 @@ const STATUS: Record<string, string> = {
 
 export function SocialCalendar({ posts, month, onMonth, onOpen, onCreate }: {
   posts: SocialPost[]; month: Date; onMonth: (d: Date) => void; onOpen: (p: SocialPost) => void;
-  onCreate?: (d: Date) => void;
+  onCreate?: ((d: Date) => void) | undefined;
 }) {
   const days = useMemo(() => {
     const out: Date[] = [];
@@ -46,7 +46,7 @@ export function SocialCalendar({ posts, month, onMonth, onOpen, onCreate }: {
           return (
             <div key={d.toISOString()} className={`relative min-h-[92px] border-b border-r p-1 ${isSameMonth(d, month) ? "" : "bg-muted/30 text-muted-foreground"}`}>
               {onCreate && <button type="button" aria-label={`Create post for ${format(d, "d MMMM yyyy")}`}
-                onClick={() => onCreate(d)} className="absolute inset-0 rounded-sm hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring" />}
+                onClick={() => onCreate(d)} className="absolute inset-0 rounded-sm hover:bg-muted/50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring" />}
               <div className={`pointer-events-none relative mb-1 flex justify-between text-[11px] ${isSameDay(d, new Date()) ? "font-bold text-primary" : ""}`}>
                 <span>{format(d, "d")}</span>{onCreate && <span aria-hidden="true" className="text-muted-foreground">+</span>}
               </div>
@@ -56,7 +56,7 @@ export function SocialCalendar({ posts, month, onMonth, onOpen, onCreate }: {
                     aria-label={`${format(new Date(p.scheduled_at ?? p.published_at!), "HH:mm")} ${p.caption}`}
                     title={`${STATUS[p.status] ?? p.status}: ${p.caption}`}
                     className="pointer-events-auto block w-full rounded border border-border/50 bg-background/80 px-1 py-1 text-left text-[11px] hover:bg-muted">
-                    <span className="flex items-center gap-1 text-[10px] font-medium"><span className={`h-1.5 w-1.5 shrink-0 rounded-full ${DOT[p.status] ?? DOT.draft}`} /><span className="truncate">{STATUS[p.status] ?? p.status}</span></span>
+                    <span className="flex items-center gap-1 text-[10px] font-medium"><span className={`h-1.5 w-1.5 shrink-0 rounded-full ${DOT[p.status] ?? DOT["draft"]}`} /><span className="truncate">{STATUS[p.status] ?? p.status}</span></span>
                     <span className="block truncate">{format(new Date(p.scheduled_at ?? p.published_at!), "HH:mm")} {p.caption}</span>
                   </button>
                 ))}

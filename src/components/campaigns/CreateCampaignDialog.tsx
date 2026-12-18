@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import LeadPicker from "@/components/campaigns/LeadPicker";
 import { useLeadFolders, useFolderLeadIds } from "@/hooks/useLeadFolders";
 import { Folder as FolderIcon, Users, FolderPlus, Upload, ArrowUpRight } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -47,10 +47,10 @@ export default function CreateCampaignDialog({
   open: controlledOpen,
   onOpenChange,
 }: {
-  editCampaign?: Campaign | null;
-  templateCampaign?: Campaign | null;
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
+  editCampaign?: Campaign | null | undefined;
+  templateCampaign?: Campaign | null | undefined;
+  open?: boolean | undefined;
+  onOpenChange?: ((open: boolean) => void) | undefined;
 } = {}) {
   const workspaceId = useWorkspaceId();
   const navigate = useNavigate();
@@ -128,13 +128,13 @@ export default function CreateCampaignDialog({
     try {
       const raw = localStorage.getItem(audiencePrefsKey);
       return raw ? (JSON.parse(raw) as {
-        audienceMode?: "filter" | "folder" | "picker";
-        selectedFolderId?: string | null;
-        selectedLeadIds?: string[];
-        audienceStatuses?: string[];
-        audienceTags?: string;
-        audienceMinScore?: string;
-        audienceMaxScore?: string;
+        audienceMode?: "filter" | "folder" | "picker" | undefined;
+        selectedFolderId?: string | null | undefined;
+        selectedLeadIds?: string[] | undefined;
+        audienceStatuses?: string[] | undefined;
+        audienceTags?: string | undefined;
+        audienceMinScore?: string | undefined;
+        audienceMaxScore?: string | undefined;
       }) : null;
     } catch { return null; }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -202,8 +202,8 @@ export default function CreateCampaignDialog({
         .eq("workspace_id", workspaceId);
 
       if (audienceMode === "folder") {
-        if (!folderLeadIds.length) return { total: 0, eligible: 0 };
-        query = query.in("id", folderLeadIds);
+        if (!folderLeadIds!.length) return { total: 0, eligible: 0 };
+        query = query.in("id", folderLeadIds!);
       } else {
         if (audienceStatuses.length > 0) query = query.in("status", audienceStatuses);
         if (audienceMinScore) query = query.gte("score", parseInt(audienceMinScore));
@@ -246,7 +246,7 @@ export default function CreateCampaignDialog({
     }
   }, [step]);
 
-  const reset = (opts: { keepAudience?: boolean } = { keepAudience: true }) => {
+  const reset = (opts: { keepAudience?: boolean | undefined } = { keepAudience: true }) => {
     setStep(1); setName(""); setType("email"); setObjective("broadcast");
     setCampaignMode("broadcast"); setTriggerType("new_lead"); setTriggerValue("");
     setTriggerActions(["send_message"]); setTriggerStatusValue(""); setTriggerTagValue("");
@@ -402,7 +402,7 @@ export default function CreateCampaignDialog({
             ...(audienceMode === "picker" && selectedLeadIds.length > 0
               ? { lead_ids: selectedLeadIds }
               : {}),
-            ...(audienceMode === "folder" && selectedFolderId && folderLeadIds.length > 0
+            ...(audienceMode === "folder" && selectedFolderId && folderLeadIds!.length > 0
               ? { folder_id: selectedFolderId, lead_ids: folderLeadIds }
               : {}),
             ...(audienceMode === "filter" && audienceStatuses.length > 0 ? { statuses: audienceStatuses } : {}),
@@ -443,7 +443,7 @@ export default function CreateCampaignDialog({
         ...(audienceMode === "picker" && selectedLeadIds.length > 0
           ? { lead_ids: selectedLeadIds }
           : {}),
-        ...(audienceMode === "folder" && selectedFolderId && folderLeadIds.length > 0
+        ...(audienceMode === "folder" && selectedFolderId && folderLeadIds!.length > 0
           ? { folder_id: selectedFolderId, lead_ids: folderLeadIds }
           : {}),
         ...(audienceMode === "filter" && audienceStatuses.length > 0 ? { statuses: audienceStatuses } : {}),
@@ -991,7 +991,7 @@ export default function CreateCampaignDialog({
                             ))}
                           </SelectContent>
                         </Select>
-                        {selectedFolder && folderLeadIds.length === 0 && (
+                        {selectedFolder && folderLeadIds!.length === 0 && (
                           <div className="rounded-md border border-dashed border-destructive/30 bg-destructive/5 p-2.5 space-y-2">
                             <p className="text-[11px] text-destructive">
                               Folder <span className="font-semibold">"{selectedFolder.name}"</span> has no leads yet.
@@ -1018,16 +1018,16 @@ export default function CreateCampaignDialog({
                             </div>
                           </div>
                         )}
-                        {selectedFolder && folderLeadIds.length > 0 && (
+                        {selectedFolder && folderLeadIds!.length > 0 && (
                           <p className="text-[11px] text-muted-foreground">
-                            {folderLeadIds.length} lead{folderLeadIds.length === 1 ? "" : "s"} in folder.
+                            {folderLeadIds!.length} lead{folderLeadIds!.length === 1 ? "" : "s"} in folder.
                           </p>
                         )}
-                        {selectedFolder && folderLeadIds.length > 0 && (
+                        {selectedFolder && folderLeadIds!.length > 0 && (
                           <ChannelEligibilityBadge
                             channel={type}
                             loading={eligibilityLoading}
-                            total={eligibility?.total ?? folderLeadIds.length}
+                            total={eligibility?.total ?? folderLeadIds!.length}
                             eligible={eligibility?.eligible ?? 0}
                           />
                         )}
@@ -1102,7 +1102,7 @@ export default function CreateCampaignDialog({
                     <span className="text-muted-foreground">Audience</span>
                     <span className="font-medium text-foreground">
                       {audienceMode === "folder" && selectedFolder
-                        ? `Folder "${selectedFolder.name}" (${folderLeadIds.length})`
+                        ? `Folder "${selectedFolder.name}" (${folderLeadIds!.length})`
                         : audienceMode === "folder"
                           ? "No folder selected"
                           : audienceMode === "picker"
@@ -1163,7 +1163,7 @@ export default function CreateCampaignDialog({
                   !!triggerIssue ||
                   (triggerActions.includes("send_message") && !hasMessageContent) ||
                   (campaignMode === "broadcast" && (!hasMessageContent ||
-                    (audienceMode === "folder" && (!selectedFolderId || folderLeadIds.length === 0))))
+                    (audienceMode === "folder" && (!selectedFolderId || folderLeadIds!.length === 0))))
                 }
                 className="flex-1"
               >

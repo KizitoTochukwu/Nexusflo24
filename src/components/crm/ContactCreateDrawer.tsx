@@ -10,14 +10,14 @@ import { useCreateContact } from "@/hooks/useContacts";
 import { normalizePhoneE164 } from "@/lib/leads/phone";
 import { toast } from "sonner";
 
-type Member = { user_id: string; profile?: { full_name?: string | null; email?: string | null } | null };
+type Member = { user_id: string; profile?: { full_name?: string | null | undefined; email?: string | null | undefined } | null };
 
 type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   workspaceId: string;
   members: Member[];
-  onCreated?: (id: string) => void;
+  onCreated?: ((id: string) => void) | undefined;
 };
 
 const empty = {

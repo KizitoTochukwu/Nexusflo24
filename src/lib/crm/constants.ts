@@ -54,7 +54,7 @@ export type ContactColumnKey =
   | "created_at"
   | "last_activity_at";
 
-export const CONTACT_COLUMNS: { key: ContactColumnKey; label: string; sortable?: boolean; alwaysOn?: boolean }[] = [
+export const CONTACT_COLUMNS: { key: ContactColumnKey; label: string; sortable?: boolean | undefined; alwaysOn?: boolean | undefined }[] = [
   { key: "full_name", label: "Name", sortable: true, alwaysOn: true },
   { key: "email", label: "Email", sortable: true },
   { key: "phone", label: "Phone" },
@@ -125,7 +125,7 @@ export type CompanyColumnKey =
   | "name" | "domain" | "industry" | "size_band" | "lifecycle_stage"
   | "city" | "country" | "owner_user_id" | "created_at" | "last_activity_at";
 
-export const COMPANY_COLUMNS: { key: CompanyColumnKey; label: string; sortable?: boolean }[] = [
+export const COMPANY_COLUMNS: { key: CompanyColumnKey; label: string; sortable?: boolean | undefined }[] = [
   { key: "name", label: "Company", sortable: true },
   { key: "domain", label: "Domain", sortable: true },
   { key: "industry", label: "Industry", sortable: true },

@@ -9,7 +9,7 @@ export interface CurrencyDef {
   /** Payment provider used for this currency */
   provider: "stripe" | "paystack";
   /** Stripe currency code (lowercased) — undefined for paystack-only */
-  stripeCode?: string;
+  stripeCode?: string | undefined;
 }
 
 export const CURRENCIES: Record<CurrencyCode, CurrencyDef> = {
@@ -40,7 +40,7 @@ export function isCurrencyCode(value: unknown): value is CurrencyCode {
 }
 
 /** Format a major-unit amount (e.g. 15 = $15.00). NGN shows no decimals. */
-export function formatPrice(amount: number, currency: CurrencyCode, opts?: { compact?: boolean }): string {
+export function formatPrice(amount: number, currency: CurrencyCode, opts?: { compact?: boolean | undefined }): string {
   const def = CURRENCIES[currency];
   const maximumFractionDigits = currency === "NGN" ? 0 : opts?.compact ? 0 : 2;
   const minimumFractionDigits = currency === "NGN" ? 0 : opts?.compact ? 0 : Number.isInteger(amount) ? 0 : 2;

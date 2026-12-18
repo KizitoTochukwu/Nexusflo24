@@ -71,7 +71,7 @@ export function useUpsertCrmTag() {
   const qc = useQueryClient();
   const { user } = useAuth();
   return useMutation({
-    mutationFn: async (input: { id?: string; workspace_id: string; name: string; color: string; description?: string | null }) => {
+    mutationFn: async (input: { id?: string | undefined; workspace_id: string; name: string; color: string; description?: string | null | undefined }) => {
       const payload = {
         workspace_id: input.workspace_id,
         name: input.name.trim(),

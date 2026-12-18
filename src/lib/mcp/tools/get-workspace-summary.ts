@@ -13,10 +13,10 @@ export default defineTool({
     withGuard(ctx, { tool: "get_workspace_summary", group: "analytics", workspaceId: workspace_id }, async ({ supabase, workspaceId }) => {
       const count = async (
         table: string,
-        build?: (q: ReturnType<ReturnType<typeof supabase.from>["select"]>) => unknown,
+        build?: ((q: ReturnType<ReturnType<typeof supabase.from>["select"]>) => unknown) | undefined,
       ) => {
         let q = supabase.from(table).select("id", { count: "exact", head: true }).eq("workspace_id", workspaceId);
-        if (build) q = build(q) as typeof q;
+        if (build) q = build(q as never) as typeof q;
         const { count: c } = await q;
         return c ?? 0;
       };

@@ -120,19 +120,19 @@ export function buildDemoLeads(count = 48): DemoLead[] {
     const daysAgo = Math.floor(rand() * 45);
     const firstTouch = subDays(new Date(), daysAgo + Math.floor(rand() * 6));
     const lastTouch = subDays(new Date(), daysAgo);
-    const qualified = rand() < 0.45 * c.quality;
+    const qualified = rand() < 0.45 * c!.quality;
     const appointment = qualified && rand() < 0.55;
     const won = appointment && rand() < 0.4;
     leads.push({
-      campaignKey: c.key,
-      provider: c.provider,
+      campaignKey: c!.key,
+      provider: c!.provider,
       name: `${first} ${last}`,
-      email: `${first.toLowerCase()}.${last.toLowerCase()}${i}@example.com`,
-      landing_page: LANDING_PAGES[Math.floor(rand() * LANDING_PAGES.length)],
-      utm_source: c.provider === "meta" ? "facebook" : c.provider === "google" ? "google" : "linkedin",
+      email: `${first!.toLowerCase()}.${last!.toLowerCase()}${i}@example.com`,
+      landing_page: LANDING_PAGES[Math.floor(rand() * LANDING_PAGES.length)]!,
+      utm_source: c!.provider === "meta" ? "facebook" : c!.provider === "google" ? "google" : "linkedin",
       utm_medium: "paid_social",
-      utm_campaign: c.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-      ad_set_name: `${c.sub_channel} — ${["Broad", "Lookalike 1%", "Retarget 30d", "Keyword: automation"][Math.floor(rand() * 4)]}`,
+      utm_campaign: c!.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+      ad_set_name: `${c!.sub_channel} — ${["Broad", "Lookalike 1%", "Retarget 30d", "Keyword: automation"][Math.floor(rand() * 4)]}`,
       creative_name: `${["Video", "Carousel", "Single image", "Lead form"][Math.floor(rand() * 4)]} v${1 + Math.floor(rand() * 3)}`,
       first_touch_at: firstTouch.toISOString(),
       last_touch_at: lastTouch.toISOString(),

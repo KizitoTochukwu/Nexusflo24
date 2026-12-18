@@ -27,7 +27,7 @@ interface ChannelStatus {
   configured: boolean;
   is_active: boolean;
   masked: Record<string, string>;
-  non_secret?: Record<string, string>;
+  non_secret?: Record<string, string> | undefined;
   updated_at: string | null;
 }
 
@@ -426,7 +426,7 @@ function WhatsAppWizard({ onComplete }: { onComplete: (config: Record<string, st
 
   const currentStep = steps[step];
   const isLastStep = step === steps.length - 1;
-  const canProceed = step === 0 || step === 4 || currentStep.field?.value;
+  const canProceed = step === 0 || step === 4 || currentStep!.field?.value;
 
   return (
     <div className="space-y-4">
@@ -445,34 +445,34 @@ function WhatsAppWizard({ onComplete }: { onComplete: (config: Record<string, st
       <div className="space-y-2">
         <div className="flex items-center gap-2">
           <Badge variant="outline" className="text-xs">Step {step + 1}/{steps.length}</Badge>
-          <h4 className="text-sm font-semibold">{currentStep.title}</h4>
+          <h4 className="text-sm font-semibold">{currentStep!.title}</h4>
         </div>
-        <p className="text-xs text-muted-foreground">{currentStep.description}</p>
+        <p className="text-xs text-muted-foreground">{currentStep!.description}</p>
       </div>
 
       {/* Instructions */}
       <ol className="space-y-1.5 text-xs pl-4">
-        {currentStep.instructions.map((inst, i) => (
+        {currentStep!.instructions.map((inst, i) => (
           <li key={i} className="list-decimal text-foreground/80">{inst}</li>
         ))}
       </ol>
 
       {/* External link */}
-      {currentStep.link && (
-        <a href={currentStep.link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-accent hover:underline">
+      {currentStep!.link && (
+        <a href={currentStep!.link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-accent hover:underline">
           <ExternalLink className="h-3 w-3" />Open in new tab
         </a>
       )}
 
       {/* Input field */}
-      {currentStep.field && (
+      {currentStep!.field && (
         <div className="space-y-1">
-          <Label className="text-xs">{currentStep.field.label}</Label>
+          <Label className="text-xs">{currentStep!.field.label}</Label>
           <Input
-            type={currentStep.field.type}
-            value={currentStep.field.value}
-            onChange={(e) => currentStep.field!.onChange(e.target.value)}
-            placeholder={currentStep.field.placeholder}
+            type={currentStep!.field.type}
+            value={currentStep!.field.value}
+            onChange={(e) => currentStep!.field!.onChange(e.target.value)}
+            placeholder={currentStep!.field.placeholder}
             maxLength={500}
           />
         </div>
@@ -701,17 +701,17 @@ export default function ChannelSettingsTab({ workspaceId }: { workspaceId: strin
       );
 
       if (channel === "sms") {
-        const alreadyConfigured = !!channels?.sms?.configured;
-        if (cleanedConfig.account_sid && !/^AC[0-9a-fA-F]{32}$/.test(cleanedConfig.account_sid)) {
+        const alreadyConfigured = !!channels?.["sms"]?.configured;
+        if (cleanedConfig["account_sid"] && !/^AC[0-9a-fA-F]{32}$/.test(cleanedConfig["account_sid"])) {
           throw new Error("Account SID must start with AC and be 34 characters long.");
         }
-        if (cleanedConfig.auth_token && !/^[0-9a-fA-F]{32}$/.test(cleanedConfig.auth_token)) {
+        if (cleanedConfig["auth_token"] && !/^[0-9a-fA-F]{32}$/.test(cleanedConfig["auth_token"])) {
           throw new Error("Auth Token must be exactly 32 characters from the matching Twilio account.");
         }
-        if (!alreadyConfigured && (!cleanedConfig.account_sid || !cleanedConfig.auth_token)) {
+        if (!alreadyConfigured && (!cleanedConfig["account_sid"] || !cleanedConfig["auth_token"])) {
           throw new Error("Enter both Account SID and Auth Token.");
         }
-        if (!cleanedConfig.from_number) {
+        if (!cleanedConfig["from_number"]) {
           throw new Error("Enter a From Number or Messaging Service SID.");
         }
       }
@@ -883,9 +883,9 @@ export default function ChannelSettingsTab({ workspaceId }: { workspaceId: strin
     return <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>;
   }
 
-  const emailConnected = !!(channels?.email?.configured && channels?.email?.is_active);
-  const smsConnected = !!(channels?.sms?.configured && channels?.sms?.is_active);
-  const whatsappConnected = !!((waConn?.configured && waConn?.is_active) || (channels?.whatsapp?.configured && channels?.whatsapp?.is_active));
+  const emailConnected = !!(channels?.["email"]?.configured && channels?.["email"]?.is_active);
+  const smsConnected = !!(channels?.["sms"]?.configured && channels?.["sms"]?.is_active);
+  const whatsappConnected = !!((waConn?.configured && waConn?.is_active) || (channels?.["whatsapp"]?.configured && channels?.["whatsapp"]?.is_active));
   const senderModeCustom = emailConnected || smsConnected || whatsappConnected;
 
   // Default-open accordion: first not-configured section so the user
@@ -953,7 +953,7 @@ export default function ChannelSettingsTab({ workspaceId }: { workspaceId: strin
                   <span className="text-sm font-semibold text-foreground">Email</span>
                   {emailConnected ? (
                     <Badge variant="outline" className="bg-emerald-500/10 text-emerald-700 border-emerald-500/20 text-[10px]">
-                      {(channels?.email?.non_secret?.provider === "sendgrid" ? "SendGrid" : "Resend")} · Connected
+                      {(channels?.["email"]?.non_secret?.["provider"] === "sendgrid" ? "SendGrid" : "Resend")} · Connected
                     </Badge>
                   ) : (
                     <Badge variant="outline" className="text-[10px]">Not connected</Badge>
@@ -967,11 +967,11 @@ export default function ChannelSettingsTab({ workspaceId }: { workspaceId: strin
           </AccordionTrigger>
           <AccordionContent className="px-5 pb-5 pt-0">
             <div className="space-y-4">
-              {channels?.email?.configured && (
+              {channels?.["email"]?.configured && (
                 <div className="rounded-lg border bg-muted/30 p-3">
                   <div className="text-[11px] uppercase tracking-wide text-muted-foreground mb-1.5">Active credentials</div>
                   <div className="grid sm:grid-cols-2 gap-x-4 gap-y-1 text-xs">
-                    {Object.entries(channels.email.masked).map(([k, v]) => (
+                    {Object.entries(channels["email"].masked).map(([k, v]) => (
                       <div key={k} className="flex gap-2"><span className="text-muted-foreground">{k}:</span><span className="font-mono truncate">{v}</span></div>
                     ))}
                   </div>
@@ -1001,7 +1001,7 @@ export default function ChannelSettingsTab({ workspaceId }: { workspaceId: strin
                     type="password"
                     value={emailApiKey}
                     onChange={(e) => setEmailApiKey(e.target.value)}
-                    placeholder={channels?.email?.configured ? "•••••• (leave blank to keep current)" : (emailProvider === "sendgrid" ? "SG.xxxxx" : "re_...")}
+                    placeholder={channels?.["email"]?.configured ? "•••••• (leave blank to keep current)" : (emailProvider === "sendgrid" ? "SG.xxxxx" : "re_...")}
                     maxLength={300}
                   />
                 </div>
@@ -1020,8 +1020,8 @@ export default function ChannelSettingsTab({ workspaceId }: { workspaceId: strin
               </div>
 
               {(() => {
-                const savedProvider = (channels?.email?.non_secret?.provider || (channels?.email?.configured ? "resend" : emailProvider)) as "resend" | "sendgrid";
-                const providerChanged = channels?.email?.configured && savedProvider !== emailProvider;
+                const savedProvider = (channels?.["email"]?.non_secret?.["provider"] || (channels?.["email"]?.configured ? "resend" : emailProvider)) as "resend" | "sendgrid";
+                const providerChanged = channels?.["email"]?.configured && savedProvider !== emailProvider;
                 const needsNewKey = providerChanged && !emailApiKey;
                 return (
                   <>
@@ -1036,10 +1036,10 @@ export default function ChannelSettingsTab({ workspaceId }: { workspaceId: strin
                       </p>
                     )}
                     <div className="flex flex-wrap gap-2 pt-1">
-                      <Button size="sm" onClick={() => saveChannel("email", { provider: emailProvider, api_key: emailApiKey, from_email: emailFrom, from_name: emailFromName, reply_to: emailReplyTo }, setEmailSaving)} disabled={emailSaving || (!emailApiKey && !channels?.email?.configured) || needsNewKey}>
+                      <Button size="sm" onClick={() => saveChannel("email", { provider: emailProvider, api_key: emailApiKey, from_email: emailFrom, from_name: emailFromName, reply_to: emailReplyTo }, setEmailSaving)} disabled={emailSaving || (!emailApiKey && !channels?.["email"]?.configured) || needsNewKey}>
                         {emailSaving ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Save className="h-4 w-4 mr-1" />}Save
                       </Button>
-                      {channels?.email?.configured && (
+                      {channels?.["email"]?.configured && (
                         <Button variant="outline" size="sm" className="text-destructive border-destructive/40 hover:text-destructive hover:bg-destructive/5" onClick={() => setDisconnectTarget("email")}>
                           <Unplug className="h-4 w-4 mr-1" />Disconnect
                         </Button>
@@ -1089,11 +1089,11 @@ export default function ChannelSettingsTab({ workspaceId }: { workspaceId: strin
           </AccordionTrigger>
           <AccordionContent className="px-5 pb-5 pt-0">
             <div className="space-y-4">
-              {channels?.sms?.configured && (
+              {channels?.["sms"]?.configured && (
                 <div className="rounded-lg border bg-muted/30 p-3">
                   <div className="text-[11px] uppercase tracking-wide text-muted-foreground mb-1.5">Active credentials</div>
                   <div className="grid sm:grid-cols-2 gap-x-4 gap-y-1 text-xs">
-                    {Object.entries(channels.sms.masked).map(([k, v]) => (
+                    {Object.entries(channels["sms"].masked).map(([k, v]) => (
                       <div key={k} className="flex gap-2"><span className="text-muted-foreground">{k}:</span><span className="font-mono truncate">{v}</span></div>
                     ))}
                   </div>
@@ -1108,11 +1108,11 @@ export default function ChannelSettingsTab({ workspaceId }: { workspaceId: strin
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <Label>Account SID</Label>
-                  <Input type="password" value={smsAccountSid} onChange={(e) => setSmsAccountSid(e.target.value)} placeholder={channels?.sms?.configured ? "•••••• (leave blank to keep current)" : "AC..."} maxLength={100} />
+                  <Input type="password" value={smsAccountSid} onChange={(e) => setSmsAccountSid(e.target.value)} placeholder={channels?.["sms"]?.configured ? "•••••• (leave blank to keep current)" : "AC..."} maxLength={100} />
                 </div>
                 <div className="space-y-1.5">
                   <Label>Auth Token</Label>
-                  <Input type="password" value={smsAuthToken} onChange={(e) => setSmsAuthToken(e.target.value)} placeholder={channels?.sms?.configured ? "•••••• (leave blank to keep current)" : "••••••"} maxLength={100} />
+                  <Input type="password" value={smsAuthToken} onChange={(e) => setSmsAuthToken(e.target.value)} placeholder={channels?.["sms"]?.configured ? "•••••• (leave blank to keep current)" : "••••••"} maxLength={100} />
                 </div>
                 <div className="space-y-1.5 sm:col-span-2">
                   <Label>From Number / Messaging Service SID</Label>
@@ -1121,10 +1121,10 @@ export default function ChannelSettingsTab({ workspaceId }: { workspaceId: strin
               </div>
 
               <div className="flex flex-wrap gap-2 pt-1">
-                <Button size="sm" onClick={() => saveChannel("sms", { account_sid: smsAccountSid, auth_token: smsAuthToken, from_number: smsFromNumber }, setSmsSaving)} disabled={smsSaving || (!smsAccountSid && !channels?.sms?.configured)}>
+                <Button size="sm" onClick={() => saveChannel("sms", { account_sid: smsAccountSid, auth_token: smsAuthToken, from_number: smsFromNumber }, setSmsSaving)} disabled={smsSaving || (!smsAccountSid && !channels?.["sms"]?.configured)}>
                   {smsSaving ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Save className="h-4 w-4 mr-1" />}Save
                 </Button>
-                {channels?.sms?.configured && (
+                {channels?.["sms"]?.configured && (
                   <Button variant="outline" size="sm" className="text-destructive border-destructive/40 hover:text-destructive hover:bg-destructive/5" onClick={() => setDisconnectTarget("sms")}>
                     <Unplug className="h-4 w-4 mr-1" />Disconnect
                   </Button>
@@ -1187,11 +1187,11 @@ export default function ChannelSettingsTab({ workspaceId }: { workspaceId: strin
                 </CollapsibleTrigger>
                 <CollapsibleContent className="pt-3">
                   <div className="space-y-4 rounded-lg border bg-card p-4">
-                    {channels?.whatsapp?.configured && (
+                    {channels?.["whatsapp"]?.configured && (
                       <div className="rounded-lg border bg-muted/30 p-3">
                         <div className="text-[11px] uppercase tracking-wide text-muted-foreground mb-1.5">Manual credentials on file</div>
                         <div className="grid sm:grid-cols-2 gap-x-4 gap-y-1 text-xs">
-                          {Object.entries(channels.whatsapp.masked).map(([k, v]) => (
+                          {Object.entries(channels["whatsapp"].masked).map(([k, v]) => (
                             <div key={k} className="flex gap-2"><span className="text-muted-foreground">{k}:</span><span className="font-mono truncate">{v}</span></div>
                           ))}
                         </div>
@@ -1201,7 +1201,7 @@ export default function ChannelSettingsTab({ workspaceId }: { workspaceId: strin
                     <div className="grid gap-3 sm:grid-cols-2">
                       <div className="space-y-1.5">
                         <Label>Access Token</Label>
-                        <Input type="password" value={waAccessToken} onChange={(e) => setWaAccessToken(e.target.value)} placeholder={channels?.whatsapp?.configured ? "•••••• (leave blank to keep current)" : "EAA..."} maxLength={500} />
+                        <Input type="password" value={waAccessToken} onChange={(e) => setWaAccessToken(e.target.value)} placeholder={channels?.["whatsapp"]?.configured ? "•••••• (leave blank to keep current)" : "EAA..."} maxLength={500} />
                       </div>
                       <div className="space-y-1.5">
                         <Label>Phone Number ID</Label>
@@ -1209,15 +1209,15 @@ export default function ChannelSettingsTab({ workspaceId }: { workspaceId: strin
                       </div>
                       <div className="space-y-1.5 sm:col-span-2">
                         <Label>Verify Token</Label>
-                        <Input type="password" value={waVerifyToken} onChange={(e) => setWaVerifyToken(e.target.value)} placeholder={channels?.whatsapp?.configured ? "•••••• (leave blank to keep current)" : "your-verify-token"} maxLength={200} />
+                        <Input type="password" value={waVerifyToken} onChange={(e) => setWaVerifyToken(e.target.value)} placeholder={channels?.["whatsapp"]?.configured ? "•••••• (leave blank to keep current)" : "your-verify-token"} maxLength={200} />
                       </div>
                     </div>
 
                     <div className="flex flex-wrap gap-2">
-                      <Button size="sm" onClick={() => saveChannel("whatsapp", { access_token: waAccessToken, phone_number_id: waPhoneNumberId, verify_token: waVerifyToken }, setWaSaving)} disabled={waSaving || (!waAccessToken && !channels?.whatsapp?.configured)}>
+                      <Button size="sm" onClick={() => saveChannel("whatsapp", { access_token: waAccessToken, phone_number_id: waPhoneNumberId, verify_token: waVerifyToken }, setWaSaving)} disabled={waSaving || (!waAccessToken && !channels?.["whatsapp"]?.configured)}>
                         {waSaving ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Save className="h-4 w-4 mr-1" />}Save
                       </Button>
-                      {channels?.whatsapp?.configured && (
+                      {channels?.["whatsapp"]?.configured && (
                         <Button variant="outline" size="sm" className="text-destructive border-destructive/40 hover:text-destructive hover:bg-destructive/5" onClick={() => setDisconnectTarget("whatsapp")}>
                           <Unplug className="h-4 w-4 mr-1" />Disconnect
                         </Button>

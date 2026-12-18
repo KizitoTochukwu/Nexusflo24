@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowRight, Check, CheckCircle2, type LucideIcon } from "lucide-react";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -32,7 +32,7 @@ export interface SectorContent {
   finalCta: { headline: string; sub: string; primary: string };
 }
 
-const CtaButtons = ({ primaryLabel = "Start Free Trial" }: { primaryLabel?: string }) => (
+const CtaButtons = ({ primaryLabel = "Start Free Trial" }: { primaryLabel?: string | undefined }) => (
   <div className="flex flex-col gap-3 sm:flex-row">
     <Link to="/register">
       <Button
@@ -75,10 +75,10 @@ export default function SectorPage({ content }: { content: SectorContent }) {
               <span className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-accent">
                 {content.hero.eyebrow}
               </span>
-              <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-primary md:text-5xl lg:text-6xl">
+              <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-primary md:text-5xl md:leading-none lg:text-6xl lg:leading-none">
                 {content.hero.headline}
               </h1>
-              <p className="text-lg leading-relaxed text-muted-foreground md:text-xl">
+              <p className="text-lg leading-relaxed text-muted-foreground md:text-xl md:leading-7">
                 {content.hero.subheadline}
               </p>
               <CtaButtons />

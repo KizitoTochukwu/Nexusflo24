@@ -27,7 +27,7 @@ interface Props {
   onSelectField: (stepIdx: number, fieldId: string | null) => void;
   onSelectStep: (idx: number) => void;
   onMoveField: (stepIdx: number, fieldId: string, dir: -1 | 1) => void;
-  onReorderFields?: (stepIdx: number, fromIndex: number, toIndex: number) => void;
+  onReorderFields?: ((stepIdx: number, fromIndex: number, toIndex: number) => void) | undefined;
   onDeleteField: (stepIdx: number, fieldId: string) => void;
   onAddStep: () => void;
 }
@@ -117,11 +117,11 @@ export default function FormCanvas({
             onDragEnd={handleDragEnd}
           >
             <SortableContext
-              items={steps[selectedStepIdx].fields.map((f) => f.id)}
+              items={steps[selectedStepIdx]!.fields.map((f) => f.id)}
               strategy={verticalListSortingStrategy}
             >
               <div className="space-y-2">
-                {steps[selectedStepIdx].fields.map((f, idx, arr) => (
+                {steps[selectedStepIdx]!.fields.map((f, idx, arr) => (
                   <FieldRow
                     key={f.id}
                     field={f}

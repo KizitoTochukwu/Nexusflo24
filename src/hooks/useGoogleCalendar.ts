@@ -8,7 +8,7 @@ export type GoogleCalendarItem = {
   id: string;
   summary: string;
   primary: boolean;
-  backgroundColor?: string;
+  backgroundColor?: string | undefined;
 };
 
 export function useGoogleCalendarStatus(bookingPageId: string | undefined) {

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams } from "@/lib/router-compat";
 import { ArrowLeft, CheckCircle2, Loader2, Star } from "lucide-react";
 import LeaveReviewDialog from "@/components/store/LeaveReviewDialog";
 import { toast } from "sonner";

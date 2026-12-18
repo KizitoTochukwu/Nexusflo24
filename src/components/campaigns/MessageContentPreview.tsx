@@ -4,19 +4,19 @@ import { blocksToHtml, parseBlocksFromMessage } from "@/components/automations/e
 import { interpolateText, previewVars } from "@/lib/messaging/interpolate";
 
 export type PreviewRecipient = {
-  first_name?: string | null;
-  last_name?: string | null;
-  name?: string | null;
-  email?: string | null;
-  phone?: string | null;
-  company?: string | null;
+  first_name?: string | null | undefined;
+  last_name?: string | null | undefined;
+  name?: string | null | undefined;
+  email?: string | null | undefined;
+  phone?: string | null | undefined;
+  company?: string | null | undefined;
 } | null;
 
 type Props = {
   content: unknown;
-  recipient?: PreviewRecipient;
-  channel?: string;
-  className?: string;
+  recipient?: PreviewRecipient | undefined;
+  channel?: string | undefined;
+  className?: string | undefined;
 };
 
 const SANITIZE_OPTIONS = {
@@ -42,14 +42,14 @@ function escapeHtml(s: string): string {
 }
 
 /** Extract the raw body string from whatever shape the campaign stores. */
-export function extractBody(content: unknown): { subject?: string; body: string } {
+export function extractBody(content: unknown): { subject?: string | undefined; body: string } {
   if (content == null) return { body: "" };
   if (typeof content === "string") return { body: content };
   if (typeof content === "object") {
     const c = content as Record<string, unknown>;
-    const body = c.body ?? c.message ?? c.text ?? "";
+    const body = c["body"] ?? c["message"] ?? c["text"] ?? "";
     return {
-      subject: typeof c.subject === "string" ? c.subject : undefined,
+      subject: typeof c["subject"] === "string" ? c["subject"] : undefined,
       body: typeof body === "string" ? body : JSON.stringify(body),
     };
   }
@@ -62,12 +62,12 @@ function buildVars(recipient: PreviewRecipient): Record<string, string> | null {
   const last = recipient.last_name || (recipient.name || "").split(" ").slice(1).join(" ") || "";
   const full = recipient.name || [first, last].filter(Boolean).join(" ");
   const overrides: Record<string, string> = {};
-  if (first) overrides.first_name = first;
-  if (last) overrides.last_name = last;
-  if (full) { overrides.full_name = full; overrides.name = full; }
-  if (recipient.email) overrides.email = recipient.email;
-  if (recipient.phone) overrides.phone = recipient.phone;
-  if (recipient.company) overrides.company = recipient.company;
+  if (first) overrides["first_name"] = first;
+  if (last) overrides["last_name"] = last;
+  if (full) { overrides["full_name"] = full; overrides["name"] = full; }
+  if (recipient.email) overrides["email"] = recipient.email;
+  if (recipient.phone) overrides["phone"] = recipient.phone;
+  if (recipient.company) overrides["company"] = recipient.company;
   return previewVars(overrides);
 }
 
@@ -78,7 +78,7 @@ function buildVars(recipient: PreviewRecipient): Record<string, string> | null {
  */
 export function renderMessageHtml(
   content: unknown,
-  recipient?: PreviewRecipient,
+  recipient?: PreviewRecipient | undefined,
 ): { html: string | null; plain: string | null; failed: boolean } {
   const { body } = extractBody(content);
   const raw = String(body ?? "").trim();

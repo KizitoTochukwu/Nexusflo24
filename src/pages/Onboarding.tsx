@@ -1,4 +1,4 @@
-import { Navigate } from "react-router-dom";
+import { Navigate } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import OnboardingWizard from "@/components/onboarding/OnboardingWizard";
@@ -26,7 +26,7 @@ const Onboarding = () => {
       <header className="flex h-14 items-center border-b bg-primary px-4 sm:px-6">
         <SidebarLogo collapsed={false} />
       </header>
-      <OnboardingWizard workspaceId={workspaces[0].id} />
+      <OnboardingWizard workspaceId={workspaces[0]!.id} />
     </div>
   );
 };

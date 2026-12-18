@@ -16,18 +16,18 @@ export interface GradientProps {
 
 export interface TextBlockProps {
   content: string;
-  fontFamily?: string;
+  fontFamily?: string | undefined;
   fontSize: number;
   color: string;
-  colorOpacity?: number;
+  colorOpacity?: number | undefined;
   alignment: "left" | "center" | "right" | "justify";
   fontWeight: "normal" | "bold";
-  italic?: boolean;
-  underline?: boolean;
+  italic?: boolean | undefined;
+  underline?: boolean | undefined;
   lineHeight: number;
-  bgColor?: string;
-  bgOpacity?: number;
-  bgGradient?: GradientProps;
+  bgColor?: string | undefined;
+  bgOpacity?: number | undefined;
+  bgGradient?: GradientProps | undefined;
 }
 
 export interface ImageBlockProps {
@@ -43,14 +43,14 @@ export interface ButtonBlockProps {
   label: string;
   url: string;
   bgColor: string;
-  bgOpacity?: number;
+  bgOpacity?: number | undefined;
   textColor: string;
-  textOpacity?: number;
+  textOpacity?: number | undefined;
   borderRadius: number;
   alignment: "left" | "center" | "right";
   fullWidth: boolean;
   fontSize: number;
-  bgGradient?: GradientProps;
+  bgGradient?: GradientProps | undefined;
 }
 
 export interface DividerBlockProps {

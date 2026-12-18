@@ -68,7 +68,7 @@ export interface ReadinessCheck {
   key: string;
   label: string;
   ok: boolean;
-  detail?: string;
+  detail?: string | undefined;
 }
 
 const invalidate = (qc: ReturnType<typeof useQueryClient>, keys: string[]) =>
@@ -177,7 +177,7 @@ export function useCfSteps(campaignId: string | undefined) {
 export function useSaveCfStep() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (step: Partial<CfSequenceStep> & { id?: string; workspace_id?: string; campaign_id?: string }) => {
+    mutationFn: async (step: Partial<CfSequenceStep> & { id?: string | undefined; workspace_id?: string | undefined; campaign_id?: string | undefined }) => {
       if (step.id) {
         const { id, ...patch } = step;
         const { error } = await supabase.from("prospecting_sequence_steps").update(patch as any).eq("id", id);

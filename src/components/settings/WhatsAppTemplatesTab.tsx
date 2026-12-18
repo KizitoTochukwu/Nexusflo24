@@ -23,9 +23,9 @@ type Template = {
   status: string;
   notes: string | null;
   created_at: string;
-  provider?: string;
-  twilio_content_sid?: string | null;
-  twilio_variable_sample?: Record<string, string> | null;
+  provider?: string | undefined;
+  twilio_content_sid?: string | null | undefined;
+  twilio_variable_sample?: Record<string, string> | null | undefined;
 };
 
 const LANGUAGES = [

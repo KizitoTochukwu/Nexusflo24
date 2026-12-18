@@ -26,7 +26,7 @@ import {
 } from "@/hooks/useForms";
 import EmbedFormDialog from "@/components/forms/EmbedFormDialog";
 import AiFormDialog from "@/components/forms/AiFormDialog";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { format } from "date-fns";
 import { toast } from "sonner";
 

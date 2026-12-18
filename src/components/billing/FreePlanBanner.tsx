@@ -1,6 +1,6 @@
 import { usePlanGating } from "@/hooks/usePlanGating";
 import { Sparkles } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 
 export default function FreePlanBanner() {
   const { isStarter, isAdmin, loading } = usePlanGating();

@@ -19,7 +19,7 @@ type Props = {
   workspaceId: string;
   recordType: CrmRecordType;
   recordId: string;
-  canEdit?: boolean;
+  canEdit?: boolean | undefined;
 };
 
 const CustomFieldsPanel = ({ workspaceId, recordType, recordId, canEdit = true }: Props) => {

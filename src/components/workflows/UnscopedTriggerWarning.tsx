@@ -7,10 +7,10 @@ import { AlertTriangle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 interface Props {
-  workspaceId?: string;
-  recordId?: string;
-  triggerEvent?: string | null;
-  scopeText?: string;
+  workspaceId?: string | undefined;
+  recordId?: string | undefined;
+  triggerEvent?: string | null | undefined;
+  scopeText?: string | undefined;
 }
 
 export default function UnscopedTriggerWarning({

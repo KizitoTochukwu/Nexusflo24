@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Link, useParams, useNavigate } from "react-router-dom";
+import { Link, useParams, useNavigate } from "@/lib/router-compat";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ArrowLeft, CheckCircle2, Circle, GraduationCap, Lock, PlayCircle } from "lucide-react";
@@ -39,7 +39,7 @@ function toEmbed(url?: string) {
 }
 
 export default function DashboardAcademy() {
-  const { slug } = useParams<{ slug?: string }>();
+  const { slug } = useParams<{ slug?: string | undefined }>();
   const { user } = useAuth();
   const wsId = useWorkspaceId();
   const { isAdmin, loading: planLoading } = usePlanGating();
@@ -134,8 +134,8 @@ export default function DashboardAcademy() {
 }
 
 function CoursePlayer({ course, wsId, userId, completed, locked, priceLabel, enrolment }: {
-  course: Course; wsId: string; userId?: string; completed: Set<string>; locked: boolean;
-  priceLabel: string; enrolment?: { status: string; agreed_date: string | null };
+  course: Course; wsId: string; userId?: string | undefined; completed: Set<string>; locked: boolean;
+  priceLabel: string; enrolment?: { status: string; agreed_date: string | null } | undefined;
 }) {
   const qc = useQueryClient();
   const navigate = useNavigate();

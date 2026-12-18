@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -20,7 +20,7 @@ const REASON_LABEL: Record<string, string> = {
   same_phone: "Same phone number",
 };
 
-const DuplicateReviewPanel = ({ workspaceId, base }: { workspaceId?: string; base: string }) => {
+const DuplicateReviewPanel = ({ workspaceId, base }: { workspaceId?: string | undefined; base: string }) => {
   const { data: candidates = [], isLoading } = useDuplicateCandidates(workspaceId);
   const scan = useScanDuplicates(workspaceId);
   const resolve = useResolveDuplicate(workspaceId);

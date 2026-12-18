@@ -66,8 +66,8 @@ interface Props {
   steps: StepData[];
   onChange: (steps: StepData[]) => void;
   triggerType: string;
-  exitCriteria?: ExitCriterion[];
-  onExitCriteriaChange?: (criteria: ExitCriterion[]) => void;
+  exitCriteria?: ExitCriterion[] | undefined;
+  onExitCriteriaChange?: ((criteria: ExitCriterion[]) => void) | undefined;
 }
 
 export default function AutomationStepEditor({ steps, onChange, triggerType, exitCriteria, onExitCriteriaChange }: Props) {
@@ -78,7 +78,7 @@ export default function AutomationStepEditor({ steps, onChange, triggerType, exi
   const { data: tagOptionsData } = useAutomationTagOptions(workspaceId || undefined);
   const { data: stageOptionsData } = useAutomationStageOptions(workspaceId || undefined);
   const { data: pipelineOptionsData } = useAutomationPipelineOptions(workspaceId || undefined);
-  const { data: customFieldDefs } = useCustomFieldDefs(workspaceId || undefined, "contact", true);
+  const { data: customFieldDefs } = useCustomFieldDefs(workspaceId || undefined!, "contact", true);
   const AUTOMATION_TAG_OPTIONS = tagOptionsData ?? [];
   const PIPELINE_STAGES = stageOptionsData ?? FALLBACK_PIPELINE_STAGES;
   const PIPELINE_NAMES = pipelineOptionsData ?? [];
@@ -104,7 +104,7 @@ export default function AutomationStepEditor({ steps, onChange, triggerType, exi
 
   const updateStep = (index: number, config: Record<string, unknown>) => {
     const updated = [...steps];
-    updated[index] = { ...updated[index], config: { ...updated[index].config, ...config } };
+    updated[index] = { ...updated[index]!, config: { ...updated[index]!.config, ...config } };
     onChange(updated);
   };
 
@@ -116,7 +116,7 @@ export default function AutomationStepEditor({ steps, onChange, triggerType, exi
     if (to < 0 || to >= steps.length) return;
     const updated = [...steps];
     const [moved] = updated.splice(from, 1);
-    updated.splice(to, 0, moved);
+    updated.splice(to, 0, moved!);
     onChange(updated);
   };
 
@@ -129,7 +129,7 @@ export default function AutomationStepEditor({ steps, onChange, triggerType, exi
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
 
   const handleDragStart = (i: number) => (e: React.DragEvent) => {
-    if (isBranchMarker(steps[i].step_type)) { e.preventDefault(); return; }
+    if (isBranchMarker(steps[i]!.step_type)) { e.preventDefault(); return; }
     setDraggedIndex(i);
     e.dataTransfer.effectAllowed = "move";
     try { e.dataTransfer.setData("text/plain", String(i)); } catch { /* noop */ }
@@ -137,7 +137,7 @@ export default function AutomationStepEditor({ steps, onChange, triggerType, exi
 
   const handleDragOver = (i: number) => (e: React.DragEvent) => {
     if (draggedIndex === null) return;
-    if (isBranchMarker(steps[i].step_type)) return;
+    if (isBranchMarker(steps[i]!.step_type)) return;
     e.preventDefault();
     e.dataTransfer.dropEffect = "move";
     if (dragOverIndex !== i) setDragOverIndex(i);
@@ -149,7 +149,7 @@ export default function AutomationStepEditor({ steps, onChange, triggerType, exi
     setDraggedIndex(null);
     setDragOverIndex(null);
     if (from === null || from === i) return;
-    if (isBranchMarker(steps[i].step_type)) return;
+    if (isBranchMarker(steps[i]!.step_type)) return;
     moveStep(from, i);
   };
 
@@ -166,8 +166,8 @@ export default function AutomationStepEditor({ steps, onChange, triggerType, exi
     if (!endType) return -1;
     let depth = 1;
     for (let j = startIdx + 1; j < steps.length; j++) {
-      if (steps[j].step_type === startType) depth++;
-      else if (steps[j].step_type === endType) {
+      if (steps[j]!.step_type === startType) depth++;
+      else if (steps[j]!.step_type === endType) {
         depth--;
         if (depth === 0) return j;
       }
@@ -181,7 +181,7 @@ export default function AutomationStepEditor({ steps, onChange, triggerType, exi
     let hasYes = false, hasNo = false;
     let j = i + 1;
     while (j < steps.length) {
-      const t = steps[j].step_type;
+      const t = steps[j]!.step_type;
       if (t === "branch_yes_start") {
         hasYes = true;
         const end = findBranchEnd(j);
@@ -264,7 +264,7 @@ export default function AutomationStepEditor({ steps, onChange, triggerType, exi
     const target = kind === "yes" ? "branch_yes_start" : "branch_no_start";
     let j = conditionIdx + 1;
     while (j < steps.length) {
-      const t = steps[j].step_type;
+      const t = steps[j]!.step_type;
       if (t === target) return j;
       if (t === "branch_yes_start" || t === "branch_no_start") {
         const end = findBranchEnd(j);
@@ -284,7 +284,7 @@ export default function AutomationStepEditor({ steps, onChange, triggerType, exi
   const nextFallthroughStepNumber = (conditionIdx: number): number | null => {
     let j = conditionIdx + 1;
     while (j < steps.length) {
-      const t = steps[j].step_type;
+      const t = steps[j]!.step_type;
       if (t === "branch_yes_start" || t === "branch_no_start") {
         const end = findBranchEnd(j);
         j = end === -1 ? steps.length : end + 1;
@@ -319,14 +319,14 @@ export default function AutomationStepEditor({ steps, onChange, triggerType, exi
     // Recompute insert location after remaining branches of the opposite kind
     let insertAt = conditionIdx + 1;
     while (insertAt < working.length) {
-      const t = working[insertAt].step_type;
+      const t = working[insertAt]!.step_type;
       if (t === "branch_yes_start" || t === "branch_no_start") {
         const sType = t;
         const eType = t === "branch_yes_start" ? "branch_yes_end" : "branch_no_end";
         let d = 1, k = insertAt + 1;
         while (k < working.length && d > 0) {
-          if (working[k].step_type === sType) d++;
-          else if (working[k].step_type === eType) d--;
+          if (working[k]!.step_type === sType) d++;
+          else if (working[k]!.step_type === eType) d--;
           k++;
         }
         insertAt = k;
@@ -348,7 +348,7 @@ export default function AutomationStepEditor({ steps, onChange, triggerType, exi
     // Insert after any existing branches that already follow this condition
     let insertAt = conditionIdx + 1;
     while (insertAt < steps.length) {
-      const t = steps[insertAt].step_type;
+      const t = steps[insertAt]!.step_type;
       if (t === "branch_yes_start" || t === "branch_no_start") {
         const end = findBranchEnd(insertAt);
         insertAt = end === -1 ? steps.length : end + 1;
@@ -457,7 +457,7 @@ export default function AutomationStepEditor({ steps, onChange, triggerType, exi
             </div>
           );
         }
-        const meta = STEP_TYPE_META[step.step_type] || STEP_TYPE_META.action;
+        const meta = STEP_TYPE_META[step.step_type] || STEP_TYPE_META["action"];
         // condition branch state is rendered inline by the new outcome rows below
         return (
           <div key={i} className={inBranchClass}>
@@ -471,7 +471,7 @@ export default function AutomationStepEditor({ steps, onChange, triggerType, exi
               onDrop={handleDrop(i)}
               onDragEnd={handleDragEnd}
               className={cn(
-                `rounded-lg border p-3 pr-[12px] ml-0 mr-0 ${meta.color} transition-all`,
+                `rounded-lg border p-3 pr-[12px] ml-0 mr-0 ${meta!.color} transition-all`,
                 draggedIndex === i && "opacity-40",
                 dragOverIndex === i && draggedIndex !== i && "ring-2 ring-primary ring-offset-1",
               )}
@@ -485,8 +485,8 @@ export default function AutomationStepEditor({ steps, onChange, triggerType, exi
                   >
                     <GripVertical className="h-4 w-4" />
                   </span>
-                  {meta.icon}
-                  <Badge variant="outline" className={meta.color}>{meta.label}</Badge>
+                  {meta!.icon}
+                  <Badge variant="outline" className={meta!.color}>{meta!.label}</Badge>
                   {stepNumbers[i] !== undefined && (
                     <Badge variant="secondary" className="h-5 px-1.5 text-[10px] font-medium">
                       Step {stepNumbers[i]}
@@ -518,23 +518,23 @@ export default function AutomationStepEditor({ steps, onChange, triggerType, exi
                 const allOptions = CONDITION_GROUPS.flatMap((g) => g.options);
 
                 // Normalize legacy single-row config into rows[] without writing to disk yet.
-                const legacyRow: ConditionRow | null = step.config.condition
+                const legacyRow: ConditionRow | null = step.config["condition"]
                   ? {
-                      condition: step.config.condition as string,
-                      operator: step.config.operator as ConditionOperator | undefined,
-                      value: (step.config.value as string) || "",
-                      value_to: (step.config.value_to as string) || "",
-                      time_window_days: step.config.time_window_days as number | undefined,
-                      reply_check: step.config.reply_check as string | undefined,
+                      condition: step.config["condition"] as string,
+                      operator: step.config["operator"] as ConditionOperator | undefined,
+                      value: (step.config["value"] as string) || "",
+                      value_to: (step.config["value_to"] as string) || "",
+                      time_window_days: step.config["time_window_days"] as number | undefined,
+                      reply_check: step.config["reply_check"] as string | undefined,
                     }
                   : null;
-                const rawRows = (step.config.conditions as ConditionRow[] | undefined);
+                const rawRows = (step.config["conditions"] as ConditionRow[] | undefined);
                 const rows: ConditionRow[] = rawRows && rawRows.length
                   ? rawRows
                   : legacyRow
                   ? [legacyRow]
                   : [{ condition: "", operator: undefined, value: "", value_to: "", time_window_days: undefined }];
-                const logic: ConditionLogic = (step.config.logic as ConditionLogic) || "AND";
+                const logic: ConditionLogic = (step.config["logic"] as ConditionLogic) || "AND";
                 const isReplyStatusFirst = rows[0]?.condition === "reply_status";
 
                 const writeRows = (next: ConditionRow[], nextLogic?: ConditionLogic) => {
@@ -561,7 +561,7 @@ export default function AutomationStepEditor({ steps, onChange, triggerType, exi
 
                 const firstOpt = allOptions.find((o) => o.value === rows[0]?.condition);
 
-                const addSuggested = (sa: { action: string; defaults?: Record<string, unknown> }) => {
+                const addSuggested = (sa: { action: string; defaults?: Record<string, unknown> | undefined }) => {
                   const newStep: StepData = {
                     step_type: "action",
                     config: { action: sa.action, ...(sa.defaults || {}) },
@@ -790,7 +790,7 @@ export default function AutomationStepEditor({ steps, onChange, triggerType, exi
                         <div className="flex items-center gap-2">
                           <span className="text-xs font-medium min-w-[100px]">If replied →</span>
                           <Select
-                            value={(step.config.replied_action as string) || ""}
+                            value={(step.config["replied_action"] as string) || ""}
                             onValueChange={(v) => updateStep(i, { replied_action: v })}
                           >
                             <SelectTrigger className="w-[160px] bg-background">
@@ -806,7 +806,7 @@ export default function AutomationStepEditor({ steps, onChange, triggerType, exi
                         <div className="flex items-center gap-2">
                           <span className="text-xs font-medium min-w-[100px]">If no reply →</span>
                           <Select
-                            value={(step.config.no_reply_action as string) || "continue"}
+                            value={(step.config["no_reply_action"] as string) || "continue"}
                             onValueChange={(v) => updateStep(i, { no_reply_action: v })}
                           >
                             <SelectTrigger className="w-[180px] bg-background">
@@ -865,8 +865,8 @@ export default function AutomationStepEditor({ steps, onChange, triggerType, exi
                   const isStopBranch =
                     hasBranch &&
                     branchSteps.length === 1 &&
-                    branchSteps[0].step_type === "action" &&
-                    (branchSteps[0].config as any)?.action === "end_automation";
+                    branchSteps[0]!.step_type === "action" &&
+                    (branchSteps[0]!.config as any)?.action === "end_automation";
 
                   let summary: string;
                   let mode: "proceed" | "branch" | "stop";
@@ -958,7 +958,7 @@ export default function AutomationStepEditor({ steps, onChange, triggerType, exi
 
                 const summaryRows = conditionRowsFromConfig(step.config);
                 const summaryReady = summaryRows.length > 0 && summaryRows.every(isConditionRowComplete);
-                const summaryLogic = ((step.config.logic as ConditionLogic) || "AND");
+                const summaryLogic = ((step.config["logic"] as ConditionLogic) || "AND");
 
                 return (
                   <div className="space-y-1.5 mb-2">
@@ -983,7 +983,7 @@ export default function AutomationStepEditor({ steps, onChange, triggerType, exi
                 <div className="space-y-2">
                   <div className="flex flex-wrap gap-2 items-center">
                     <Select
-                      value={(step.config.action as string) || ""}
+                      value={(step.config["action"] as string) || ""}
                       onValueChange={(v) => updateStep(i, { action: v })}
                     >
                       <SelectTrigger className="w-[200px] bg-background">
@@ -997,11 +997,11 @@ export default function AutomationStepEditor({ steps, onChange, triggerType, exi
                         ))}
                       </SelectContent>
                     </Select>
-                    {((step.config.action as string) === "add_tag" || (step.config.action as string) === "remove_tag") && (
+                    {((step.config["action"] as string) === "add_tag" || (step.config["action"] as string) === "remove_tag") && (
                       <>
                         <div className="basis-full h-0" />
                         <Select
-                          value={(step.config.tag as string) || ""}
+                          value={(step.config["tag"] as string) || ""}
                           onValueChange={(v) => updateStep(i, { tag: v })}
                         >
                           <SelectTrigger className="w-[160px] bg-background">
@@ -1015,19 +1015,19 @@ export default function AutomationStepEditor({ steps, onChange, triggerType, exi
                         </Select>
                       </>
                     )}
-                    {(step.config.action as string) === "end_automation" && (
+                    {(step.config["action"] as string) === "end_automation" && (
                       <Input
-                        value={(step.config.reason as string) || ""}
+                        value={(step.config["reason"] as string) || ""}
                         onChange={(e) => updateStep(i, { reason: e.target.value })}
                         placeholder="Optional reason (e.g. Lead converted)"
                         className="w-[280px] bg-background"
                       />
                     )}
-                    {(step.config.action as string) === "update_status" && (
+                    {(step.config["action"] as string) === "update_status" && (
                       <>
                         <div className="basis-full h-0" />
                         <Select
-                          value={(step.config.new_status as string) || ""}
+                          value={(step.config["new_status"] as string) || ""}
                           onValueChange={(v) => updateStep(i, { new_status: v })}
                         >
                           <SelectTrigger className="w-[140px] bg-background">
@@ -1041,11 +1041,11 @@ export default function AutomationStepEditor({ steps, onChange, triggerType, exi
                         </Select>
                       </>
                     )}
-                    {(step.config.action as string) === "update_pipeline_stage" && (
+                    {(step.config["action"] as string) === "update_pipeline_stage" && (
                       <>
                         <div className="basis-full h-0" />
                         <Select
-                          value={(step.config.new_pipeline_stage as string) || ""}
+                          value={(step.config["new_pipeline_stage"] as string) || ""}
                           onValueChange={(v) => updateStep(i, { new_pipeline_stage: v })}
                         >
                           <SelectTrigger className="w-[200px] bg-background">
@@ -1059,9 +1059,9 @@ export default function AutomationStepEditor({ steps, onChange, triggerType, exi
                         </Select>
                       </>
                     )}
-                    {(step.config.action as string) === "adjust_score" && (() => {
-                      const delta = Number(step.config.score_delta ?? 5);
-                      const reason = (step.config.score_reason as string) || "";
+                    {(step.config["action"] as string) === "adjust_score" && (() => {
+                      const delta = Number(step.config["score_delta"] ?? 5);
+                      const reason = (step.config["score_reason"] as string) || "";
                       const matched = AUTOMATION_SCORE_OPTIONS.find(
                         (o) => o.value === delta && (!reason || o.reason === reason),
                       );
@@ -1090,8 +1090,8 @@ export default function AutomationStepEditor({ steps, onChange, triggerType, exi
                       </>
                     );
                   })()}
-                    {(step.config.action as string) === "enroll_in_automation" && (() => {
-                      const targetId = (step.config.target_automation_id as string) || "";
+                    {(step.config["action"] as string) === "enroll_in_automation" && (() => {
+                      const targetId = (step.config["target_automation_id"] as string) || "";
                       const options = (allAutomations || []).filter((a) => a.status === "active");
                       return (
                         <>
@@ -1117,12 +1117,12 @@ export default function AutomationStepEditor({ steps, onChange, triggerType, exi
                       </>
                     );
                   })()}
-                    {(step.config.action as string) === "assign_owner" && (() => {
-                      const mode = ((step.config.assign_mode as string) || "round_robin");
-                      const userId = (step.config.assign_user_id as string) || "";
-                      const notifyNewOwner = step.config.notify_new_owner !== false;
-                      const channels = (step.config.channels as string[]) || ["inapp", "email"];
-                      const alsoNotify = (step.config.also_notify as string[]) || [];
+                    {(step.config["action"] as string) === "assign_owner" && (() => {
+                      const mode = ((step.config["assign_mode"] as string) || "round_robin");
+                      const userId = (step.config["assign_user_id"] as string) || "";
+                      const notifyNewOwner = step.config["notify_new_owner"] !== false;
+                      const channels = (step.config["channels"] as string[]) || ["inapp", "email"];
+                      const alsoNotify = (step.config["also_notify"] as string[]) || [];
                       const toggle = (list: string[], val: string) =>
                         list.includes(val) ? list.filter((x) => x !== val) : [...list, val];
                       const CHANNEL_OPTS: Array<[string, string]> = [
@@ -1221,19 +1221,19 @@ export default function AutomationStepEditor({ steps, onChange, triggerType, exi
                                 <Input
                                   className="bg-background"
                                   placeholder="New lead assigned to you"
-                                  value={(step.config.notify_title as string) || ""}
+                                  value={(step.config["notify_title"] as string) || ""}
                                   onChange={(e) => updateStep(i, { notify_title: e.target.value })}
                                 />
                                 <div className="flex items-center justify-between mt-3">
                                   <div className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">MESSAGE</div>
                                   <InsertDropdown onInsert={(v) =>
-                                    updateStep(i, { notify_message: ((step.config.notify_message as string) || "") + v })
+                                    updateStep(i, { notify_message: ((step.config["notify_message"] as string) || "") + v })
                                   } />
                                 </div>
                                 <textarea
                                   className="w-full min-h-[70px] rounded-md border border-input bg-background px-3 py-2 text-sm"
                                   placeholder="{{lead.full_name}} ({{lead.email}}) was just assigned to you."
-                                  value={(step.config.notify_message as string) || ""}
+                                  value={(step.config["notify_message"] as string) || ""}
                                   onChange={(e) => updateStep(i, { notify_message: e.target.value })}
                                 />
                               </>
@@ -1243,65 +1243,65 @@ export default function AutomationStepEditor({ steps, onChange, triggerType, exi
                       );
                     })()}
                   </div>
-                  {["send_email", "send_whatsapp", "send_sms"].includes(step.config.action as string) && (
+                  {["send_email", "send_whatsapp", "send_sms"].includes(step.config["action"] as string) && (
                     <>
-                      {(step.config.action as string) === "send_whatsapp" && workspaceId && (
+                      {(step.config["action"] as string) === "send_whatsapp" && workspaceId && (
                         <div className="mb-3">
                           <WhatsAppTemplatePicker
                             workspaceId={workspaceId}
-                            value={(step.config.whatsapp_template as WhatsAppTemplateSelection) || null}
+                            value={(step.config["whatsapp_template"] as WhatsAppTemplateSelection) || null}
                             onChange={(v) => updateStep(i, { whatsapp_template: v || undefined })}
                           />
                         </div>
                       )}
                       <AutomationEmailEditor
-                        isEmail={(step.config.action as string) === "send_email"}
+                        isEmail={(step.config["action"] as string) === "send_email"}
                         channel={
-                          (step.config.action as string) === "send_email"
+                          (step.config["action"] as string) === "send_email"
                             ? "email"
-                            : (step.config.action as string) === "send_whatsapp"
+                            : (step.config["action"] as string) === "send_whatsapp"
                               ? "whatsapp"
                               : "sms"
                         }
-                        subject={(step.config.subject as string) || ""}
-                        message={(step.config.message as string) || ""}
+                        subject={(step.config["subject"] as string) || ""}
+                        message={(step.config["message"] as string) || ""}
                         onSubjectChange={(v) => updateStep(i, { subject: v })}
                         onMessageChange={(v) => updateStep(i, { message: v })}
-                        templateSettings={step.config.templateSettings as any}
+                        templateSettings={step.config["templateSettings"] as any}
                         onTemplateSettingsChange={(ts) => updateStep(i, { templateSettings: ts })}
                         onApplyTemplateSettingsToAll={(ts) =>
                           onChange(
                             steps.map((s) =>
-                              (s.config?.action as string) === "send_email"
+                              (s.config?.["action"] as string) === "send_email"
                                 ? { ...s, config: { ...s.config, templateSettings: ts } }
                                 : s,
                             ),
                           )
                         }
-                        whatsappTemplate={(step.config.whatsapp_template as WhatsAppTemplateSelection) || null}
+                        whatsappTemplate={(step.config["whatsapp_template"] as WhatsAppTemplateSelection) || null}
                       />
                       {workspaceId && (
                         <div className="mt-3 rounded-md border border-border bg-background/40 p-3">
                           <SenderProfilePicker
                             workspaceId={workspaceId}
                             channel={
-                              (step.config.action as string) === "send_email"
+                              (step.config["action"] as string) === "send_email"
                                 ? "email"
-                                : (step.config.action as string) === "send_whatsapp"
+                                : (step.config["action"] as string) === "send_whatsapp"
                                   ? "whatsapp"
                                   : "sms"
                             }
-                            value={(step.config.sender_profile_id as string) || null}
+                            value={(step.config["sender_profile_id"] as string) || null}
                             onChange={(id) => updateStep(i, { sender_profile_id: id })}
                           />
                         </div>
                       )}
                     </>
                   )}
-                  {(step.config.action as string) === "notify_sales" && (() => {
-                    const recipients = (step.config.recipients as string[]) || ["lead_owner", "creator"];
-                    const channels = (step.config.channels as string[]) || ["inapp", "email"];
-                    const specificIds = (step.config.recipient_user_ids as string[]) || [];
+                  {(step.config["action"] as string) === "notify_sales" && (() => {
+                    const recipients = (step.config["recipients"] as string[]) || ["lead_owner", "creator"];
+                    const channels = (step.config["channels"] as string[]) || ["inapp", "email"];
+                    const specificIds = (step.config["recipient_user_ids"] as string[]) || [];
                     const toggle = (list: string[], val: string) =>
                       list.includes(val) ? list.filter((x) => x !== val) : [...list, val];
                     const RECIPIENT_OPTS: Array<[string, string]> = [
@@ -1384,7 +1384,7 @@ export default function AutomationStepEditor({ steps, onChange, triggerType, exi
                           <Input
                             className="bg-background"
                             placeholder="e.g. 🔥 Hot lead — {{lead.full_name}}"
-                            value={(step.config.title as string) || ""}
+                            value={(step.config["title"] as string) || ""}
                             onChange={(e) => updateStep(i, { title: e.target.value })}
                           />
                         </div>
@@ -1393,24 +1393,24 @@ export default function AutomationStepEditor({ steps, onChange, triggerType, exi
                           <div className="flex items-center justify-between">
                             <div className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Message</div>
                             <InsertDropdown onInsert={(v) =>
-                              updateStep(i, { message: ((step.config.message as string) || "") + v })
+                              updateStep(i, { message: ((step.config["message"] as string) || "") + v })
                             } />
                           </div>
                           <textarea
                             className="w-full min-h-[80px] rounded-md border border-input bg-background px-3 py-2 text-sm"
                             placeholder="Note for sales — supports {{lead.first_name}}, {{lead.email}}, etc."
-                            value={(step.config.message as string) || ""}
+                            value={(step.config["message"] as string) || ""}
                             onChange={(e) => updateStep(i, { message: e.target.value })}
                           />
                         </div>
                       </div>
                     );
                   })()}
-                  {(step.config.action as string) && !["send_email", "send_whatsapp", "send_sms", "notify_sales", "add_tag", "remove_tag", "update_status", "update_pipeline_stage", "adjust_score", "assign_owner", "enroll_in_automation", "end_automation"].includes(step.config.action as string) && (
+                  {(step.config["action"] as string) && !["send_email", "send_whatsapp", "send_sms", "notify_sales", "add_tag", "remove_tag", "update_status", "update_pipeline_stage", "adjust_score", "assign_owner", "enroll_in_automation", "end_automation"].includes(step.config["action"] as string) && (
                     <InsertDropdown onInsert={(v) => {
-                      const action = step.config.action as string;
+                      const action = step.config["action"] as string;
                       if (action === "add_tag" || action === "remove_tag") {
-                        updateStep(i, { tag: ((step.config.tag as string) || "") + v });
+                        updateStep(i, { tag: ((step.config["tag"] as string) || "") + v });
                       }
                     }} />
                   )}
@@ -1423,11 +1423,11 @@ export default function AutomationStepEditor({ steps, onChange, triggerType, exi
                     type="number"
                     min={1}
                     className="w-[80px] bg-background"
-                    value={(step.config.duration as number) || 60}
+                    value={(step.config["duration"] as number) || 60}
                     onChange={(e) => updateStep(i, { duration: parseInt(e.target.value) || 1 })}
                   />
                   <Select
-                    value={(step.config.unit as string) || "minutes"}
+                    value={(step.config["unit"] as string) || "minutes"}
                     onValueChange={(v) => updateStep(i, { unit: v })}
                   >
                     <SelectTrigger className="w-[120px] bg-background">

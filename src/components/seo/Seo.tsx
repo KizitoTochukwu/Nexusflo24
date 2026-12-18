@@ -1,17 +1,17 @@
 import { Helmet } from "react-helmet-async";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 
 interface SeoProps {
   title: string;
   description: string;
   /** Override og:type. Defaults to "website". Use "article" for blog posts. */
-  type?: string;
+  type?: string | undefined;
   /** Override canonical/og:url path. Defaults to current pathname. */
-  path?: string;
+  path?: string | undefined;
   /** Override og:image. Falls back to sitewide image from index.html. */
-  image?: string;
+  image?: string | undefined;
   /** Optional extra JSON-LD structured data object. */
-  jsonLd?: Record<string, unknown>;
+  jsonLd?: Record<string, unknown> | undefined;
 }
 
 const SITE_URL = "https://nexusflo24.com";

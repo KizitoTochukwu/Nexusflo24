@@ -1,14 +1,14 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Check, X, Sparkles } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import type { PlanTier } from "@/lib/billing/planLimits";
 
 interface UpgradeModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  feature?: string;
-  requiredPlan?: PlanTier;
+  feature?: string | undefined;
+  requiredPlan?: PlanTier | undefined;
 }
 
 const features = [

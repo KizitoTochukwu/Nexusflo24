@@ -32,9 +32,9 @@ export default function CommerceSettings() {
     setBusinessEmail(store.business_email ?? "");
     setBusinessPhone(store.business_phone ?? "");
     setCurrency(store.currency);
-    setRefunds(store.policies?.refunds ?? "");
-    setShipping(store.policies?.shipping ?? "");
-    setTerms(store.policies?.terms ?? "");
+    setRefunds(store.policies?.["refunds"] ?? "");
+    setShipping(store.policies?.["shipping"] ?? "");
+    setTerms(store.policies?.["terms"] ?? "");
   }, [store]);
 
   if (isLoading) return <Skeleton className="h-64 rounded-2xl" />;

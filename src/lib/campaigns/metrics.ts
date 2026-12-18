@@ -8,13 +8,13 @@
  */
 
 export type MetricMessage = {
-  campaign_id?: string;
-  lead_id?: string | null;
-  id?: string;
-  delivery_status?: string | null;
-  opened?: boolean | null;
-  clicked?: boolean | null;
-  replied?: boolean | null;
+  campaign_id?: string | undefined;
+  lead_id?: string | null | undefined;
+  id?: string | undefined;
+  delivery_status?: string | null | undefined;
+  opened?: boolean | null | undefined;
+  clicked?: boolean | null | undefined;
+  replied?: boolean | null | undefined;
 };
 
 export type CampaignMetrics = {
@@ -80,9 +80,9 @@ export function groupCampaignMetrics(
 }
 
 export type StoredCampaignRates = {
-  sent_count?: number | null;
-  open_rate?: number | null;
-  click_rate?: number | null;
+  sent_count?: number | null | undefined;
+  open_rate?: number | null | undefined;
+  click_rate?: number | null | undefined;
 };
 
 /**

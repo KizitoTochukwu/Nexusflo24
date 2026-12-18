@@ -23,8 +23,8 @@ const COLOR_PRESETS = [
 interface FunnelTextEditorProps {
   value: string;
   onChange: (value: string) => void;
-  placeholder?: string;
-  minHeight?: string;
+  placeholder?: string | undefined;
+  minHeight?: string | undefined;
 }
 
 function ToolbarBtn({ icon: Icon, label, onClick }: {
@@ -45,7 +45,7 @@ function ToolbarBtn({ icon: Icon, label, onClick }: {
 function ColorPicker({ colors, onSelect, onOpen, label, icon: Icon }: {
   colors: string[];
   onSelect: (hex: string) => void;
-  onOpen?: () => void;
+  onOpen?: (() => void) | undefined;
   label: string;
   icon: React.ElementType;
 }) {
@@ -409,7 +409,7 @@ export default function FunnelTextEditor({
               ref={editorRef}
               contentEditable
               suppressContentEditableWarning
-              className="w-full bg-transparent text-sm leading-relaxed p-4 outline-none prose prose-sm max-w-none
+              className="w-full bg-transparent text-sm leading-relaxed p-4 outline-hidden prose prose-sm max-w-none
                 [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:mb-3
                 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:mb-2
                 [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:mb-2

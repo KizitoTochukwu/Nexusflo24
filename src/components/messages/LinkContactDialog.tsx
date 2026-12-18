@@ -14,7 +14,7 @@ interface LinkContactDialogProps {
   workspaceId: string;
   channel: "whatsapp" | "sms";
   identifier: string;
-  suggestedName?: string;
+  suggestedName?: string | undefined;
   onLinked: () => void;
 }
 
@@ -92,7 +92,7 @@ export default function LinkContactDialog({ open, onOpenChange, workspaceId, cha
         _channel: channel,
         _identifier: identifier,
         _full_name: fullName.trim(),
-        _email: email.trim() || null,
+        _email: (email.trim() || null) as string,
       });
       if (error) throw error;
       const linked = (data as any)?.linked_messages ?? 0;

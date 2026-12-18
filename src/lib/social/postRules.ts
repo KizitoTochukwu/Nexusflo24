@@ -31,8 +31,8 @@ export function validateSocialPost(input: {
   networks: SocialNetwork[];
   hasImage: boolean;
   scheduledAt: string | null;
-  requireSchedule?: boolean;
-  now?: number;
+  requireSchedule?: boolean | undefined;
+  now?: number | undefined;
 }): string[] {
   const out: string[] = [];
   if (!input.networks.length) out.push("Choose at least one channel.");

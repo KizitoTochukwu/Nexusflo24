@@ -11,7 +11,7 @@ export interface PaletteItem {
   subType: string;
   label: string;
   description: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string | undefined }>;
   group: string;
 }
 

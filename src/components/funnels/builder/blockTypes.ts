@@ -23,7 +23,7 @@ export interface Block {
   id: string;
   type: BlockType;
   props: Record<string, unknown>;
-  children?: Block[];
+  children?: Block[] | undefined;
 }
 
 export function generateId() {

@@ -54,11 +54,11 @@ export type LeadActivity = {
 };
 
 export type LeadFilters = {
-  search?: string;
-  status?: string;
-  source?: string;
-  pipeline_stage?: PipelineStage;
-  sort?: "newest" | "oldest" | "highest_score";
+  search?: string | undefined;
+  status?: string | undefined;
+  source?: string | undefined;
+  pipeline_stage?: PipelineStage | undefined;
+  sort?: "newest" | "oldest" | "highest_score" | undefined;
 };
 
 // Historic records were saved with inconsistent wording/casing.
@@ -222,7 +222,7 @@ export function useUpdateLead() {
   const { user } = useAuth();
 
   return useMutation({
-    mutationFn: async ({ id, prev, workspace_id, ...updates }: Partial<Lead> & { id: string; prev?: Partial<Lead>; workspace_id?: string }) => {
+    mutationFn: async ({ id, prev, workspace_id, ...updates }: Partial<Lead> & { id: string; prev?: Partial<Lead> | undefined; workspace_id?: string | undefined }) => {
       // Normalize phone if it's being updated
       if (updates.phone !== undefined && updates.phone !== null && updates.phone !== "") {
         const normalized = normalizePhoneE164(updates.phone);
@@ -319,7 +319,7 @@ export function useLogActivity() {
   const { user } = useAuth();
 
   return useMutation({
-    mutationFn: async ({ leadId, type, meta, workspaceId }: { leadId: string; type: string; meta?: Record<string, unknown>; workspaceId: string }) => {
+    mutationFn: async ({ leadId, type, meta, workspaceId }: { leadId: string; type: string; meta?: Record<string, unknown> | undefined; workspaceId: string }) => {
       const { error } = await supabase.from("lead_activities").insert({
         lead_id: leadId,
         user_id: user!.id,

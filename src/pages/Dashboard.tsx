@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "@/lib/router-compat";
 import {
   Users, Mail, MousePointerClick, DollarSign,
   TrendingUp, CreditCard, Loader2, ChevronRight, Zap, Rocket, FileDown, Send, Info,
