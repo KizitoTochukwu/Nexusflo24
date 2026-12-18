@@ -1,0 +1,82 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
+
+import { ApiError, getMobileAccount, type GetMobileAccountOutput } from "./api.gen";
+import { getAccessToken } from "./api-auth";
+
+const WORKSPACE_KEY = "nexusflo24.workspace";
+const ONBOARDED_KEY = "nexusflo24.onboarded";
+
+type Status = "loading" | "signedOut" | "ready" | "error";
+type Workspace = GetMobileAccountOutput["workspaces"][number];
+
+interface Session {
+  status: Status;
+  // Null until storage has answered whether the welcome screens were seen.
+  onboarded: boolean | null;
+  account: GetMobileAccountOutput | null;
+  workspace: Workspace | null;
+  selectWorkspace: (id: string) => void;
+  finishOnboarding: () => void;
+  reload: () => void;
+}
+
+const SessionContext = createContext<Session | null>(null);
+
+export function SessionProvider({ children }: { children: ReactNode }) {
+  const [status, setStatus] = useState<Status>("loading");
+  const [account, setAccount] = useState<GetMobileAccountOutput | null>(null);
+  const [workspaceId, setWorkspaceId] = useState<string | null>(null);
+  const [onboarded, setOnboarded] = useState<boolean | null>(null);
+
+  const reload = useCallback(() => {
+    setStatus("loading");
+    void (async () => {
+      try {
+        if (!(await getAccessToken())) return setStatus("signedOut");
+        const next = await getMobileAccount();
+        const saved = await AsyncStorage.getItem(WORKSPACE_KEY);
+        setAccount(next);
+        setWorkspaceId(next.workspaces.some((w) => w.id === saved) ? saved : (next.workspaces[0]?.id ?? null));
+        setStatus("ready");
+      } catch (error) {
+        setStatus(error instanceof ApiError && error.status === 401 ? "signedOut" : "error");
+      }
+    })();
+  }, []);
+
+  useEffect(() => {
+    reload();
+    AsyncStorage.getItem(ONBOARDED_KEY).then(
+      (value) => setOnboarded(value === "1"),
+      () => setOnboarded(false),
+    );
+  }, [reload]);
+
+  const value = useMemo<Session>(
+    () => ({
+      status,
+      onboarded,
+      account,
+      workspace: account?.workspaces.find((w) => w.id === workspaceId) ?? null,
+      selectWorkspace: (id) => {
+        setWorkspaceId(id);
+        void AsyncStorage.setItem(WORKSPACE_KEY, id);
+      },
+      finishOnboarding: () => {
+        setOnboarded(true);
+        void AsyncStorage.setItem(ONBOARDED_KEY, "1");
+      },
+      reload,
+    }),
+    [status, onboarded, account, workspaceId, reload],
+  );
+
+  return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
+}
+
+export function useSession(): Session {
+  const session = useContext(SessionContext);
+  if (!session) throw new Error("useSession needs SessionProvider");
+  return session;
+}

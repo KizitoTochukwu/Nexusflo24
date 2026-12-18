@@ -34,3 +34,5 @@
 - `src/styles.css` keeps colour tokens as HSL triplets wrapped in `@theme inline`, and restores Tailwind v3 behaviour for the container, `shadow-sm`/`blur-sm` sizes, default ring and `space-y-*`, so existing class strings render unchanged.
 - Site-wide head tags and analytics snippets (GTM, Google Ads, Meta Pixel with consent, structured data) live in `head()` of `src/routes/__root.tsx`; there is no `index.html`.
 - Backend functions remain in `supabase/functions/`; they were intentionally not moved to server functions during the framework migration.
+
+- The iPhone/Android app lives in `expo/` and shares the web app's Lovable Cloud backend and accounts; it reads and writes only through zod-declared operations in `src/routes/api/public/mobile/` (generated client `expo/lib/api.gen.ts`), never direct table access, so installed builds survive schema changes and row-level security applies as the caller.

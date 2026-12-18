@@ -48,6 +48,7 @@ import { Route as SmallBusinessIndexRouteImport } from './routes/small-business/
 import { Route as TermsOfServiceIndexRouteImport } from './routes/terms-of-service/index'
 import { Route as UnsubscribeIndexRouteImport } from './routes/unsubscribe/index'
 import { Route as AcademySlugIndexRouteImport } from './routes/academy/$slug/index'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as AuthCallbackIndexRouteImport } from './routes/auth/callback/index'
 import { Route as AutomationsSlugIndexRouteImport } from './routes/automations/$slug/index'
 import { Route as AutomationsAllIndexRouteImport } from './routes/automations/all/index'
@@ -97,6 +98,12 @@ import { Route as RescheduleTokenIndexRouteImport } from './routes/reschedule/$t
 import { Route as SStoreSlugIndexRouteImport } from './routes/s/$storeSlug/index'
 import { Route as ToolsRoiSavingsCalculatorIndexRouteImport } from './routes/tools/roi-savings-calculator/index'
 import { Route as DotlovableOauthConsentIndexRouteImport } from './routes/[.]lovable/oauth/consent/index'
+import { Route as ApiPublicMobileAccountRouteImport } from './routes/api/public/mobile/account'
+import { Route as ApiPublicMobileContactsRouteImport } from './routes/api/public/mobile/contacts'
+import { Route as ApiPublicMobileDealsRouteImport } from './routes/api/public/mobile/deals'
+import { Route as ApiPublicMobileInboxRouteImport } from './routes/api/public/mobile/inbox'
+import { Route as ApiPublicMobileOverviewRouteImport } from './routes/api/public/mobile/overview'
+import { Route as ApiPublicMobileSocialPostsRouteImport } from './routes/api/public/mobile/social-posts'
 import { Route as AutomationsCategoryCategoryIndexRouteImport } from './routes/automations/category/$category/index'
 import { Route as DashboardWorkspaceIdAcademyIndexRouteImport } from './routes/dashboard/$workspaceId/academy/index'
 import { Route as DashboardWorkspaceIdAdsIndexRouteImport } from './routes/dashboard/$workspaceId/ads/index'
@@ -399,6 +406,11 @@ const AcademySlugIndexRoute = AcademySlugIndexRouteImport.update({
   path: '/academy/$slug/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthCallbackIndexRoute = AuthCallbackIndexRouteImport.update({
   id: '/auth/callback/',
   path: '/auth/callback/',
@@ -669,6 +681,37 @@ const DotlovableOauthConsentIndexRoute =
   DotlovableOauthConsentIndexRouteImport.update({
     id: '/.lovable/oauth/consent/',
     path: '/.lovable/oauth/consent/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicMobileAccountRoute = ApiPublicMobileAccountRouteImport.update({
+  id: '/api/public/mobile/account',
+  path: '/api/public/mobile/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMobileContactsRoute = ApiPublicMobileContactsRouteImport.update({
+  id: '/api/public/mobile/contacts',
+  path: '/api/public/mobile/contacts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMobileDealsRoute = ApiPublicMobileDealsRouteImport.update({
+  id: '/api/public/mobile/deals',
+  path: '/api/public/mobile/deals',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMobileInboxRoute = ApiPublicMobileInboxRouteImport.update({
+  id: '/api/public/mobile/inbox',
+  path: '/api/public/mobile/inbox',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMobileOverviewRoute = ApiPublicMobileOverviewRouteImport.update({
+  id: '/api/public/mobile/overview',
+  path: '/api/public/mobile/overview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMobileSocialPostsRoute =
+  ApiPublicMobileSocialPostsRouteImport.update({
+    id: '/api/public/mobile/social-posts',
+    path: '/api/public/mobile/social-posts',
     getParentRoute: () => rootRouteImport,
   } as any)
 const AutomationsCategoryCategoryIndexRoute =
@@ -1336,6 +1379,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/$workspaceId/client-finder': typeof DashboardWorkspaceIdClientFinderRouteRouteWithChildren
   '/dashboard/$workspaceId/commerce': typeof DashboardWorkspaceIdCommerceRouteRouteWithChildren
   '/dashboard/$workspaceId/voice': typeof DashboardWorkspaceIdVoiceRouteRouteWithChildren
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/academy/$slug/': typeof AcademySlugIndexRoute
   '/auth/callback/': typeof AuthCallbackIndexRoute
   '/automations/$slug/': typeof AutomationsSlugIndexRoute
@@ -1378,6 +1422,12 @@ export interface FileRoutesByFullPath {
   '/reschedule/$token/': typeof RescheduleTokenIndexRoute
   '/s/$storeSlug/': typeof SStoreSlugIndexRoute
   '/tools/roi-savings-calculator/': typeof ToolsRoiSavingsCalculatorIndexRoute
+  '/api/public/mobile/account': typeof ApiPublicMobileAccountRoute
+  '/api/public/mobile/contacts': typeof ApiPublicMobileContactsRoute
+  '/api/public/mobile/deals': typeof ApiPublicMobileDealsRoute
+  '/api/public/mobile/inbox': typeof ApiPublicMobileInboxRoute
+  '/api/public/mobile/overview': typeof ApiPublicMobileOverviewRoute
+  '/api/public/mobile/social-posts': typeof ApiPublicMobileSocialPostsRoute
   '/dashboard/$workspaceId/ads/$': typeof DashboardWorkspaceIdAdsSplatRoute
   '/dashboard/$workspaceId/client-finder/$': typeof DashboardWorkspaceIdClientFinderSplatRoute
   '/dashboard/$workspaceId/settings/$': typeof DashboardWorkspaceIdSettingsSplatRoute
@@ -1521,6 +1571,7 @@ export interface FileRoutesByTo {
   '/terms-of-service': typeof TermsOfServiceIndexRoute
   '/unsubscribe': typeof UnsubscribeIndexRoute
   '/dashboard/$workspaceId': typeof DashboardWorkspaceIdIndexRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/academy/$slug': typeof AcademySlugIndexRoute
   '/auth/callback': typeof AuthCallbackIndexRoute
   '/automations/$slug': typeof AutomationsSlugIndexRoute
@@ -1562,6 +1613,12 @@ export interface FileRoutesByTo {
   '/reschedule/$token': typeof RescheduleTokenIndexRoute
   '/s/$storeSlug': typeof SStoreSlugIndexRoute
   '/tools/roi-savings-calculator': typeof ToolsRoiSavingsCalculatorIndexRoute
+  '/api/public/mobile/account': typeof ApiPublicMobileAccountRoute
+  '/api/public/mobile/contacts': typeof ApiPublicMobileContactsRoute
+  '/api/public/mobile/deals': typeof ApiPublicMobileDealsRoute
+  '/api/public/mobile/inbox': typeof ApiPublicMobileInboxRoute
+  '/api/public/mobile/overview': typeof ApiPublicMobileOverviewRoute
+  '/api/public/mobile/social-posts': typeof ApiPublicMobileSocialPostsRoute
   '/dashboard/$workspaceId/ads/$': typeof DashboardWorkspaceIdAdsSplatRoute
   '/dashboard/$workspaceId/client-finder/$': typeof DashboardWorkspaceIdClientFinderSplatRoute
   '/dashboard/$workspaceId/settings/$': typeof DashboardWorkspaceIdSettingsSplatRoute
@@ -1714,6 +1771,7 @@ export interface FileRoutesById {
   '/dashboard/$workspaceId/client-finder': typeof DashboardWorkspaceIdClientFinderRouteRouteWithChildren
   '/dashboard/$workspaceId/commerce': typeof DashboardWorkspaceIdCommerceRouteRouteWithChildren
   '/dashboard/$workspaceId/voice': typeof DashboardWorkspaceIdVoiceRouteRouteWithChildren
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/academy/$slug/': typeof AcademySlugIndexRoute
   '/auth/callback/': typeof AuthCallbackIndexRoute
   '/automations/$slug/': typeof AutomationsSlugIndexRoute
@@ -1756,6 +1814,12 @@ export interface FileRoutesById {
   '/reschedule/$token/': typeof RescheduleTokenIndexRoute
   '/s/$storeSlug/': typeof SStoreSlugIndexRoute
   '/tools/roi-savings-calculator/': typeof ToolsRoiSavingsCalculatorIndexRoute
+  '/api/public/mobile/account': typeof ApiPublicMobileAccountRoute
+  '/api/public/mobile/contacts': typeof ApiPublicMobileContactsRoute
+  '/api/public/mobile/deals': typeof ApiPublicMobileDealsRoute
+  '/api/public/mobile/inbox': typeof ApiPublicMobileInboxRoute
+  '/api/public/mobile/overview': typeof ApiPublicMobileOverviewRoute
+  '/api/public/mobile/social-posts': typeof ApiPublicMobileSocialPostsRoute
   '/dashboard/$workspaceId/ads/$': typeof DashboardWorkspaceIdAdsSplatRoute
   '/dashboard/$workspaceId/client-finder/$': typeof DashboardWorkspaceIdClientFinderSplatRoute
   '/dashboard/$workspaceId/settings/$': typeof DashboardWorkspaceIdSettingsSplatRoute
@@ -1907,6 +1971,7 @@ export interface FileRouteTypes {
     | '/dashboard/$workspaceId/client-finder'
     | '/dashboard/$workspaceId/commerce'
     | '/dashboard/$workspaceId/voice'
+    | '/api/public/version'
     | '/academy/$slug/'
     | '/auth/callback/'
     | '/automations/$slug/'
@@ -1949,6 +2014,12 @@ export interface FileRouteTypes {
     | '/reschedule/$token/'
     | '/s/$storeSlug/'
     | '/tools/roi-savings-calculator/'
+    | '/api/public/mobile/account'
+    | '/api/public/mobile/contacts'
+    | '/api/public/mobile/deals'
+    | '/api/public/mobile/inbox'
+    | '/api/public/mobile/overview'
+    | '/api/public/mobile/social-posts'
     | '/dashboard/$workspaceId/ads/$'
     | '/dashboard/$workspaceId/client-finder/$'
     | '/dashboard/$workspaceId/settings/$'
@@ -2092,6 +2163,7 @@ export interface FileRouteTypes {
     | '/terms-of-service'
     | '/unsubscribe'
     | '/dashboard/$workspaceId'
+    | '/api/public/version'
     | '/academy/$slug'
     | '/auth/callback'
     | '/automations/$slug'
@@ -2133,6 +2205,12 @@ export interface FileRouteTypes {
     | '/reschedule/$token'
     | '/s/$storeSlug'
     | '/tools/roi-savings-calculator'
+    | '/api/public/mobile/account'
+    | '/api/public/mobile/contacts'
+    | '/api/public/mobile/deals'
+    | '/api/public/mobile/inbox'
+    | '/api/public/mobile/overview'
+    | '/api/public/mobile/social-posts'
     | '/dashboard/$workspaceId/ads/$'
     | '/dashboard/$workspaceId/client-finder/$'
     | '/dashboard/$workspaceId/settings/$'
@@ -2284,6 +2362,7 @@ export interface FileRouteTypes {
     | '/dashboard/$workspaceId/client-finder'
     | '/dashboard/$workspaceId/commerce'
     | '/dashboard/$workspaceId/voice'
+    | '/api/public/version'
     | '/academy/$slug/'
     | '/auth/callback/'
     | '/automations/$slug/'
@@ -2326,6 +2405,12 @@ export interface FileRouteTypes {
     | '/reschedule/$token/'
     | '/s/$storeSlug/'
     | '/tools/roi-savings-calculator/'
+    | '/api/public/mobile/account'
+    | '/api/public/mobile/contacts'
+    | '/api/public/mobile/deals'
+    | '/api/public/mobile/inbox'
+    | '/api/public/mobile/overview'
+    | '/api/public/mobile/social-posts'
     | '/dashboard/$workspaceId/ads/$'
     | '/dashboard/$workspaceId/client-finder/$'
     | '/dashboard/$workspaceId/settings/$'
@@ -2470,6 +2555,7 @@ export interface RootRouteChildren {
   SmallBusinessIndexRoute: typeof SmallBusinessIndexRoute
   TermsOfServiceIndexRoute: typeof TermsOfServiceIndexRoute
   UnsubscribeIndexRoute: typeof UnsubscribeIndexRoute
+  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   AcademySlugIndexRoute: typeof AcademySlugIndexRoute
   AuthCallbackIndexRoute: typeof AuthCallbackIndexRoute
   AutomationsSlugIndexRoute: typeof AutomationsSlugIndexRoute
@@ -2491,6 +2577,12 @@ export interface RootRouteChildren {
   RescheduleTokenIndexRoute: typeof RescheduleTokenIndexRoute
   SStoreSlugIndexRoute: typeof SStoreSlugIndexRoute
   ToolsRoiSavingsCalculatorIndexRoute: typeof ToolsRoiSavingsCalculatorIndexRoute
+  ApiPublicMobileAccountRoute: typeof ApiPublicMobileAccountRoute
+  ApiPublicMobileContactsRoute: typeof ApiPublicMobileContactsRoute
+  ApiPublicMobileDealsRoute: typeof ApiPublicMobileDealsRoute
+  ApiPublicMobileInboxRoute: typeof ApiPublicMobileInboxRoute
+  ApiPublicMobileOverviewRoute: typeof ApiPublicMobileOverviewRoute
+  ApiPublicMobileSocialPostsRoute: typeof ApiPublicMobileSocialPostsRoute
   DotlovableOauthConsentIndexRoute: typeof DotlovableOauthConsentIndexRoute
   AutomationsCategoryCategoryIndexRoute: typeof AutomationsCategoryCategoryIndexRoute
   FSlugStepPathIndexRoute: typeof FSlugStepPathIndexRoute
@@ -2777,6 +2869,13 @@ declare module '@tanstack/react-router' {
       path: '/academy/$slug'
       fullPath: '/academy/$slug/'
       preLoaderRoute: typeof AcademySlugIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth/callback/': {
@@ -3120,6 +3219,48 @@ declare module '@tanstack/react-router' {
       path: '/.lovable/oauth/consent'
       fullPath: '/.lovable/oauth/consent/'
       preLoaderRoute: typeof DotlovableOauthConsentIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/mobile/account': {
+      id: '/api/public/mobile/account'
+      path: '/api/public/mobile/account'
+      fullPath: '/api/public/mobile/account'
+      preLoaderRoute: typeof ApiPublicMobileAccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/mobile/contacts': {
+      id: '/api/public/mobile/contacts'
+      path: '/api/public/mobile/contacts'
+      fullPath: '/api/public/mobile/contacts'
+      preLoaderRoute: typeof ApiPublicMobileContactsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/mobile/deals': {
+      id: '/api/public/mobile/deals'
+      path: '/api/public/mobile/deals'
+      fullPath: '/api/public/mobile/deals'
+      preLoaderRoute: typeof ApiPublicMobileDealsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/mobile/inbox': {
+      id: '/api/public/mobile/inbox'
+      path: '/api/public/mobile/inbox'
+      fullPath: '/api/public/mobile/inbox'
+      preLoaderRoute: typeof ApiPublicMobileInboxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/mobile/overview': {
+      id: '/api/public/mobile/overview'
+      path: '/api/public/mobile/overview'
+      fullPath: '/api/public/mobile/overview'
+      preLoaderRoute: typeof ApiPublicMobileOverviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/mobile/social-posts': {
+      id: '/api/public/mobile/social-posts'
+      path: '/api/public/mobile/social-posts'
+      fullPath: '/api/public/mobile/social-posts'
+      preLoaderRoute: typeof ApiPublicMobileSocialPostsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/automations/category/$category/': {
@@ -4327,6 +4468,7 @@ const rootRouteChildren: RootRouteChildren = {
   SmallBusinessIndexRoute: SmallBusinessIndexRoute,
   TermsOfServiceIndexRoute: TermsOfServiceIndexRoute,
   UnsubscribeIndexRoute: UnsubscribeIndexRoute,
+  ApiPublicVersionRoute: ApiPublicVersionRoute,
   AcademySlugIndexRoute: AcademySlugIndexRoute,
   AuthCallbackIndexRoute: AuthCallbackIndexRoute,
   AutomationsSlugIndexRoute: AutomationsSlugIndexRoute,
@@ -4349,6 +4491,12 @@ const rootRouteChildren: RootRouteChildren = {
   RescheduleTokenIndexRoute: RescheduleTokenIndexRoute,
   SStoreSlugIndexRoute: SStoreSlugIndexRoute,
   ToolsRoiSavingsCalculatorIndexRoute: ToolsRoiSavingsCalculatorIndexRoute,
+  ApiPublicMobileAccountRoute: ApiPublicMobileAccountRoute,
+  ApiPublicMobileContactsRoute: ApiPublicMobileContactsRoute,
+  ApiPublicMobileDealsRoute: ApiPublicMobileDealsRoute,
+  ApiPublicMobileInboxRoute: ApiPublicMobileInboxRoute,
+  ApiPublicMobileOverviewRoute: ApiPublicMobileOverviewRoute,
+  ApiPublicMobileSocialPostsRoute: ApiPublicMobileSocialPostsRoute,
   DotlovableOauthConsentIndexRoute: DotlovableOauthConsentIndexRoute,
   AutomationsCategoryCategoryIndexRoute: AutomationsCategoryCategoryIndexRoute,
   FSlugStepPathIndexRoute: FSlugStepPathIndexRoute,

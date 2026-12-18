@@ -69,3 +69,17 @@
 ## Framework upgrade and mobile app
 - [x] Upgrade the project to TanStack Start (all 182 pages load, 214 tests pass, live-site screenshots match)
 - [ ] Add the native iPhone and Android app from the saved brief (waits for the owner to check the upgrade and send the brief again in a new message)
+
+## Phone app (iPhone and Android, in `expo/`)
+- [x] App shell: navy/gold brand, icon, launch screen, 3 welcome screens, bottom tabs (Home, CRM, Messages, Social, More)
+- [x] Secure read feeds for the phone under `src/routes/api/public/mobile/` (account and plan, overview, contacts, pipeline, inbox, social posts)
+- [x] Home, CRM (contacts + deals by stage), Messages inbox, Social posts and More (plan, business switcher, notification permission) screens with loading, empty and error states
+- [ ] Sign-in with the existing NexusFlo24 account (email/password, Google) — the phone's sign-in connection is created at the start of the next run; then install the `supabase-auth-expo` binding and replace the disabled button in `expo/app/sign-in.tsx`
+- [ ] Check every tab against the signed-in account's real data
+- [ ] Writes: add/edit contact and deal, move deal stage, quick actions on Home (reuse the web's activity and audit logging)
+- [ ] Contact detail with timeline; chat screen with templates and AI Suggest Reply
+- [ ] Social: create/schedule post, calendar; Meta campaign steps, campaign list with pause/resume, lead attribution
+- [ ] More sections: Bookings, Automations, Voice, Campaigns, AI Client Finder, AI Video Studio, Commerce, Analytics, Academy, Community, Settings, Billing
+- [ ] Nexus AI floating assistant
+- [ ] Push delivery to phones (needs a new table for device tokens and a sender; permission prompt is ready)
+- [ ] Account deletion in the app and a privacy screen (required by the app stores)
