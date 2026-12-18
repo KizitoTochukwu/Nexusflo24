@@ -1,8 +1,22 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useGlobalSearchParams } from "expo-router";
+import {
+  createContext,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 
-import { ApiError, getMobileAccount, type GetMobileAccountOutput } from "./api.gen";
+import {
+  ApiError,
+  getMobileAccount,
+  type GetMobileAccountOutput,
+} from "./api.gen";
 import { getAccessToken } from "./api-auth";
+import { applySampleDataParam, sampleAccount } from "./sample-data";
 
 const WORKSPACE_KEY = "nexusflo24.workspace";
 const ONBOARDED_KEY = "nexusflo24.onboarded";
@@ -29,6 +43,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [workspaceId, setWorkspaceId] = useState<string | null>(null);
   const [onboarded, setOnboarded] = useState<boolean | null>(null);
 
+  // Store screenshots: the made-up account stands in for the signed-in one while the mode is on.
+  const sample = applySampleDataParam(
+    useGlobalSearchParams()["lovable-sample-data"],
+  );
+
   const reload = useCallback(() => {
     setStatus("loading");
     void (async () => {
@@ -37,10 +56,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         const next = await getMobileAccount();
         const saved = await AsyncStorage.getItem(WORKSPACE_KEY);
         setAccount(next);
-        setWorkspaceId(next.workspaces.some((w) => w.id === saved) ? saved : (next.workspaces[0]?.id ?? null));
+        setWorkspaceId(
+          next.workspaces.some((w) => w.id === saved)
+            ? saved
+            : (next.workspaces[0]?.id ?? null),
+        );
         setStatus("ready");
       } catch (error) {
-        setStatus(error instanceof ApiError && error.status === 401 ? "signedOut" : "error");
+        setStatus(
+          error instanceof ApiError && error.status === 401
+            ? "signedOut"
+            : "error",
+        );
       }
     })();
   }, []);
@@ -54,25 +81,39 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [reload]);
 
   const value = useMemo<Session>(
-    () => ({
-      status,
-      onboarded,
-      account,
-      workspace: account?.workspaces.find((w) => w.id === workspaceId) ?? null,
-      selectWorkspace: (id) => {
-        setWorkspaceId(id);
-        void AsyncStorage.setItem(WORKSPACE_KEY, id);
-      },
-      finishOnboarding: () => {
-        setOnboarded(true);
-        void AsyncStorage.setItem(ONBOARDED_KEY, "1");
-      },
-      reload,
-    }),
-    [status, onboarded, account, workspaceId, reload],
+    () =>
+      sample
+        ? {
+            status: "ready",
+            onboarded: true,
+            account: sampleAccount,
+            workspace: sampleAccount.workspaces[0] ?? null,
+            selectWorkspace: () => {},
+            finishOnboarding: () => {},
+            reload: () => {},
+          }
+        : {
+            status,
+            onboarded,
+            account,
+            workspace:
+              account?.workspaces.find((w) => w.id === workspaceId) ?? null,
+            selectWorkspace: (id) => {
+              setWorkspaceId(id);
+              void AsyncStorage.setItem(WORKSPACE_KEY, id);
+            },
+            finishOnboarding: () => {
+              setOnboarded(true);
+              void AsyncStorage.setItem(ONBOARDED_KEY, "1");
+            },
+            reload,
+          },
+    [sample, status, onboarded, account, workspaceId, reload],
   );
 
-  return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
+  return (
+    <SessionContext.Provider value={value}>{children}</SessionContext.Provider>
+  );
 }
 
 export function useSession(): Session {

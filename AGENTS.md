@@ -36,3 +36,4 @@
 - Backend functions remain in `supabase/functions/`; they were intentionally not moved to server functions during the framework migration.
 
 - The iPhone/Android app lives in `expo/` and shares the web app's Lovable Cloud backend and accounts; it reads and writes only through zod-declared operations in `src/routes/api/public/mobile/` (generated client `expo/lib/api.gen.ts`), never direct table access, so installed builds survive schema changes and row-level security applies as the caller.
+- Phone screens import data operations from `expo/lib/sample-data.ts`, which passes through to the generated client unless a link carries `lovable-sample-data=1`; store screenshots then show made-up records and never a real customer's details.
