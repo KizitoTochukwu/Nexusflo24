@@ -1,0 +1,35 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "info": {
+      "en-US": {
+        "title": "NexusFlo24: Lead CRM",
+        "subtitle": "Track leads, messages, ads",
+        "description": "Every lead. One place.\n\nNexusFlo24 gives you a single home for the people who want to work with your business. Open the app and see new leads from the past seven days, plus a clear list of what needs your attention.\n\nStay on top of your pipeline. Browse your contacts and follow each opportunity from the CRM tab.\n\nKeep conversations together. Messages live in their own tab, so replies don't get lost.\n\nWatch your marketing. Check your ad spend over the last 30 days and review your social posts without switching tools.\n\nHear about it right away. Turn on notifications to learn about new leads and missed calls on your phone.\n\nSee your business, your plan, and your alert settings under More.",
+        "keywords": [
+          "contacts",
+          "pipeline",
+          "sales",
+          "inbox",
+          "marketing",
+          "social",
+          "customers",
+          "small",
+          "business",
+          "alerts",
+          "follow"
+        ],
+        "promoText": ""
+      }
+    }
+  },
+  "play": {
+    "info": {
+      "en-US": {
+        "title": "NexusFlo24: Lead CRM",
+        "shortDescription": "Manage leads, contacts, messages and ad spend in one simple business app.",
+        "fullDescription": "Every lead. One place. NexusFlo24 is a lead management app that helps you keep track of the people interested in your business and know what to do next.\n\nThe home dashboard shows new leads from the last 7 days, a Needs attention list for anything waiting on you, and your ad spend over the last 30 days. It gives you a quick read on how your marketing is performing each time you open the app.\n\nThe CRM tab is where you browse your contacts and follow your sales pipeline. Customer details stay organized, so you can see who is in the pipeline and where each opportunity stands.\n\nA dedicated Messages tab keeps your conversations together, which makes it easier to reply quickly and avoid missed follow-ups.\n\nThe Social tab lets you review your posts alongside the rest of your business activity, so marketing and sales information sit side by side.\n\nNotifications are optional. Switch them on to hear about new leads and missed calls right on your phone, even when the app is closed.\n\nThe More tab brings together your business profile, your plan, and your alert preferences in one spot.\n\nIf you run a small business and want contacts, conversations, advertising and social activity organized in a single mobile tool, this app is built for that. Install it and bring your leads into one clear view."
+      }
+    }
+  }
+}
