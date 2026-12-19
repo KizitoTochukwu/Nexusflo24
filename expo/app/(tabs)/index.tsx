@@ -1,6 +1,7 @@
+import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SymbolView } from "expo-symbols";
-import { RefreshControl, ScrollView, View } from "react-native";
+import { Pressable, RefreshControl, ScrollView, View } from "react-native";
 
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { LoadFailed, NavyHeader, Notice, SkeletonRows } from "@/components/screen";
@@ -128,6 +129,22 @@ export default function Home() {
           <SkeletonRows count={5} />
         ) : (
           <View className="gap-group px-margin pt-inset">
+            <View className="flex-row gap-item">
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.push("/contact-form")}
+                className="min-h-[52px] flex-1 items-center justify-center rounded-control bg-primary active:opacity-80"
+              >
+                <Text className="text-[15px] font-bold text-primary-foreground">Add lead</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.push("/deal-form")}
+                className="min-h-[52px] flex-1 items-center justify-center rounded-control bg-card active:bg-secondary"
+              >
+                <Text className="text-[15px] font-bold">Add deal</Text>
+              </Pressable>
+            </View>
             <View className="gap-item">
               <View className="flex-row gap-item">
                 <Figure label="New leads this week" value={String(d.newLeads)} />

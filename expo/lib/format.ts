@@ -37,3 +37,12 @@ export function initials(name: string): string {
 export function titleCase(text: string): string {
   return text.replace(/[_-]+/g, " ").replace(/^\w/, (c) => c.toUpperCase());
 }
+
+/** Reads an amount the way people type it: "1,250", "1 250.50", "£400". */
+export function parseAmount(text: string): number | null {
+  const cleaned = text.replace(/[^\d.,]/g, "").replace(/,(?=\d{3}(\D|$))/g, "").replace(",", ".");
+  if (!cleaned) return 0;
+  const value = Number(cleaned);
+  return Number.isFinite(value) && value >= 0 ? value : null;
+}
+

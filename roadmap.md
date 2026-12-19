@@ -68,16 +68,18 @@
 
 ## Framework upgrade and mobile app
 - [x] Upgrade the project to TanStack Start (all 182 pages load, 214 tests pass, live-site screenshots match)
-- [ ] Add the native iPhone and Android app from the saved brief (waits for the owner to check the upgrade and send the brief again in a new message)
 
 ## Phone app (iPhone and Android, in `expo/`)
 - [x] App shell: navy/gold brand, icon, launch screen, 3 welcome screens, bottom tabs (Home, CRM, Messages, Social, More)
 - [x] Secure read feeds for the phone under `src/routes/api/public/mobile/` (account and plan, overview, contacts, pipeline, inbox, social posts)
 - [x] Home, CRM (contacts + deals by stage), Messages inbox, Social posts and More (plan, business switcher, notification permission) screens with loading, empty and error states
-- [ ] Sign-in with the existing NexusFlo24 account (email/password, Google) — the phone's sign-in connection is created at the start of the next run; then install the `supabase-auth-expo` binding and replace the disabled button in `expo/app/sign-in.tsx`
-- [ ] Check every tab against the signed-in account's real data
-- [ ] Writes: add/edit contact and deal, move deal stage, quick actions on Home (reuse the web's activity and audit logging)
-- [ ] Contact detail with timeline; chat screen with templates and AI Suggest Reply
+- [x] Sign-in with the existing NexusFlo24 account: email and password, Google, sign out (wrong-password message and a signed-in session checked in the phone preview; a real password and Google sign-in were not typed in by the check)
+- [x] Every tab checked against the signed-in account's real data (Home, CRM, Messages, Social, More)
+- [x] CRM writes: add lead, edit contact, add deal, move deal between stages, each logged to the CRM timeline and audit trail like the website (checked with a temporary contact and deal, then removed)
+- [x] Contact detail with call, text and email shortcuts, open tasks, deals and timeline
+- [ ] Sign in with Apple (needs the owner's own Apple developer credentials; App Store review expects it beside Google)
+- [ ] Chat screen with templates and AI Suggest Reply; sending messages from the phone
+- [ ] Home quick actions for Send message, Create post and Book appointment (wait for those screens)
 - [ ] Social: create/schedule post, calendar; Meta campaign steps, campaign list with pause/resume, lead attribution
 - [ ] More sections: Bookings, Automations, Voice, Campaigns, AI Client Finder, AI Video Studio, Commerce, Analytics, Academy, Community, Settings, Billing
 - [ ] Nexus AI floating assistant

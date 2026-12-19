@@ -1,9 +1,13 @@
+import { router } from "expo-router";
+import { SymbolView } from "expo-symbols";
 import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
+import { symbolProps } from "@/lib/symbols";
+import { brand } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 /** The navy band at the top of every tab: the screen's title, with room for what belongs beside or under it. */
@@ -16,6 +20,37 @@ export function NavyHeader({ title, detail, children }: { title: string; detail?
         {title}
       </Text>
       {children}
+    </View>
+  );
+}
+
+/** The navy band on a screen opened from a tab: a way back, the title, and at most one action on the right. */
+export function StackHeader({ title, actionLabel, onAction, actionDisabled }: { title: string; actionLabel?: string; onAction?: () => void; actionDisabled?: boolean }) {
+  const insets = useSafeAreaInsets();
+  return (
+    <View className="flex-row items-center bg-navy px-stack pb-stack" style={{ paddingTop: insets.top + 4 }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Back"
+        onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
+        className="h-[48px] w-[48px] items-center justify-center rounded-full active:bg-white/10"
+      >
+        <SymbolView {...symbolProps("chevron.left")} size={24} tintColor={brand.onNavy} />
+      </Pressable>
+      <Text accessibilityRole="header" numberOfLines={1} className="flex-1 text-[17px] font-semibold text-white">
+        {title}
+      </Text>
+      {actionLabel && onAction ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ disabled: !!actionDisabled }}
+          disabled={actionDisabled}
+          onPress={onAction}
+          className="min-h-[48px] min-w-[48px] items-center justify-center px-item active:opacity-70"
+        >
+          <Text className={cn("text-[17px] font-semibold text-gold", actionDisabled && "opacity-40")}>{actionLabel}</Text>
+        </Pressable>
+      ) : null}
     </View>
   );
 }

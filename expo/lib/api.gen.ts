@@ -35,6 +35,44 @@ function _knownEnums(value: unknown, shape: EnumShape): unknown {
   return value;
 }
 
+export interface CreateMobileContactInput {
+  workspaceId: string;
+  firstName: string;
+  lastName?: string;
+  email?: string;
+  phone?: string;
+  company?: string;
+}
+export interface CreateMobileContactOutput {
+  id: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  company: string | null;
+  score: number;
+  temperature: "hot" | "warm" | "cold" | "__unknown__";
+  lastActivityAt: string | null;
+}
+/** Add a contact to a workspace's CRM */
+export function createMobileContact(input: CreateMobileContactInput): Promise<CreateMobileContactOutput> {
+  return api.post<CreateMobileContactOutput>(`/api/public/mobile/contacts`, input).then((data) => _knownEnums(data, {"props":{"temperature":{"enum":["hot","warm","cold"]}}}) as CreateMobileContactOutput);
+}
+
+export interface CreateMobileDealInput {
+  workspaceId: string;
+  name: string;
+  amount?: number;
+  contactId?: string;
+}
+export interface CreateMobileDealOutput {
+  id: string;
+  stageId: string;
+}
+/** Add a deal to the first stage of the workspace's default pipeline */
+export function createMobileDeal(input: CreateMobileDealInput): Promise<CreateMobileDealOutput> {
+  return api.post<CreateMobileDealOutput>(`/api/public/mobile/deals`, input);
+}
+
 export interface GetMobileAccountOutput {
   email: string | null;
   fullName: string | null;
@@ -54,6 +92,51 @@ export interface GetMobileAccountOutput {
 /** The signed-in user's profile, workspaces and current plan */
 export function getMobileAccount(): Promise<GetMobileAccountOutput> {
   return api.get<GetMobileAccountOutput>(`/api/public/mobile/account`);
+}
+
+export interface GetMobileContactInput {
+  id: string;
+}
+export interface GetMobileContactOutput {
+  contact: {
+    id: string;
+    name: string;
+    email: string | null;
+    phone: string | null;
+    company: string | null;
+    score: number;
+    temperature: "hot" | "warm" | "cold" | "__unknown__";
+    lastActivityAt: string | null;
+    jobTitle: string | null;
+    firstName: string | null;
+    lastName: string | null;
+    notes: string | null;
+    tags: string[];
+  };
+  timeline: {
+    id: string;
+    type: string;
+    title: string;
+    description: string | null;
+    at: string;
+  }[];
+  deals: {
+    id: string;
+    name: string;
+    amount: number;
+    currency: string;
+    status: string;
+  }[];
+  tasks: {
+    id: string;
+    title: string;
+    dueAt: string | null;
+  }[];
+}
+/** One contact with its recent timeline, deals and open tasks */
+export function getMobileContact(input: GetMobileContactInput): Promise<GetMobileContactOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetMobileContactOutput>(`/api/public/mobile/contacts/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"contact":{"props":{"temperature":{"enum":["hot","warm","cold"]}}}}}) as GetMobileContactOutput);
 }
 
 export interface GetMobileOverviewInput {
@@ -179,4 +262,43 @@ export interface ListMobileThreadsOutput {
 /** Recent conversations across WhatsApp, SMS, email, Messenger and Instagram */
 export function listMobileThreads(input: ListMobileThreadsInput): Promise<ListMobileThreadsOutput> {
   return api.get<ListMobileThreadsOutput>(`/api/public/mobile/inbox` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"threads":{"items":{"props":{"channel":{"enum":["whatsapp","sms","email","messenger","instagram"]}}}}}}) as ListMobileThreadsOutput);
+}
+
+export interface MoveMobileDealInput {
+  id: string;
+  stageId: string;
+}
+export interface MoveMobileDealOutput {
+  id: string;
+  stageId: string;
+  status: "open" | "won" | "lost" | "__unknown__";
+}
+/** Move a deal to another stage of its pipeline */
+export function moveMobileDeal(input: MoveMobileDealInput): Promise<MoveMobileDealOutput> {
+  const { id, ...rest } = input;
+  return api.patch<MoveMobileDealOutput>(`/api/public/mobile/deals/${encodeURIComponent(String(id))}`, rest).then((data) => _knownEnums(data, {"props":{"status":{"enum":["open","won","lost"]}}}) as MoveMobileDealOutput);
+}
+
+export interface UpdateMobileContactInput {
+  id: string;
+  firstName: string;
+  lastName?: string;
+  email?: string;
+  phone?: string;
+  company?: string;
+}
+export interface UpdateMobileContactOutput {
+  id: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  company: string | null;
+  score: number;
+  temperature: "hot" | "warm" | "cold" | "__unknown__";
+  lastActivityAt: string | null;
+}
+/** Change a contact's name, email, phone or company */
+export function updateMobileContact(input: UpdateMobileContactInput): Promise<UpdateMobileContactOutput> {
+  const { id, ...rest } = input;
+  return api.patch<UpdateMobileContactOutput>(`/api/public/mobile/contacts/${encodeURIComponent(String(id))}`, rest).then((data) => _knownEnums(data, {"props":{"temperature":{"enum":["hot","warm","cold"]}}}) as UpdateMobileContactOutput);
 }

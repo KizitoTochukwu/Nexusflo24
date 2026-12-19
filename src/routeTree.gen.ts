@@ -133,6 +133,8 @@ import { Route as SStoreSlugAccountIndexRouteImport } from './routes/s/$storeSlu
 import { Route as SStoreSlugCheckoutIndexRouteImport } from './routes/s/$storeSlug/checkout/index'
 import { Route as SStoreSlugCommunityIndexRouteImport } from './routes/s/$storeSlug/community/index'
 import { Route as StripeConnectCallbackIndexRouteImport } from './routes/stripe/connect/callback/index'
+import { Route as ApiPublicMobileContactsIdRouteImport } from './routes/api/public/mobile/contacts.$id'
+import { Route as ApiPublicMobileDealsIdRouteImport } from './routes/api/public/mobile/deals.$id'
 import { Route as DashboardWorkspaceIdAdminAdminIndexRouteImport } from './routes/dashboard/$workspaceId/_admin/admin/index'
 import { Route as DashboardWorkspaceIdAdminRoiCalculatorSubmissionsIndexRouteImport } from './routes/dashboard/$workspaceId/_admin/roi-calculator-submissions/index'
 import { Route as DashboardWorkspaceIdAdminWorkflowsIndexRouteImport } from './routes/dashboard/$workspaceId/_admin/workflows/index'
@@ -884,6 +886,17 @@ const StripeConnectCallbackIndexRoute =
     path: '/stripe/connect/callback/',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicMobileContactsIdRoute =
+  ApiPublicMobileContactsIdRouteImport.update({
+    id: '/$id',
+    path: '/$id',
+    getParentRoute: () => ApiPublicMobileContactsRoute,
+  } as any)
+const ApiPublicMobileDealsIdRoute = ApiPublicMobileDealsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicMobileDealsRoute,
+} as any)
 const DashboardWorkspaceIdAdminAdminIndexRoute =
   DashboardWorkspaceIdAdminAdminIndexRouteImport.update({
     id: '/admin/',
@@ -1423,8 +1436,8 @@ export interface FileRoutesByFullPath {
   '/s/$storeSlug/': typeof SStoreSlugIndexRoute
   '/tools/roi-savings-calculator/': typeof ToolsRoiSavingsCalculatorIndexRoute
   '/api/public/mobile/account': typeof ApiPublicMobileAccountRoute
-  '/api/public/mobile/contacts': typeof ApiPublicMobileContactsRoute
-  '/api/public/mobile/deals': typeof ApiPublicMobileDealsRoute
+  '/api/public/mobile/contacts': typeof ApiPublicMobileContactsRouteWithChildren
+  '/api/public/mobile/deals': typeof ApiPublicMobileDealsRouteWithChildren
   '/api/public/mobile/inbox': typeof ApiPublicMobileInboxRoute
   '/api/public/mobile/overview': typeof ApiPublicMobileOverviewRoute
   '/api/public/mobile/social-posts': typeof ApiPublicMobileSocialPostsRoute
@@ -1458,6 +1471,8 @@ export interface FileRoutesByFullPath {
   '/s/$storeSlug/checkout/': typeof SStoreSlugCheckoutIndexRoute
   '/s/$storeSlug/community/': typeof SStoreSlugCommunityIndexRoute
   '/stripe/connect/callback/': typeof StripeConnectCallbackIndexRoute
+  '/api/public/mobile/contacts/$id': typeof ApiPublicMobileContactsIdRoute
+  '/api/public/mobile/deals/$id': typeof ApiPublicMobileDealsIdRoute
   '/dashboard/$workspaceId/admin/': typeof DashboardWorkspaceIdAdminAdminIndexRoute
   '/dashboard/$workspaceId/roi-calculator-submissions/': typeof DashboardWorkspaceIdAdminRoiCalculatorSubmissionsIndexRoute
   '/dashboard/$workspaceId/workflows/': typeof DashboardWorkspaceIdAdminWorkflowsIndexRoute
@@ -1614,8 +1629,8 @@ export interface FileRoutesByTo {
   '/s/$storeSlug': typeof SStoreSlugIndexRoute
   '/tools/roi-savings-calculator': typeof ToolsRoiSavingsCalculatorIndexRoute
   '/api/public/mobile/account': typeof ApiPublicMobileAccountRoute
-  '/api/public/mobile/contacts': typeof ApiPublicMobileContactsRoute
-  '/api/public/mobile/deals': typeof ApiPublicMobileDealsRoute
+  '/api/public/mobile/contacts': typeof ApiPublicMobileContactsRouteWithChildren
+  '/api/public/mobile/deals': typeof ApiPublicMobileDealsRouteWithChildren
   '/api/public/mobile/inbox': typeof ApiPublicMobileInboxRoute
   '/api/public/mobile/overview': typeof ApiPublicMobileOverviewRoute
   '/api/public/mobile/social-posts': typeof ApiPublicMobileSocialPostsRoute
@@ -1649,6 +1664,8 @@ export interface FileRoutesByTo {
   '/s/$storeSlug/checkout': typeof SStoreSlugCheckoutIndexRoute
   '/s/$storeSlug/community': typeof SStoreSlugCommunityIndexRoute
   '/stripe/connect/callback': typeof StripeConnectCallbackIndexRoute
+  '/api/public/mobile/contacts/$id': typeof ApiPublicMobileContactsIdRoute
+  '/api/public/mobile/deals/$id': typeof ApiPublicMobileDealsIdRoute
   '/dashboard/$workspaceId/admin': typeof DashboardWorkspaceIdAdminAdminIndexRoute
   '/dashboard/$workspaceId/roi-calculator-submissions': typeof DashboardWorkspaceIdAdminRoiCalculatorSubmissionsIndexRoute
   '/dashboard/$workspaceId/workflows': typeof DashboardWorkspaceIdAdminWorkflowsIndexRoute
@@ -1815,8 +1832,8 @@ export interface FileRoutesById {
   '/s/$storeSlug/': typeof SStoreSlugIndexRoute
   '/tools/roi-savings-calculator/': typeof ToolsRoiSavingsCalculatorIndexRoute
   '/api/public/mobile/account': typeof ApiPublicMobileAccountRoute
-  '/api/public/mobile/contacts': typeof ApiPublicMobileContactsRoute
-  '/api/public/mobile/deals': typeof ApiPublicMobileDealsRoute
+  '/api/public/mobile/contacts': typeof ApiPublicMobileContactsRouteWithChildren
+  '/api/public/mobile/deals': typeof ApiPublicMobileDealsRouteWithChildren
   '/api/public/mobile/inbox': typeof ApiPublicMobileInboxRoute
   '/api/public/mobile/overview': typeof ApiPublicMobileOverviewRoute
   '/api/public/mobile/social-posts': typeof ApiPublicMobileSocialPostsRoute
@@ -1850,6 +1867,8 @@ export interface FileRoutesById {
   '/s/$storeSlug/checkout/': typeof SStoreSlugCheckoutIndexRoute
   '/s/$storeSlug/community/': typeof SStoreSlugCommunityIndexRoute
   '/stripe/connect/callback/': typeof StripeConnectCallbackIndexRoute
+  '/api/public/mobile/contacts/$id': typeof ApiPublicMobileContactsIdRoute
+  '/api/public/mobile/deals/$id': typeof ApiPublicMobileDealsIdRoute
   '/dashboard/$workspaceId/_admin/admin/': typeof DashboardWorkspaceIdAdminAdminIndexRoute
   '/dashboard/$workspaceId/_admin/roi-calculator-submissions/': typeof DashboardWorkspaceIdAdminRoiCalculatorSubmissionsIndexRoute
   '/dashboard/$workspaceId/_admin/workflows/': typeof DashboardWorkspaceIdAdminWorkflowsIndexRoute
@@ -2050,6 +2069,8 @@ export interface FileRouteTypes {
     | '/s/$storeSlug/checkout/'
     | '/s/$storeSlug/community/'
     | '/stripe/connect/callback/'
+    | '/api/public/mobile/contacts/$id'
+    | '/api/public/mobile/deals/$id'
     | '/dashboard/$workspaceId/admin/'
     | '/dashboard/$workspaceId/roi-calculator-submissions/'
     | '/dashboard/$workspaceId/workflows/'
@@ -2241,6 +2262,8 @@ export interface FileRouteTypes {
     | '/s/$storeSlug/checkout'
     | '/s/$storeSlug/community'
     | '/stripe/connect/callback'
+    | '/api/public/mobile/contacts/$id'
+    | '/api/public/mobile/deals/$id'
     | '/dashboard/$workspaceId/admin'
     | '/dashboard/$workspaceId/roi-calculator-submissions'
     | '/dashboard/$workspaceId/workflows'
@@ -2441,6 +2464,8 @@ export interface FileRouteTypes {
     | '/s/$storeSlug/checkout/'
     | '/s/$storeSlug/community/'
     | '/stripe/connect/callback/'
+    | '/api/public/mobile/contacts/$id'
+    | '/api/public/mobile/deals/$id'
     | '/dashboard/$workspaceId/_admin/admin/'
     | '/dashboard/$workspaceId/_admin/roi-calculator-submissions/'
     | '/dashboard/$workspaceId/_admin/workflows/'
@@ -2578,8 +2603,8 @@ export interface RootRouteChildren {
   SStoreSlugIndexRoute: typeof SStoreSlugIndexRoute
   ToolsRoiSavingsCalculatorIndexRoute: typeof ToolsRoiSavingsCalculatorIndexRoute
   ApiPublicMobileAccountRoute: typeof ApiPublicMobileAccountRoute
-  ApiPublicMobileContactsRoute: typeof ApiPublicMobileContactsRoute
-  ApiPublicMobileDealsRoute: typeof ApiPublicMobileDealsRoute
+  ApiPublicMobileContactsRoute: typeof ApiPublicMobileContactsRouteWithChildren
+  ApiPublicMobileDealsRoute: typeof ApiPublicMobileDealsRouteWithChildren
   ApiPublicMobileInboxRoute: typeof ApiPublicMobileInboxRoute
   ApiPublicMobileOverviewRoute: typeof ApiPublicMobileOverviewRoute
   ApiPublicMobileSocialPostsRoute: typeof ApiPublicMobileSocialPostsRoute
@@ -3465,6 +3490,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/stripe/connect/callback/'
       preLoaderRoute: typeof StripeConnectCallbackIndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/api/public/mobile/contacts/$id': {
+      id: '/api/public/mobile/contacts/$id'
+      path: '/$id'
+      fullPath: '/api/public/mobile/contacts/$id'
+      preLoaderRoute: typeof ApiPublicMobileContactsIdRouteImport
+      parentRoute: typeof ApiPublicMobileContactsRoute
+    }
+    '/api/public/mobile/deals/$id': {
+      id: '/api/public/mobile/deals/$id'
+      path: '/$id'
+      fullPath: '/api/public/mobile/deals/$id'
+      preLoaderRoute: typeof ApiPublicMobileDealsIdRouteImport
+      parentRoute: typeof ApiPublicMobileDealsRoute
     }
     '/dashboard/$workspaceId/_admin/admin/': {
       id: '/dashboard/$workspaceId/_admin/admin/'
@@ -4430,6 +4469,31 @@ const DashboardWorkspaceIdRouteRouteWithChildren =
     DashboardWorkspaceIdRouteRouteChildren,
   )
 
+interface ApiPublicMobileContactsRouteChildren {
+  ApiPublicMobileContactsIdRoute: typeof ApiPublicMobileContactsIdRoute
+}
+
+const ApiPublicMobileContactsRouteChildren: ApiPublicMobileContactsRouteChildren =
+  {
+    ApiPublicMobileContactsIdRoute: ApiPublicMobileContactsIdRoute,
+  }
+
+const ApiPublicMobileContactsRouteWithChildren =
+  ApiPublicMobileContactsRoute._addFileChildren(
+    ApiPublicMobileContactsRouteChildren,
+  )
+
+interface ApiPublicMobileDealsRouteChildren {
+  ApiPublicMobileDealsIdRoute: typeof ApiPublicMobileDealsIdRoute
+}
+
+const ApiPublicMobileDealsRouteChildren: ApiPublicMobileDealsRouteChildren = {
+  ApiPublicMobileDealsIdRoute: ApiPublicMobileDealsIdRoute,
+}
+
+const ApiPublicMobileDealsRouteWithChildren =
+  ApiPublicMobileDealsRoute._addFileChildren(ApiPublicMobileDealsRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   PlatformAdminRouteRoute: PlatformAdminRouteRouteWithChildren,
@@ -4492,8 +4556,8 @@ const rootRouteChildren: RootRouteChildren = {
   SStoreSlugIndexRoute: SStoreSlugIndexRoute,
   ToolsRoiSavingsCalculatorIndexRoute: ToolsRoiSavingsCalculatorIndexRoute,
   ApiPublicMobileAccountRoute: ApiPublicMobileAccountRoute,
-  ApiPublicMobileContactsRoute: ApiPublicMobileContactsRoute,
-  ApiPublicMobileDealsRoute: ApiPublicMobileDealsRoute,
+  ApiPublicMobileContactsRoute: ApiPublicMobileContactsRouteWithChildren,
+  ApiPublicMobileDealsRoute: ApiPublicMobileDealsRouteWithChildren,
   ApiPublicMobileInboxRoute: ApiPublicMobileInboxRoute,
   ApiPublicMobileOverviewRoute: ApiPublicMobileOverviewRoute,
   ApiPublicMobileSocialPostsRoute: ApiPublicMobileSocialPostsRoute,

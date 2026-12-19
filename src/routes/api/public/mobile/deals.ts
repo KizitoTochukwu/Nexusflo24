@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
-import { apiGet, apiHandlers } from "@/lib/api-route";
+import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
+import { logMobileActivity, logMobileAudit } from "@/lib/mobile-crm.server";
 
 const Output = z.object({
   pipelineName: z.string().nullable(),
@@ -84,6 +85,67 @@ export const Route = createFileRoute("/api/public/mobile/deals")({
                 })),
             })),
           };
+        },
+      }),
+      apiPost({
+        name: "createMobileDeal",
+        summary: "Add a deal to the first stage of the workspace's default pipeline",
+        input: z.object({
+          workspaceId: z.uuid(),
+          name: z.string().trim().min(1).max(160),
+          amount: z.number().min(0).max(1_000_000_000).optional(),
+          contactId: z.uuid().optional(),
+        }),
+        output: z.object({ id: z.uuid(), stageId: z.uuid() }),
+        handler: async ({ input, supabase, userId }) => {
+          const pipeline = await supabase
+            .from("crm_pipelines")
+            .select("id")
+            .eq("workspace_id", input.workspaceId)
+            .order("is_default", { ascending: false })
+            .order("position")
+            .limit(1)
+            .maybeSingle();
+          if (pipeline.error) throw pipeline.error;
+          if (!pipeline.data) throw apiError(409, "Set up a pipeline on nexusflo24.com first");
+          const stage = await supabase
+            .from("crm_pipeline_stages")
+            .select("id, probability")
+            .eq("pipeline_id", pipeline.data.id)
+            .order("position")
+            .limit(1)
+            .maybeSingle();
+          if (stage.error) throw stage.error;
+          if (!stage.data) throw apiError(409, "Set up pipeline stages on nexusflo24.com first");
+          const { data, error } = await supabase
+            .from("crm_deals")
+            .insert({
+              workspace_id: input.workspaceId,
+              pipeline_id: pipeline.data.id,
+              stage_id: stage.data.id,
+              name: input.name,
+              amount: input.amount ?? 0,
+              probability: stage.data.probability,
+              contact_id: input.contactId ?? null,
+              source: "mobile_app",
+              created_by: userId,
+              owner_user_id: userId,
+            })
+            .select("*")
+            .single();
+          if (error) throw error;
+          await logMobileActivity(supabase, {
+            workspaceId: input.workspaceId,
+            recordType: "deal",
+            recordId: data.id,
+            activityType: "deal_created",
+            title: "Deal created",
+            description: data.name,
+            userId,
+            externalEventId: `deal_created:${data.id}`,
+          });
+          await logMobileAudit(supabase, { workspaceId: input.workspaceId, recordType: "deal", recordId: data.id, action: "create", userId, after: data });
+          return { id: data.id, stageId: stage.data.id };
         },
       }),
     ),

@@ -1,14 +1,16 @@
+import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, RefreshControl, ScrollView, View } from "react-native";
+import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, View } from "react-native";
 
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { Avatar, Chip, LoadFailed, NavyHeader, Notice, SkeletonRows } from "@/components/screen";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
+import { useToast } from "@/components/ui/Toast";
 import { type ListMobileContactsOutput } from "@/lib/api.gen";
 import { initials, money, shortAgo } from "@/lib/format";
-import { getMobilePipeline, listMobileContacts } from "@/lib/sample-data";
+import { getMobilePipeline, listMobileContacts, moveMobileDeal } from "@/lib/sample-data";
 import { useSession } from "@/lib/session";
 import { useApi } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
@@ -116,7 +118,11 @@ function Contacts({ workspaceId }: { workspaceId: string }) {
       }
       ListFooterComponent={loadingMore ? <ActivityIndicator className="py-inset" /> : undefined}
       renderItem={({ item }) => (
-        <View className="mx-margin mb-stack min-h-[72px] flex-row items-center gap-item rounded-card bg-card p-inset">
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push({ pathname: "/contact/[id]", params: { id: item.id } })}
+          className="mx-margin mb-stack min-h-[72px] flex-row items-center gap-item rounded-card bg-card p-inset active:bg-secondary"
+        >
           <Avatar label={initials(item.name)} />
           <View className="flex-1">
             <Text className="text-[17px] font-semibold">{item.name}</Text>
@@ -126,7 +132,7 @@ function Contacts({ workspaceId }: { workspaceId: string }) {
             </Text>
           </View>
           <ScoreBadge contact={item} />
-        </View>
+        </Pressable>
       )}
     />
   );
@@ -134,15 +140,39 @@ function Contacts({ workspaceId }: { workspaceId: string }) {
 
 function Pipeline({ workspaceId }: { workspaceId: string }) {
   const clearance = useTabBarClearance();
+  const toast = useToast();
   const board = useApi(() => getMobilePipeline({ workspaceId }), workspaceId);
   const [stageId, setStageId] = useState<string | null>(null);
-  const stages = board.data?.stages ?? [];
+  const [openDeal, setOpenDeal] = useState<string | null>(null);
+  // Deals shown in their new stage at once, while the move is saved.
+  const [moved, setMoved] = useState<Record<string, string>>({});
+  useEffect(() => setMoved({}), [board.data]);
+
+  const all = (board.data?.stages ?? []).flatMap((s) => s.deals.map((deal) => ({ deal, stageId: moved[deal.id] ?? s.id })));
+  const stages = (board.data?.stages ?? []).map((s) => ({ ...s, deals: all.filter((d) => d.stageId === s.id).map((d) => d.deal) }));
   const stage = stages.find((s) => s.id === stageId) ?? stages[0];
+
+  const move = async (dealId: string, to: { id: string; name: string }) => {
+    setOpenDeal(null);
+    setMoved((m) => ({ ...m, [dealId]: to.id }));
+    try {
+      await moveMobileDeal({ id: dealId, stageId: to.id });
+      toast.show({ message: `Moved to ${to.name}`, symbol: "checkmark.circle" });
+      board.refresh();
+    } catch {
+      setMoved((m) => {
+        const { [dealId]: _undone, ...rest } = m;
+        return rest;
+      });
+      toast.show({ message: "Couldn't move the deal. Try again." });
+    }
+  };
 
   return (
     <FlatList
       data={stage?.deals ?? []}
       keyExtractor={(item) => item.id}
+      extraData={openDeal}
       contentContainerStyle={{ paddingBottom: clearance + 20 }}
       refreshControl={<RefreshControl refreshing={board.refreshing} onRefresh={board.refresh} />}
       ListHeaderComponent={
@@ -166,14 +196,34 @@ function Pipeline({ workspaceId }: { workspaceId: string }) {
         )
       }
       renderItem={({ item }) => (
-        <View className="mx-margin mb-stack min-h-[72px] flex-row items-center gap-item rounded-card bg-card p-inset">
-          <View className="flex-1">
-            <Text className="text-[17px] font-semibold">{item.name}</Text>
-            {item.contactName ? <Text className="text-[13px] text-muted-foreground">{item.contactName}</Text> : null}
-          </View>
-          <Text className="text-[17px] font-semibold" style={{ fontVariant: ["tabular-nums"] }}>
-            {money(item.amount, item.currency)}
-          </Text>
+        <View className="mx-margin mb-stack rounded-card bg-card">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityHint="Shows the stages this deal can move to"
+            accessibilityState={{ expanded: openDeal === item.id }}
+            onPress={() => setOpenDeal((id) => (id === item.id ? null : item.id))}
+            className="min-h-[72px] flex-row items-center gap-item rounded-card p-inset active:bg-secondary"
+          >
+            <View className="flex-1">
+              <Text className="text-[17px] font-semibold">{item.name}</Text>
+              {item.contactName ? <Text className="text-[13px] text-muted-foreground">{item.contactName}</Text> : null}
+            </View>
+            <Text className="text-[17px] font-semibold" style={{ fontVariant: ["tabular-nums"] }}>
+              {money(item.amount, item.currency)}
+            </Text>
+          </Pressable>
+          {openDeal === item.id ? (
+            <View className="gap-stack px-inset pb-inset">
+              <Text className="text-[13px] font-medium text-muted-foreground">Move to</Text>
+              <View className="flex-row flex-wrap gap-stack">
+                {stages
+                  .filter((s) => s.id !== stage?.id)
+                  .map((s) => (
+                    <Chip key={s.id} label={s.name} selected={false} onPress={() => void move(item.id, s)} />
+                  ))}
+              </View>
+            </View>
+          ) : null}
         </View>
       )}
     />
@@ -192,6 +242,14 @@ export default function Crm() {
           <View className="mt-item flex-row gap-stack">
             <Chip label="Contacts" selected={view === "contacts"} onPress={() => setView("contacts")} />
             <Chip label="Deals" selected={view === "pipeline"} onPress={() => setView("pipeline")} />
+            <View className="flex-1" />
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push(view === "contacts" ? "/contact-form" : "/deal-form")}
+              className="min-h-[48px] items-center justify-center rounded-full bg-gold px-inset active:opacity-80"
+            >
+              <Text className="text-[15px] font-bold text-navy">{view === "contacts" ? "Add lead" : "Add deal"}</Text>
+            </Pressable>
           </View>
         </NavyHeader>
         {!workspace ? <SkeletonRows /> : view === "contacts" ? <Contacts workspaceId={workspace.id} /> : <Pipeline workspaceId={workspace.id} />}

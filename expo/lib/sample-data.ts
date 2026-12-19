@@ -2,6 +2,21 @@
 // Held in memory only, so a restart turns it off. While on, screens show the made-up account and records
 // below in place of the signed-in account and backend reads. Nothing here writes anywhere.
 import {
+  createMobileContact as realCreateContact,
+  createMobileDeal as realCreateDeal,
+  getMobileContact as realContact,
+  moveMobileDeal as realMoveDeal,
+  updateMobileContact as realUpdateContact,
+  type CreateMobileContactInput,
+  type CreateMobileContactOutput,
+  type CreateMobileDealInput,
+  type CreateMobileDealOutput,
+  type GetMobileContactInput,
+  type GetMobileContactOutput,
+  type MoveMobileDealInput,
+  type MoveMobileDealOutput,
+  type UpdateMobileContactInput,
+  type UpdateMobileContactOutput,
   getMobileOverview as realOverview,
   getMobilePipeline as realPipeline,
   listMobileContacts as realContacts,
@@ -139,4 +154,42 @@ export function listMobileThreads(input: ListMobileThreadsInput): Promise<ListMo
 
 export function listMobileSocialPosts(input: ListMobileSocialPostsInput): Promise<ListMobileSocialPostsOutput> {
   return on ? Promise.resolve({ posts: posts() }) : realSocialPosts(input);
+}
+
+/** Thrown by every save while the made-up records are on screen: nothing there can be changed. */
+export class SampleDataReadOnly extends Error {}
+const readOnly = <T,>(): Promise<T> => Promise.reject(new SampleDataReadOnly());
+
+export function getMobileContact(input: GetMobileContactInput): Promise<GetMobileContactOutput> {
+  if (!on) return realContact(input);
+  const found = contacts.find((c) => c.id === input.id) ?? contacts[0];
+  if (!found) return readOnly();
+  const [firstName = null, lastName = null] = found.name.split(" ");
+  return Promise.resolve({
+    contact: { ...found, jobTitle: "Owner", firstName, lastName, notes: null, tags: ["Enquiry"] },
+    timeline: [
+      { id: "a1", type: "whatsapp_received", title: "WhatsApp message received", description: "Yes, Thursday at 10 works for me.", at: ago(14) },
+      { id: "a2", type: "booking_created", title: "Appointment booked", description: "Discovery call, Thursday 10:00", at: ago(60 * 3) },
+      { id: "a3", type: "email_sent", title: "Email sent", description: "Your proposal from Harbour Lane Studio", at: ago(60 * 26) },
+      { id: "a4", type: "contact_created", title: "Contact created", description: "From the website enquiry form", at: ago(60 * 24 * 6) },
+    ],
+    deals: [{ id: "d1", name: "Brand refresh package", amount: 2400, currency: "USD", status: "open" }],
+    tasks: [{ id: "k1", title: "Send follow-up after discovery call", dueAt: ahead(60 * 20) }],
+  });
+}
+
+export function createMobileContact(input: CreateMobileContactInput): Promise<CreateMobileContactOutput> {
+  return on ? readOnly() : realCreateContact(input);
+}
+
+export function updateMobileContact(input: UpdateMobileContactInput): Promise<UpdateMobileContactOutput> {
+  return on ? readOnly() : realUpdateContact(input);
+}
+
+export function createMobileDeal(input: CreateMobileDealInput): Promise<CreateMobileDealOutput> {
+  return on ? readOnly() : realCreateDeal(input);
+}
+
+export function moveMobileDeal(input: MoveMobileDealInput): Promise<MoveMobileDealOutput> {
+  return on ? readOnly() : realMoveDeal(input);
 }
