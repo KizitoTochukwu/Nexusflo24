@@ -1395,7 +1395,7 @@
     "src/lib/mobile-crm.server.ts": "sha256:1f91197fd22f111833e3d6149c71490d8c610e38c7042c3588b7a093756535da",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/routes/api/public/mobile/account.ts": "sha256:091e51b106d47c5985e11d1b0ff5aee8ce8757a7e6868eae21c51d58b4a6d4a5",
-    "src/routes/api/public/mobile/contacts.$id.ts": "sha256:24c636a3c76e7434a3dd7654d40135c7272c3d2529b96e9025ab47294012fac3",
+    "src/routes/api/public/mobile/contacts.$id.ts": "sha256:a1ff70d203d0cf1df30a5472471b266b593e2427351b4140e3b3f45aa0d6f91a",
     "src/routes/api/public/mobile/contacts.ts": "sha256:5160ebc510f9964fc30a9fe95bda9bcf105e9302e13efa3f2f0ec4b069fd8157",
     "src/routes/api/public/mobile/deals.$id.ts": "sha256:cf20bd04124b8a0c9b329ed7360f05718fede40e8054c6fb81e2d2c73f2cac7d",
     "src/routes/api/public/mobile/deals.ts": "sha256:89c500bf77775dc74d5c642d0ebe454a36398d99c476d236fd3c9771d661dd81",
