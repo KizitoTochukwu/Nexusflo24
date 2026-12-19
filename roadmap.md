@@ -78,8 +78,10 @@
 - [x] CRM writes: add lead, edit contact, add deal, move deal between stages, each logged to the CRM timeline and audit trail like the website (checked with a temporary contact and deal, then removed)
 - [x] Contact detail with call, text and email shortcuts, open tasks, deals and timeline
 - [ ] Sign in with Apple (needs the owner's own Apple developer credentials; App Store review expects it beside Google)
-- [ ] Chat screen with templates and AI Suggest Reply; sending messages from the phone
-- [ ] Home quick actions for Send message, Create post and Book appointment (wait for those screens)
+- [x] Chat screen: open a conversation from the inbox, reply on WhatsApp, SMS, email, Messenger and Instagram through the website's own sending, WhatsApp approved templates, AI Suggest Reply from Nexus AI (conversations, refusals and the AI draft checked with the real account; no real message was sent to a customer by the check)
+- [x] Home quick action: Send message
+- [ ] Home quick actions for Create post and Book appointment (wait for those screens)
+- [ ] Messenger and Instagram sending on the live backend accepts requests without checking who is asking (owner asked; fix waits on their answer because it updates the live backend)
 - [ ] Social: create/schedule post, calendar; Meta campaign steps, campaign list with pause/resume, lead attribution
 - [ ] More sections: Bookings, Automations, Voice, Campaigns, AI Client Finder, AI Video Studio, Commerce, Analytics, Academy, Community, Settings, Billing
 - [ ] Nexus AI floating assistant

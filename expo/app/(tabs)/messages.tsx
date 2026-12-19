@@ -1,6 +1,7 @@
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
-import { FlatList, RefreshControl, ScrollView, View } from "react-native";
+import { router } from "expo-router";
+import { FlatList, Pressable, RefreshControl, ScrollView, View } from "react-native";
 
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { Avatar, Chip, LoadFailed, NavyHeader, Notice, SkeletonRows } from "@/components/screen";
@@ -62,7 +63,12 @@ export default function Messages() {
           )
         }
         renderItem={({ item }) => (
-          <View className="mx-margin mb-stack min-h-[76px] flex-row items-center gap-item rounded-card bg-card p-inset">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${item.title}, ${channelName(item.channel)}`}
+            onPress={() => router.push({ pathname: "/chat", params: { threadId: item.id, title: item.title } })}
+            className="mx-margin mb-stack min-h-[76px] flex-row items-center gap-item rounded-card bg-card p-inset active:opacity-80"
+          >
             <Avatar label={initials(item.title)} />
             <View className="flex-1">
               <View className="flex-row items-baseline gap-stack">
@@ -81,7 +87,7 @@ export default function Messages() {
                 <Text className="text-[13px] font-bold text-primary-foreground">{item.unread}</Text>
               </View>
             ) : null}
-          </View>
+          </Pressable>
         )}
       />
     </View>

@@ -33,6 +33,15 @@ import {
   type ListMobileSocialPostsOutput,
   type ListMobileThreadsInput,
   type ListMobileThreadsOutput,
+  getMobileThread as realThread,
+  sendMobileMessage as realSendMessage,
+  suggestMobileReply as realSuggestReply,
+  type GetMobileThreadInput,
+  type GetMobileThreadOutput,
+  type SendMobileMessageInput,
+  type SendMobileMessageOutput,
+  type SuggestMobileReplyInput,
+  type SuggestMobileReplyOutput,
 } from "./api.gen";
 
 let on = false;
@@ -192,4 +201,31 @@ export function createMobileDeal(input: CreateMobileDealInput): Promise<CreateMo
 
 export function moveMobileDeal(input: MoveMobileDealInput): Promise<MoveMobileDealOutput> {
   return on ? readOnly() : realMoveDeal(input);
+}
+
+export function getMobileThread(input: GetMobileThreadInput): Promise<GetMobileThreadOutput> {
+  if (!on) return realThread(input);
+  const thread = threads().find((t) => t.id === input.threadId);
+  if (!thread) return Promise.reject(new Error("No such example conversation"));
+  const at = new Date(thread.lastAt).getTime();
+  const earlier = (minutes: number) => new Date(at - minutes * 60_000).toISOString();
+  return Promise.resolve({
+    channel: thread.channel,
+    title: thread.title,
+    contactId: null,
+    messages: [
+      { id: `${thread.id}-1`, outbound: false, text: "Hi! I saw your page and wanted to ask about getting started.", subject: null, at: earlier(34), status: null },
+      { id: `${thread.id}-2`, outbound: true, text: "Thanks for reaching out. Happy to help. Would a quick call this week suit you?", subject: null, at: earlier(21), status: "delivered" },
+      { id: `${thread.id}-3`, outbound: false, text: thread.preview, subject: null, at: thread.lastAt, status: null },
+    ],
+    whatsapp: thread.channel === "whatsapp" ? { windowOpen: true, templates: [] } : null,
+  });
+}
+
+export function sendMobileMessage(input: SendMobileMessageInput): Promise<SendMobileMessageOutput> {
+  return on ? readOnly() : realSendMessage(input);
+}
+
+export function suggestMobileReply(input: SuggestMobileReplyInput): Promise<SuggestMobileReplyOutput> {
+  return on ? readOnly() : realSuggestReply(input);
 }

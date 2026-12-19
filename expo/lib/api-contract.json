@@ -872,6 +872,167 @@
       }
     },
     {
+      "name": "getMobileThread",
+      "method": "GET",
+      "path": "/api/public/mobile/thread",
+      "file": "src/routes/api/public/mobile/thread.ts",
+      "summary": "One conversation's latest messages, with the WhatsApp reply window and approved templates",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "threadId": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 320
+          }
+        },
+        "required": [
+          "workspaceId",
+          "threadId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": [
+              "whatsapp",
+              "sms",
+              "email",
+              "messenger",
+              "instagram"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "contactId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "outbound": {
+                  "type": "boolean"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "subject": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                },
+                "status": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "outbound",
+                "text",
+                "subject",
+                "at",
+                "status"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "whatsapp": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "windowOpen": {
+                    "type": "boolean"
+                  },
+                  "templates": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "language": {
+                          "type": "string"
+                        },
+                        "preview": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "language",
+                        "preview"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "windowOpen",
+                  "templates"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "channel",
+          "title",
+          "contactId",
+          "messages",
+          "whatsapp"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "listMobileContacts",
       "method": "GET",
       "path": "/api/public/mobile/contacts",
@@ -1265,6 +1426,122 @@
       }
     },
     {
+      "name": "sendMobileMessage",
+      "method": "POST",
+      "path": "/api/public/mobile/thread",
+      "file": "src/routes/api/public/mobile/thread.ts",
+      "summary": "Sends a reply in a conversation through the platform's own sending functions",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "threadId": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 320
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "template": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "language": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 20
+              }
+            },
+            "required": [
+              "name",
+              "language"
+            ]
+          }
+        },
+        "required": [
+          "workspaceId",
+          "threadId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "sent": {
+            "type": "boolean"
+          },
+          "notice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "sent",
+          "notice"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "suggestMobileReply",
+      "method": "POST",
+      "path": "/api/public/mobile/reply-suggestion",
+      "file": "src/routes/api/public/mobile/reply-suggestion.ts",
+      "summary": "Nexus AI drafts the next reply in a conversation; nothing is sent",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "threadId": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 320
+          }
+        },
+        "required": [
+          "workspaceId",
+          "threadId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "updateMobileContact",
       "method": "PATCH",
       "path": "/api/public/mobile/contacts/$id",
@@ -1392,7 +1669,9 @@
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/mobile-contact.ts": "sha256:5c031b5539689eeccfb1fca2d531874e85fc88f343754c31cfe4486b72598bd2",
+    "src/lib/api-schemas/mobile-thread.ts": "sha256:cf20c18c60627ba41f8c6fbf75787bf0fc56bbd9a826444add2222db97f3f51b",
     "src/lib/mobile-crm.server.ts": "sha256:1f91197fd22f111833e3d6149c71490d8c610e38c7042c3588b7a093756535da",
+    "src/lib/mobile-messaging.server.ts": "sha256:1441fd4bc645e4f8b4b7151bb4f5216c826b137e2839cfede10838bf40db5b9b",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/routes/api/public/mobile/account.ts": "sha256:091e51b106d47c5985e11d1b0ff5aee8ce8757a7e6868eae21c51d58b4a6d4a5",
     "src/routes/api/public/mobile/contacts.$id.ts": "sha256:a1ff70d203d0cf1df30a5472471b266b593e2427351b4140e3b3f45aa0d6f91a",
@@ -1401,7 +1680,9 @@
     "src/routes/api/public/mobile/deals.ts": "sha256:89c500bf77775dc74d5c642d0ebe454a36398d99c476d236fd3c9771d661dd81",
     "src/routes/api/public/mobile/inbox.ts": "sha256:7b0a922c49468a290f88512a650f6b14fd763ead70450f8e6011a6c3e236ac7f",
     "src/routes/api/public/mobile/overview.ts": "sha256:cc57b6cc90f91c4d1a8c62b143255c1c23e0cc9b236955e78cff549e9add1e8b",
+    "src/routes/api/public/mobile/reply-suggestion.ts": "sha256:35453d7a8737348a0882fbc5308203729926386e89a20600f88e2e8287c3e3aa",
     "src/routes/api/public/mobile/social-posts.ts": "sha256:08b72fd15ba7e28e2c9151cf0ef66db62500208ea8ef48d7ba23506953110c24",
+    "src/routes/api/public/mobile/thread.ts": "sha256:b7618816b0586fa5bcd85bc24e9f21330f472603e28de56a27022651c18eb581",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
   }
 }

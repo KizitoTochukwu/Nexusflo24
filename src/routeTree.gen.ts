@@ -103,7 +103,9 @@ import { Route as ApiPublicMobileContactsRouteImport } from './routes/api/public
 import { Route as ApiPublicMobileDealsRouteImport } from './routes/api/public/mobile/deals'
 import { Route as ApiPublicMobileInboxRouteImport } from './routes/api/public/mobile/inbox'
 import { Route as ApiPublicMobileOverviewRouteImport } from './routes/api/public/mobile/overview'
+import { Route as ApiPublicMobileReplySuggestionRouteImport } from './routes/api/public/mobile/reply-suggestion'
 import { Route as ApiPublicMobileSocialPostsRouteImport } from './routes/api/public/mobile/social-posts'
+import { Route as ApiPublicMobileThreadRouteImport } from './routes/api/public/mobile/thread'
 import { Route as AutomationsCategoryCategoryIndexRouteImport } from './routes/automations/category/$category/index'
 import { Route as DashboardWorkspaceIdAcademyIndexRouteImport } from './routes/dashboard/$workspaceId/academy/index'
 import { Route as DashboardWorkspaceIdAdsIndexRouteImport } from './routes/dashboard/$workspaceId/ads/index'
@@ -710,12 +712,23 @@ const ApiPublicMobileOverviewRoute = ApiPublicMobileOverviewRouteImport.update({
   path: '/api/public/mobile/overview',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMobileReplySuggestionRoute =
+  ApiPublicMobileReplySuggestionRouteImport.update({
+    id: '/api/public/mobile/reply-suggestion',
+    path: '/api/public/mobile/reply-suggestion',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicMobileSocialPostsRoute =
   ApiPublicMobileSocialPostsRouteImport.update({
     id: '/api/public/mobile/social-posts',
     path: '/api/public/mobile/social-posts',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicMobileThreadRoute = ApiPublicMobileThreadRouteImport.update({
+  id: '/api/public/mobile/thread',
+  path: '/api/public/mobile/thread',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AutomationsCategoryCategoryIndexRoute =
   AutomationsCategoryCategoryIndexRouteImport.update({
     id: '/automations/category/$category/',
@@ -1440,7 +1453,9 @@ export interface FileRoutesByFullPath {
   '/api/public/mobile/deals': typeof ApiPublicMobileDealsRouteWithChildren
   '/api/public/mobile/inbox': typeof ApiPublicMobileInboxRoute
   '/api/public/mobile/overview': typeof ApiPublicMobileOverviewRoute
+  '/api/public/mobile/reply-suggestion': typeof ApiPublicMobileReplySuggestionRoute
   '/api/public/mobile/social-posts': typeof ApiPublicMobileSocialPostsRoute
+  '/api/public/mobile/thread': typeof ApiPublicMobileThreadRoute
   '/dashboard/$workspaceId/ads/$': typeof DashboardWorkspaceIdAdsSplatRoute
   '/dashboard/$workspaceId/client-finder/$': typeof DashboardWorkspaceIdClientFinderSplatRoute
   '/dashboard/$workspaceId/settings/$': typeof DashboardWorkspaceIdSettingsSplatRoute
@@ -1633,7 +1648,9 @@ export interface FileRoutesByTo {
   '/api/public/mobile/deals': typeof ApiPublicMobileDealsRouteWithChildren
   '/api/public/mobile/inbox': typeof ApiPublicMobileInboxRoute
   '/api/public/mobile/overview': typeof ApiPublicMobileOverviewRoute
+  '/api/public/mobile/reply-suggestion': typeof ApiPublicMobileReplySuggestionRoute
   '/api/public/mobile/social-posts': typeof ApiPublicMobileSocialPostsRoute
+  '/api/public/mobile/thread': typeof ApiPublicMobileThreadRoute
   '/dashboard/$workspaceId/ads/$': typeof DashboardWorkspaceIdAdsSplatRoute
   '/dashboard/$workspaceId/client-finder/$': typeof DashboardWorkspaceIdClientFinderSplatRoute
   '/dashboard/$workspaceId/settings/$': typeof DashboardWorkspaceIdSettingsSplatRoute
@@ -1836,7 +1853,9 @@ export interface FileRoutesById {
   '/api/public/mobile/deals': typeof ApiPublicMobileDealsRouteWithChildren
   '/api/public/mobile/inbox': typeof ApiPublicMobileInboxRoute
   '/api/public/mobile/overview': typeof ApiPublicMobileOverviewRoute
+  '/api/public/mobile/reply-suggestion': typeof ApiPublicMobileReplySuggestionRoute
   '/api/public/mobile/social-posts': typeof ApiPublicMobileSocialPostsRoute
+  '/api/public/mobile/thread': typeof ApiPublicMobileThreadRoute
   '/dashboard/$workspaceId/ads/$': typeof DashboardWorkspaceIdAdsSplatRoute
   '/dashboard/$workspaceId/client-finder/$': typeof DashboardWorkspaceIdClientFinderSplatRoute
   '/dashboard/$workspaceId/settings/$': typeof DashboardWorkspaceIdSettingsSplatRoute
@@ -2038,7 +2057,9 @@ export interface FileRouteTypes {
     | '/api/public/mobile/deals'
     | '/api/public/mobile/inbox'
     | '/api/public/mobile/overview'
+    | '/api/public/mobile/reply-suggestion'
     | '/api/public/mobile/social-posts'
+    | '/api/public/mobile/thread'
     | '/dashboard/$workspaceId/ads/$'
     | '/dashboard/$workspaceId/client-finder/$'
     | '/dashboard/$workspaceId/settings/$'
@@ -2231,7 +2252,9 @@ export interface FileRouteTypes {
     | '/api/public/mobile/deals'
     | '/api/public/mobile/inbox'
     | '/api/public/mobile/overview'
+    | '/api/public/mobile/reply-suggestion'
     | '/api/public/mobile/social-posts'
+    | '/api/public/mobile/thread'
     | '/dashboard/$workspaceId/ads/$'
     | '/dashboard/$workspaceId/client-finder/$'
     | '/dashboard/$workspaceId/settings/$'
@@ -2433,7 +2456,9 @@ export interface FileRouteTypes {
     | '/api/public/mobile/deals'
     | '/api/public/mobile/inbox'
     | '/api/public/mobile/overview'
+    | '/api/public/mobile/reply-suggestion'
     | '/api/public/mobile/social-posts'
+    | '/api/public/mobile/thread'
     | '/dashboard/$workspaceId/ads/$'
     | '/dashboard/$workspaceId/client-finder/$'
     | '/dashboard/$workspaceId/settings/$'
@@ -2607,7 +2632,9 @@ export interface RootRouteChildren {
   ApiPublicMobileDealsRoute: typeof ApiPublicMobileDealsRouteWithChildren
   ApiPublicMobileInboxRoute: typeof ApiPublicMobileInboxRoute
   ApiPublicMobileOverviewRoute: typeof ApiPublicMobileOverviewRoute
+  ApiPublicMobileReplySuggestionRoute: typeof ApiPublicMobileReplySuggestionRoute
   ApiPublicMobileSocialPostsRoute: typeof ApiPublicMobileSocialPostsRoute
+  ApiPublicMobileThreadRoute: typeof ApiPublicMobileThreadRoute
   DotlovableOauthConsentIndexRoute: typeof DotlovableOauthConsentIndexRoute
   AutomationsCategoryCategoryIndexRoute: typeof AutomationsCategoryCategoryIndexRoute
   FSlugStepPathIndexRoute: typeof FSlugStepPathIndexRoute
@@ -3281,11 +3308,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMobileOverviewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/mobile/reply-suggestion': {
+      id: '/api/public/mobile/reply-suggestion'
+      path: '/api/public/mobile/reply-suggestion'
+      fullPath: '/api/public/mobile/reply-suggestion'
+      preLoaderRoute: typeof ApiPublicMobileReplySuggestionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/mobile/social-posts': {
       id: '/api/public/mobile/social-posts'
       path: '/api/public/mobile/social-posts'
       fullPath: '/api/public/mobile/social-posts'
       preLoaderRoute: typeof ApiPublicMobileSocialPostsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/mobile/thread': {
+      id: '/api/public/mobile/thread'
+      path: '/api/public/mobile/thread'
+      fullPath: '/api/public/mobile/thread'
+      preLoaderRoute: typeof ApiPublicMobileThreadRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/automations/category/$category/': {
@@ -4560,7 +4601,9 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMobileDealsRoute: ApiPublicMobileDealsRouteWithChildren,
   ApiPublicMobileInboxRoute: ApiPublicMobileInboxRoute,
   ApiPublicMobileOverviewRoute: ApiPublicMobileOverviewRoute,
+  ApiPublicMobileReplySuggestionRoute: ApiPublicMobileReplySuggestionRoute,
   ApiPublicMobileSocialPostsRoute: ApiPublicMobileSocialPostsRoute,
+  ApiPublicMobileThreadRoute: ApiPublicMobileThreadRoute,
   DotlovableOauthConsentIndexRoute: DotlovableOauthConsentIndexRoute,
   AutomationsCategoryCategoryIndexRoute: AutomationsCategoryCategoryIndexRoute,
   FSlugStepPathIndexRoute: FSlugStepPathIndexRoute,

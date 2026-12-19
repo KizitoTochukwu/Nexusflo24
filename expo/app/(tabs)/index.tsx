@@ -129,20 +129,27 @@ export default function Home() {
           <SkeletonRows count={5} />
         ) : (
           <View className="gap-group px-margin pt-inset">
-            <View className="flex-row gap-item">
+            <View className="flex-row flex-wrap gap-item">
               <Pressable
                 accessibilityRole="button"
                 onPress={() => router.push("/contact-form")}
-                className="min-h-[52px] flex-1 items-center justify-center rounded-control bg-primary active:opacity-80"
+                className="min-h-[52px] min-w-[45%] flex-1 items-center justify-center rounded-control bg-primary active:opacity-80"
               >
                 <Text className="text-[15px] font-bold text-primary-foreground">Add lead</Text>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
                 onPress={() => router.push("/deal-form")}
-                className="min-h-[52px] flex-1 items-center justify-center rounded-control bg-card active:bg-secondary"
+                className="min-h-[52px] min-w-[45%] flex-1 items-center justify-center rounded-control bg-card active:bg-secondary"
               >
                 <Text className="text-[15px] font-bold">Add deal</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.push("/messages")}
+                className="min-h-[52px] min-w-[45%] flex-1 items-center justify-center rounded-control bg-card active:bg-secondary"
+              >
+                <Text className="text-[15px] font-bold">Send message</Text>
               </Pressable>
             </View>
             <View className="gap-item">

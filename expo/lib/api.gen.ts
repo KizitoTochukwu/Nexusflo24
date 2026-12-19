@@ -199,6 +199,36 @@ export function getMobilePipeline(input: GetMobilePipelineInput): Promise<GetMob
   return api.get<GetMobilePipelineOutput>(`/api/public/mobile/deals` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"stages":{"items":{"props":{"kind":{"enum":["open","won","lost"]}}}}}}) as GetMobilePipelineOutput);
 }
 
+export interface GetMobileThreadInput {
+  workspaceId: string;
+  threadId: string;
+}
+export interface GetMobileThreadOutput {
+  channel: "whatsapp" | "sms" | "email" | "messenger" | "instagram" | "__unknown__";
+  title: string;
+  contactId: string | null;
+  messages: {
+    id: string;
+    outbound: boolean;
+    text: string;
+    subject: string | null;
+    at: string;
+    status: string | null;
+  }[];
+  whatsapp: {
+    windowOpen: boolean;
+    templates: {
+      name: string;
+      language: string;
+      preview: string;
+    }[];
+  } | null;
+}
+/** One conversation's latest messages, with the WhatsApp reply window and approved templates */
+export function getMobileThread(input: GetMobileThreadInput): Promise<GetMobileThreadOutput> {
+  return api.get<GetMobileThreadOutput>(`/api/public/mobile/thread` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"channel":{"enum":["whatsapp","sms","email","messenger","instagram"]}}}) as GetMobileThreadOutput);
+}
+
 export interface ListMobileContactsInput {
   workspaceId: string;
   search?: string;
@@ -277,6 +307,36 @@ export interface MoveMobileDealOutput {
 export function moveMobileDeal(input: MoveMobileDealInput): Promise<MoveMobileDealOutput> {
   const { id, ...rest } = input;
   return api.patch<MoveMobileDealOutput>(`/api/public/mobile/deals/${encodeURIComponent(String(id))}`, rest).then((data) => _knownEnums(data, {"props":{"status":{"enum":["open","won","lost"]}}}) as MoveMobileDealOutput);
+}
+
+export interface SendMobileMessageInput {
+  workspaceId: string;
+  threadId: string;
+  text?: string;
+  template?: {
+    name: string;
+    language: string;
+  };
+}
+export interface SendMobileMessageOutput {
+  sent: boolean;
+  notice: string | null;
+}
+/** Sends a reply in a conversation through the platform's own sending functions */
+export function sendMobileMessage(input: SendMobileMessageInput): Promise<SendMobileMessageOutput> {
+  return api.post<SendMobileMessageOutput>(`/api/public/mobile/thread`, input);
+}
+
+export interface SuggestMobileReplyInput {
+  workspaceId: string;
+  threadId: string;
+}
+export interface SuggestMobileReplyOutput {
+  text: string;
+}
+/** Nexus AI drafts the next reply in a conversation; nothing is sent */
+export function suggestMobileReply(input: SuggestMobileReplyInput): Promise<SuggestMobileReplyOutput> {
+  return api.post<SuggestMobileReplyOutput>(`/api/public/mobile/reply-suggestion`, input);
 }
 
 export interface UpdateMobileContactInput {
