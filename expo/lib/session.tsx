@@ -15,6 +15,7 @@ import {
   getMobileAccount,
   type GetMobileAccountOutput,
 } from "./api.gen";
+import { supabase } from "../integrations/supabase/client";
 import { getAccessToken } from "./api-auth";
 import { applySampleDataParam, sampleAccount } from "./sample-data";
 
@@ -33,6 +34,7 @@ interface Session {
   selectWorkspace: (id: string) => void;
   finishOnboarding: () => void;
   reload: () => void;
+  signOut: () => Promise<void>;
 }
 
 const SessionContext = createContext<Session | null>(null);
@@ -74,11 +76,39 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     reload();
+    // Signing in or out anywhere (password, Google, another tab) swaps the account on screen.
+    let known: string | null | undefined;
+    const { data } = supabase.auth.onAuthStateChange((event, next) => {
+      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "INITIAL_SESSION") return;
+      const id = next?.user.id ?? null;
+      if (known === undefined) {
+        known = id;
+        if (event === "INITIAL_SESSION") return;
+      } else if (known === id) return;
+      known = id;
+      // Deferred: the auth client must finish its own update before another call reads the session.
+      setTimeout(() => {
+        if (!id) {
+          setAccount(null);
+          setStatus("signedOut");
+        } else reload();
+      }, 0);
+    });
+    return () => data.subscription.unsubscribe();
+  }, [reload]);
+
+  useEffect(() => {
     AsyncStorage.getItem(ONBOARDED_KEY).then(
       (value) => setOnboarded(value === "1"),
       () => setOnboarded(false),
     );
-  }, [reload]);
+  }, []);
+
+  const signOut = useCallback(async () => {
+    await supabase.auth.signOut();
+    setAccount(null);
+    setStatus("signedOut");
+  }, []);
 
   const value = useMemo<Session>(
     () =>
@@ -91,6 +121,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
             selectWorkspace: () => {},
             finishOnboarding: () => {},
             reload: () => {},
+            signOut: async () => {},
           }
         : {
             status,
@@ -107,8 +138,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
               void AsyncStorage.setItem(ONBOARDED_KEY, "1");
             },
             reload,
+            signOut,
           },
-    [sample, status, onboarded, account, workspaceId, reload],
+    [sample, status, onboarded, account, workspaceId, reload, signOut],
   );
 
   return (

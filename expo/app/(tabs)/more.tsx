@@ -23,7 +23,7 @@ function planLine(plan: { status: string; currentPeriodEnd: string | null; cance
 export default function More() {
   const c = useThemeColors();
   const clearance = useTabBarClearance();
-  const { account, workspace, status, selectWorkspace, reload } = useSession();
+  const { account, workspace, status, selectWorkspace, reload, signOut } = useSession();
   const [askAlerts, setAskAlerts] = useState(false);
   const { state: alerts } = useNotificationPermission();
 
@@ -83,6 +83,14 @@ export default function More() {
                 </View>
               </Pressable>
             </View>
+
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => void signOut()}
+              className="min-h-[56px] items-center justify-center rounded-card bg-card active:bg-secondary"
+            >
+              <Text className="text-[17px] font-semibold text-destructive">Sign out</Text>
+            </Pressable>
           </View>
         )}
       </ScrollView>
