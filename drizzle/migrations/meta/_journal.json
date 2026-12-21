@@ -225,6 +225,13 @@
       "when": 1795959051120,
       "tag": "0031_paid_campaign_builder",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1797897228021,
+      "tag": "0032_tighten_open_read_rules_and_file_listing",
+      "breakpoints": true
     }
   ]
 }
