@@ -91,7 +91,9 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
   // `user` object reference (e.g. a Supabase token refresh on tab focus)
   // does NOT retrigger a fetch and flash the "Setting up your workspace…"
   // spinner across the dashboard.
-  const loadedForUserIdRef = useRef<string | null>(null);
+  // Starts as undefined (nothing loaded yet) so a signed-out visitor still gets
+  // `loading` cleared; null means "loaded for no user".
+  const loadedForUserIdRef = useRef<string | null | undefined>(undefined);
 
   useEffect(() => {
     if (authLoading) {

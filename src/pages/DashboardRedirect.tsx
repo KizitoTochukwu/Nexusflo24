@@ -10,7 +10,13 @@ const DashboardRedirect = () => {
   const firstWorkspaceId = workspaces[0]?.id;
   const { data: onboarding, isLoading: onboardingLoading } = useOnboarding(firstWorkspaceId);
 
-  if (authLoading || wsLoading || (firstWorkspaceId && onboardingLoading)) {
+  // Only genuinely new accounts get the guided setup. Existing users have no
+  // onboarding row either (the table is new), so gate on account age — and only
+  // new accounts wait for that lookup before entering the dashboard.
+  const createdAt = user?.created_at ? new Date(user.created_at).getTime() : 0;
+  const isNewAccount = createdAt > 0 && Date.now() - createdAt < 3 * 24 * 60 * 60 * 1000;
+
+  if (authLoading || wsLoading || (isNewAccount && firstWorkspaceId && onboardingLoading)) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-surface">
         <div className="h-8 w-8 animate-spin rounded-full border-4 border-accent border-t-transparent" />
@@ -21,10 +27,6 @@ const DashboardRedirect = () => {
   if (!user) return <Navigate to="/login" replace />;
 
   if (firstWorkspaceId) {
-    // Only genuinely new accounts get the guided setup. Existing users have no
-    // onboarding row either (the table is new), so gate on account age.
-    const createdAt = user?.created_at ? new Date(user.created_at).getTime() : 0;
-    const isNewAccount = createdAt > 0 && Date.now() - createdAt < 3 * 24 * 60 * 60 * 1000;
     if (!onboarding && isNewAccount) return <Navigate to="/onboarding" replace />;
     const pendingCourse = localStorage.getItem(ACADEMY_PENDING_COURSE_KEY);
     if (pendingCourse !== null) {

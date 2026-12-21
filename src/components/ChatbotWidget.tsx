@@ -17,7 +17,7 @@ function shouldSkipAutoOpen() {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import ReactMarkdown from "react-markdown";
-import nexusAiLogo from "@/assets/nexus-ai-logo.png";
+import nexusAiLogo from "@/assets/nexus-ai-logo-sm.png";
 
 type Message = { role: "assistant" | "user"; content: string };
 
