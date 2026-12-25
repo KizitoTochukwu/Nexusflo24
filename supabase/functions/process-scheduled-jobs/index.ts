@@ -262,4 +262,4 @@ async function runJob(req: Request): Promise<Response> {
   }
 }
 
-serveScheduledJob("process-scheduled-jobs", 45, corsHeaders, runJob);
+serveScheduledJob("process-scheduled-jobs", corsHeaders, runJob);

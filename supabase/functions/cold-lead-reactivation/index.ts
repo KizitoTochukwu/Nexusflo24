@@ -185,7 +185,7 @@ async function runJob(req: Request): Promise<Response> {
   });
 }
 
-serveScheduledJob("cold-lead-reactivation", 3000, corsHeaders, runJob);
+serveScheduledJob("cold-lead-reactivation", corsHeaders, runJob);
 
 async function isSuppressed(db: any, email: string) {
   const { data } = await db.from("suppressed_emails").select("email")

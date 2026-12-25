@@ -133,4 +133,4 @@ async function runJob(req: Request): Promise<Response> {
   }
 }
 
-serveScheduledJob("automations-recover", 240, corsHeaders, runJob);
+serveScheduledJob("automations-recover", corsHeaders, runJob);

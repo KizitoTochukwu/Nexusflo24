@@ -97,5 +97,6 @@
 
 ## Security hardening follow-ups
 
-- [ ] After the next publish, confirm the three signed schedules (`process-scheduled-jobs-signed`, `automations-recover-signed`, `cold-lead-reactivation-signed`) have taken over, then delete the three old unsigned schedules and remove the temporary unsigned path in `supabase/functions/_shared/scheduler-gate.ts`. Waits on: the owner publishing the app.
+- [x] Signed schedules have taken over and the three workers now refuse every unsigned call.
+- [ ] Remove the three old unsigned timers (`process-scheduled-jobs`, `automations-recover-every-5min`, `cold-lead-reactivation`): they are refused on every run and do nothing, but the schedule tools would not delete them. Waits on: a way to delete non-managed timers.
 - [ ] Guest order emails sent before this change have no private key in their link; those buyers must sign in with the order email to download or manage billing. Waits on: owner deciding whether to re-send links.

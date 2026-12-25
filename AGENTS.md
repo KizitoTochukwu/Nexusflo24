@@ -37,7 +37,7 @@
 
 - Backend functions decide who is calling with `supabase/functions/_shared/trusted-caller.ts`: other functions (service key), the scheduler (cron key) and database triggers (`x-internal-secret`, verified by `verify_internal_trigger_key`) are trusted; everyone else must be a signed-in member of the workspace the record belongs to, so a request body can never choose the workspace, recipient or price.
 - Database triggers and SQL call backend functions only through `public.invoke_internal_function`, which adds the private key; public request headers such as `x-internal-trigger` are never treated as proof.
-- Scheduled workers start through `serveScheduledJob` and are woken by managed schedules that hit `src/routes/api/public/jobs/*`, which verify the scheduler key and forward it; the unsigned legacy path closes itself after the first signed run.
+- Scheduled workers start through `serveScheduledJob` and are woken by managed schedules that hit `src/routes/api/public/jobs/*`, which verify the scheduler key and forward it; unsigned calls are always refused.
 - Email tracking links carry a signature from `_shared/tracking-sig.ts`; unsigned opens and clicks never record activity or start follow-ups.
 - Guest access to a shop order is proved by the order's private `access_token` (the `k` link parameter) or a signed-in buyer with a confirmed email, never by an email typed into the request.
 - The iPhone/Android app lives in `expo/` and shares the web app's Lovable Cloud backend and accounts; it reads and writes only through zod-declared operations in `src/routes/api/public/mobile/` (generated client `expo/lib/api.gen.ts`), never direct table access, so installed builds survive schema changes and row-level security applies as the caller.
