@@ -76,7 +76,9 @@ async function applyOutcome(admin: Admin, reply: any, classification: string) {
       patch.stopped_at = now;
       patch.stop_reason = `reply classified as ${classification.replace(/_/g, " ")}`;
     }
-    await admin.from("prospecting_enrolments").update(patch).eq("id", reply.enrolment_id);
+    // Only ever touches an enrolment in the reply's own workspace.
+    await admin.from("prospecting_enrolments").update(patch)
+      .eq("id", reply.enrolment_id).eq("workspace_id", reply.workspace_id);
   }
 
   if (SUPPRESS_CLASSES.has(classification) && isValidEmail(reply.from_email)) {
@@ -134,6 +136,25 @@ serve(async (req) => {
     let enrolmentId: string | null = body.enrolment_id ?? null;
     let contactId: string | null = body.contact_id ?? null;
     let campaignId: string | null = body.campaign_id ?? null;
+
+    // Anything the request names must already belong to this workspace.
+    if (enrolmentId) {
+      const { data: ownEnrolment } = await admin.from("prospecting_enrolments").select("id, campaign_id, contact_id")
+        .eq("id", enrolmentId).eq("workspace_id", workspaceId).maybeSingle();
+      if (!ownEnrolment) return cfJson({ error: "That sequence was not found in this workspace." }, 404);
+      campaignId = campaignId ?? ownEnrolment.campaign_id ?? null;
+      contactId = contactId ?? ownEnrolment.contact_id ?? null;
+    }
+    if (contactId) {
+      const { data: ownContact } = await admin.from("prospect_contacts").select("id")
+        .eq("id", contactId).eq("workspace_id", workspaceId).maybeSingle();
+      if (!ownContact) return cfJson({ error: "That contact was not found in this workspace." }, 404);
+    }
+    if (campaignId) {
+      const { data: ownCampaign } = await admin.from("prospecting_campaigns").select("id")
+        .eq("id", campaignId).eq("workspace_id", workspaceId).maybeSingle();
+      if (!ownCampaign) return cfJson({ error: "That campaign was not found in this workspace." }, 404);
+    }
 
     if (!enrolmentId) {
       const { data: contact } = await admin
@@ -377,7 +398,7 @@ serve(async (req) => {
         crm_contact_id: crmContactId ?? null,
         crm_company_id: crmCompanyId,
         crm_deal_id: dealId,
-      }).eq("id", reply.enrolment_id);
+      }).eq("id", reply.enrolment_id).eq("workspace_id", workspaceId);
     }
 
     await audit("reply_synced_to_crm", reply.id, {

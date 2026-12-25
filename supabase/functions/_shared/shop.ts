@@ -95,3 +95,36 @@ export async function logCommerceEvent(
     console.error("[shop] commerce event log failed", err);
   }
 }
+
+/**
+ * True when the caller may act on a shop order: the signed-in buyer, a
+ * signed-in user whose confirmed email is the order's email, or someone
+ * holding the order's private access key (sent in the order link). An email
+ * typed into the request is never enough on its own.
+ */
+export async function ownsShopOrder(
+  req: Request,
+  admin: any,
+  order: { user_id: string | null; email: string | null; access_token?: string | null },
+  accessKey: string,
+): Promise<boolean> {
+  const stored = String(order.access_token ?? "");
+  if (accessKey && stored.length >= 32 && accessKey.length === stored.length) {
+    let diff = 0;
+    for (let i = 0; i < stored.length; i++) diff |= stored.charCodeAt(i) ^ accessKey.charCodeAt(i);
+    if (diff === 0) return true;
+  }
+  const auth = req.headers.get("authorization") || req.headers.get("Authorization") || "";
+  const token = auth.toLowerCase().startsWith("bearer ") ? auth.slice(7).trim() : "";
+  if (!token) return false;
+  try {
+    const { data, error } = await admin.auth.getUser(token);
+    const user = data?.user;
+    if (error || !user) return false;
+    if (order.user_id && order.user_id === user.id) return true;
+    return !!user.email && !!user.email_confirmed_at && !!order.email &&
+      user.email.toLowerCase() === String(order.email).toLowerCase();
+  } catch (_e) {
+    return false;
+  }
+}

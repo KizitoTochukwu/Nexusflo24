@@ -18,10 +18,22 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import ReactMarkdown from "react-markdown";
 import nexusAiLogo from "@/assets/nexus-ai-logo-sm.png";
+import { supabase } from "@/integrations/supabase/client";
 
 type Message = { role: "assistant" | "user"; content: string };
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/nexus-ai-chat`;
+
+/** A signed-in member's own session when there is one, so the chat can be tied to their workspace. */
+async function chatAuthorization(): Promise<string> {
+  try {
+    const { data } = await supabase.auth.getSession();
+    if (data.session?.access_token) return `Bearer ${data.session.access_token}`;
+  } catch {
+    // fall back to the public key
+  }
+  return `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`;
+}
 
 const LEAD_TAG_RE = /\[LEAD_CAPTURED:name=([^;]+);email=([^\]]+)\]/;
 const HANDOFF_TAG_RE = /\[HUMAN_HANDOFF\]/;
@@ -44,7 +56,7 @@ async function streamChat({
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+      Authorization: await chatAuthorization(),
     },
     body: JSON.stringify({ messages, capturedLead, workspaceId }),
   });
@@ -258,17 +270,15 @@ const ChatbotWidget = () => {
         messages: allMessages,
         workspaceId,
         onDelta: (chunk) => upsertAssistant(chunk),
-        onDone: () => {
+        onDone: async () => {
           setIsLoading(false);
+          const authorization = await chatAuthorization();
           // Send captured lead to backend
           if (pendingLead && !leadCaptured) {
             setLeadCaptured(true);
             fetch(CHAT_URL, {
               method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-              },
+              headers: { "Content-Type": "application/json", Authorization: authorization },
               body: JSON.stringify({
                 messages: [{ role: "user", content: "ping" }],
                 capturedLead: { ...pendingLead, intent: "Chatbot conversation" },
@@ -281,10 +291,7 @@ const ChatbotWidget = () => {
             setHandoffTriggered(true);
             fetch(CHAT_URL, {
               method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-              },
+              headers: { "Content-Type": "application/json", Authorization: authorization },
               body: JSON.stringify({
                 messages: [{ role: "user", content: "ping" }],
                 workspaceId,

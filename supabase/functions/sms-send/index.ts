@@ -184,6 +184,22 @@ Deno.serve(async (req) => {
       if (!isMember) {
         return new Response(JSON.stringify({ error: "Access denied" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
+
+      // Test sends skip the consent check, so they are limited to workspace
+      // owners and admins and to a handful per hour.
+      if (isPreview) {
+        const { data: isWsAdmin } = await adminClient.rpc("is_workspace_admin", { _user_id: callerUserId, _workspace_id: workspaceId });
+        const { data: isPlatformAdmin } = await adminClient.rpc("has_role", { _user_id: callerUserId, _role: "admin" });
+        if (isWsAdmin !== true && isPlatformAdmin !== true) {
+          return new Response(JSON.stringify({ error: "Only workspace owners and admins can send test messages." }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+        }
+        const { count: recentTests } = await adminClient.from("sms_logs").select("id", { count: "exact", head: true })
+          .eq("workspace_id", workspaceId).like("message", "[TEST]%")
+          .gte("created_at", new Date(Date.now() - 60 * 60 * 1000).toISOString());
+        if ((recentTests ?? 0) >= 10) {
+          return new Response(JSON.stringify({ error: "Test message limit reached. Try again in an hour." }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+        }
+      }
     }
 
     // --- Twilio A2P 10DLC consent gate ---
@@ -191,10 +207,14 @@ Deno.serve(async (req) => {
     // sms_consent=true AND sms_opt_out=false. We look up by leadId when
     // provided (campaign / automation sends), else by phone number.
     // Preview/test sends and explicit admin overrides are exempt.
+    // The override flags are only honoured for backend functions. A signed-in
+    // member can never switch the consent check off from the request.
     const skipConsent =
       isPreview === true ||
-      (requestBody as any).skip_consent_check === true ||
-      (requestBody as any).bypassConsent === true;
+      (isServiceRole && (
+        (requestBody as any).skip_consent_check === true ||
+        (requestBody as any).bypassConsent === true
+      ));
     if (!skipConsent) {
       const explicitLeadId: string | null =
         typeof (requestBody as any).leadId === "string"

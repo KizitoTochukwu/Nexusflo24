@@ -10108,6 +10108,7 @@ export type Database = {
       }
       shop_orders: {
         Row: {
+          access_token: string
           billing_address: NonNullable<Json>
           cancelled_at: string | null
           contact_id: string | null
@@ -10143,6 +10144,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          access_token?: string
           billing_address?: NonNullable<Json>
           cancelled_at?: string | null
           contact_id?: string | null
@@ -10177,6 +10179,7 @@ export type Database = {
           workspace_id: string
         }
         Update: {
+          access_token?: string
           billing_address?: NonNullable<Json>
           cancelled_at?: string | null
           contact_id?: string | null
@@ -14725,6 +14728,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      academy_public_modules: { Args: { _modules: Json }; Returns: Json }
       active_funnel_workspace_id: {
         Args: { p_funnel_id: string }
         Returns: string
@@ -14743,6 +14747,7 @@ export type Database = {
         Args: { _workspace_id: string }
         Returns: string
       }
+      auth_verified_email: { Args: Record<PropertyKey, never>; Returns: string }
       can_fulfil_orders: {
         Args: { _user_id: string; _workspace_id: string }
         Returns: boolean
@@ -14845,6 +14850,37 @@ export type Database = {
       ensure_onboarding_pipeline: {
         Args: { p_stage_names: string[]; p_workspace_id: string }
         Returns: string
+      }
+      get_academy_courses: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          audience: NonNullable<Json>
+          category: string
+          created_at: string
+          currency: string
+          description: string
+          duration: string
+          id: string
+          image: string
+          instructor_name: string
+          instructor_title: string
+          modules: NonNullable<Json>
+          outcomes: NonNullable<Json>
+          position: number
+          premium: boolean
+          price_minor: number
+          published: boolean
+          slug: string
+          tagline: string
+          title: string
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "academy_courses"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       get_booking_calendar_status: {
         Args: { p_booking_page_id: string }
@@ -15167,6 +15203,14 @@ export type Database = {
         Args: { _automation_id: string }
         Returns: undefined
       }
+      internal_trigger_key: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      invoke_internal_function: {
+        Args: { _body?: Json; _name: string }
+        Returns: number
+      }
       is_academy_manager: { Args: { _user_id: string }; Returns: boolean }
       is_community_member: {
         Args: { _community_id: string; _user_id: string }
@@ -15252,8 +15296,16 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      scheduler_gate: {
+        Args: { _job: string; _min_interval_seconds: number; _trusted: boolean }
+        Returns: boolean
+      }
       sync_admin_role: { Args: Record<PropertyKey, never>; Returns: undefined }
       user_workspace_ids: { Args: { _user_id: string }; Returns: string[] }
+      verify_internal_trigger_key: {
+        Args: { _candidate: string }
+        Returns: boolean
+      }
       verify_workspace_api_key: {
         Args: { _key_hash: string }
         Returns: {

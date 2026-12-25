@@ -32,7 +32,9 @@ export function useAcademyCourses() {
     queryKey: ["academy-courses"],
     staleTime: 60_000,
     queryFn: async () => {
-      const { data, error } = await supabase.from("academy_courses").select("*").eq("published", true).order("position");
+      // Served through a database function so paid lesson links only reach
+      // people who have paid for that course (and Academy managers).
+      const { data, error } = await supabase.rpc("get_academy_courses");
       if (error || !data?.length) return fallback;
       return (data as unknown as AcademyCourseRow[]).map(rowToCourse);
     },

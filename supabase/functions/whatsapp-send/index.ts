@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { phoneKnownToWorkspace } from "../_shared/trusted-caller.ts";
 import { resolveChannelCredentials } from "../_shared/channel-credentials.ts";
 import { decryptWhatsApp, encryptChannelConfig } from "../_shared/whatsapp-crypto.ts";
 import { deductCredit, addCredits } from "../_shared/credit-guard.ts";
@@ -515,6 +516,43 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ error: "Invalid phone number. Use E.164 format like +447517327597" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
+    // ── Caller check, before any provider is contacted ───────────────
+    // Signed-in members may message people the workspace already knows (a
+    // lead, a contact, or someone who has written in). Test sends are for
+    // owners and admins only and limited per hour. Backend functions that
+    // call with the service key are not restricted here.
+    if (!isServiceRole) {
+      const guardClient = createClient(Deno.env.get("SUPABASE_URL")!, serviceRoleKey);
+      const { data: guardClaims, error: guardErr } = await guardClient.auth.getClaims(token);
+      const guardUserId = guardClaims?.claims?.sub as string | undefined;
+      if (guardErr || !guardUserId) {
+        return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+      const { data: guardMember } = await guardClient.rpc("is_workspace_member", { _user_id: guardUserId, _workspace_id: workspaceId });
+      if (guardMember !== true) {
+        return new Response(JSON.stringify({ error: "Access denied" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+      if (isPreview) {
+        const { data: isWsAdmin } = await guardClient.rpc("is_workspace_admin", { _user_id: guardUserId, _workspace_id: workspaceId });
+        const { data: isPlatformAdmin } = await guardClient.rpc("has_role", { _user_id: guardUserId, _role: "admin" });
+        if (isWsAdmin !== true && isPlatformAdmin !== true) {
+          return new Response(JSON.stringify({ success: false, error: "Only workspace owners and admins can send test messages." }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+        }
+        const { count: recentTests } = await guardClient.from("whatsapp_messages").select("id", { count: "exact", head: true })
+          .eq("workspace_id", workspaceId).eq("direction", "outbound").like("body", "[TEST]%")
+          .gte("created_at", new Date(Date.now() - 60 * 60 * 1000).toISOString());
+        if ((recentTests ?? 0) >= 10) {
+          return new Response(JSON.stringify({ success: false, error: "Test message limit reached. Try again in an hour." }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+        }
+      } else if (!(await phoneKnownToWorkspace(guardClient, workspaceId, normalizedTo))) {
+        return new Response(JSON.stringify({
+          success: false,
+          reason: "unknown_recipient",
+          error: "You can only message people who are already in your leads or contacts, or who have messaged you. Add them as a lead first.",
+        }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+    }
+
     // ── Provider dispatch ─────────────────────────────────────────────
     // Resolve workspace channel settings up-front so we can route to
     // Twilio when provider="twilio" was selected in Settings → Channels.
@@ -546,7 +584,7 @@ Deno.serve(async (req) => {
       // Business-initiated requires a template. Free-text is only allowed
       // when the 24h customer-window is open.
       if (!tpl?.contentSid && !isPreview) {
-        const windowOpen = await hasRecentInboundMessage(adminClientEarly, workspaceId, normalizedTo);
+        const windowOpen = await isWindowOpen(adminClientEarly, workspaceId, normalizedTo);
         if (!windowOpen) {
           return new Response(
             JSON.stringify({

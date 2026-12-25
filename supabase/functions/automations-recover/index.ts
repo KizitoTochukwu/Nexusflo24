@@ -2,19 +2,21 @@
 // "scheduled" but no matching scheduled_jobs row exists, and re-creates the
 // missing row so the sequence resumes. Runs every 5 minutes via pg_cron.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { serveScheduledJob } from "../_shared/scheduler-gate.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-Deno.serve(async (req) => {
+async function runJob(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL")!,
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
   );
+
 
   try {
     // Look at delay:execute scheduled events from the last 24h
@@ -129,4 +131,6 @@ Deno.serve(async (req) => {
       status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
-});
+}
+
+serveScheduledJob("automations-recover", 240, corsHeaders, runJob);

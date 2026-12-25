@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { isTrustedCaller, isWorkspaceMember } from "../_shared/trusted-caller.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -22,18 +23,33 @@ Deno.serve(async (req) => {
     const svcKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const admin = createClient(supabaseUrl, svcKey);
 
+    // Only the database trigger and other backend functions may raise alerts.
+    if (!(await isTrustedCaller(req, admin))) {
+      return new Response(JSON.stringify({ error: "Forbidden" }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     // Load workspace prefs + lead details
     const [{ data: ws }, { data: lead }] = await Promise.all([
       admin
         .from("workspaces")
         .select("hot_lead_sms_enabled, hot_lead_whatsapp_enabled, hot_lead_notify_phone, owner_user_id")
         .eq("id", workspace_id)
-        .single(),
-      admin.from("leads").select("full_name, email, phone, score").eq("id", lead_id).single(),
+        .maybeSingle(),
+      admin.from("leads").select("full_name, email, phone, score").eq("id", lead_id).eq("workspace_id", workspace_id).maybeSingle(),
     ]);
 
     if (!ws) {
       return new Response(JSON.stringify({ error: "Workspace not found" }), {
+        status: 404,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (!lead) {
+      return new Response(JSON.stringify({ error: "Lead not found in this workspace" }), {
         status: 404,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -48,13 +64,17 @@ Deno.serve(async (req) => {
     // Determine which phone to alert: workspace override → assigned/owner profile phone
     let alertPhone: string | null = ws.hot_lead_notify_phone?.trim() || null;
     if (!alertPhone) {
-      const targetUser = notify_user_id || ws.owner_user_id;
+      // Alerts only ever go to someone who belongs to this workspace.
+      const requested = typeof notify_user_id === "string" ? notify_user_id : null;
+      const targetUser = requested && (requested === ws.owner_user_id || await isWorkspaceMember(admin, requested, workspace_id))
+        ? requested
+        : ws.owner_user_id;
       if (targetUser) {
         const { data: profile } = await admin
           .from("profiles")
           .select("phone")
           .eq("id", targetUser)
-          .single();
+          .maybeSingle();
         alertPhone = profile?.phone?.trim() || null;
       }
     }
@@ -117,7 +137,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    return new Response(JSON.stringify({ ok: true, alertPhone, results }), {
+    return new Response(JSON.stringify({ ok: true, results }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (err: any) {

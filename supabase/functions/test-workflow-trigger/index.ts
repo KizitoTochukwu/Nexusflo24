@@ -9,6 +9,7 @@ import {
   evaluateFilterGroups,
   type FilterGroup,
 } from "../_shared/triggerMatch.ts";
+import { requireTrustedOrMember } from "../_shared/trusted-caller.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -31,17 +32,31 @@ Deno.serve(async (req) => {
       filter_groups = [],
     } = body;
 
-    // Resolve workspace_id from whichever record was passed
-    let ws: string | null = bodyWorkspaceId ?? null;
+    // The workspace always comes from the saved record when one is named, so a
+    // caller cannot point a record at someone else's workspace.
+    let ws: string | null = null;
     const kind = record_kind || (automation_id ? "automation" : workflow_id ? "workflow" : null);
-    if (!ws && workflow_id) {
+    if (workflow_id) {
       const { data: wf } = await supabase.from("workflows").select("workspace_id").eq("id", workflow_id).maybeSingle();
       ws = wf?.workspace_id ?? null;
-    }
-    if (!ws && automation_id) {
+    } else if (automation_id) {
       const { data: a } = await supabase.from("automations").select("workspace_id").eq("id", automation_id).maybeSingle();
       ws = a?.workspace_id ?? null;
+    } else if (typeof bodyWorkspaceId === "string") {
+      ws = bodyWorkspaceId;
     }
+    if (!ws) {
+      return new Response(JSON.stringify({ ok: false, error: "Workspace not found" }), {
+        status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (bodyWorkspaceId && bodyWorkspaceId !== ws) {
+      return new Response(JSON.stringify({ ok: false, error: "Forbidden" }), {
+        status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const access = await requireTrustedOrMember(req, supabase, ws, corsHeaders);
+    if (access.refused) return access.refused;
 
     // Pull a recent sample from the workspace for the source
     let sample: Record<string, any> | null = null;

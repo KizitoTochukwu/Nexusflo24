@@ -1,6 +1,8 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { buildLeadVars, interpolateText } from "../_shared/interpolate-vars.ts";
 import { requireInternalOrWorkspaceMember } from "../_shared/caller-auth.ts";
+import { requireInternalCaller } from "../_shared/internal-auth.ts";
+import { getCaller, isPlatformAdmin, isWorkspaceAdmin } from "../_shared/trusted-caller.ts";
 import { enforceWaPacing } from "../_shared/wa-rate-limit.ts";
 import { parseBlocksFromMessage, interpolateBlocks, blocksToHtml, blocksToText } from "../_shared/email-blocks.ts";
 
@@ -53,6 +55,25 @@ Deno.serve(async (req) => {
         status: authz.status,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
+    }
+
+    // Launching a send by hand is for workspace owners and admins only.
+    // Scheduled and triggered runs arrive from backend functions.
+    if (requireInternalCaller(req) !== null) {
+      const caller = await getCaller(req, supabase);
+      const allowed = !!caller &&
+        (await isWorkspaceAdmin(supabase, caller.id, workspaceId) || await isPlatformAdmin(supabase, caller.id));
+      if (!allowed) {
+        return new Response(JSON.stringify({ error: "Only workspace owners and admins can send campaigns." }), {
+          status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      if (lead_ids !== undefined && (!Array.isArray(lead_ids) || lead_ids.length > 500 ||
+          lead_ids.some((id: unknown) => typeof id !== "string"))) {
+        return new Response(JSON.stringify({ error: "lead_ids must be a list of up to 500 lead ids" }), {
+          status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
     }
 
     // Credits are charged per send by email-send / sms-send / whatsapp-send.

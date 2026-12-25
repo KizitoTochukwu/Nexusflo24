@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { getCaller, isWorkspaceMember } from "../_shared/trusted-caller.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -87,7 +88,15 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
-    const workspace = await resolveWorkspace(adminClient, workspaceId);
+    // A workspace named in the request is only honoured for a signed-in member
+    // of it. Everyone else is a website visitor and talks to the platform's own
+    // workspace, so a visitor cannot drop records into someone else's account.
+    let memberWorkspaceId: string | null = null;
+    if (typeof workspaceId === "string" && workspaceId) {
+      const caller = await getCaller(req, adminClient);
+      if (caller && await isWorkspaceMember(adminClient, caller.id, workspaceId)) memberWorkspaceId = workspaceId;
+    }
+    const workspace = await resolveWorkspace(adminClient, memberWorkspaceId);
 
     // Load Sales Closer custom instructions for consistent brand voice
     let customInstructions = "";
@@ -103,19 +112,23 @@ serve(async (req) => {
     }
 
     // If frontend sends captured lead data, store it
-    if (capturedLead?.email) {
+    const leadEmail = typeof capturedLead?.email === "string" ? capturedLead.email.trim().toLowerCase() : "";
+    if (leadEmail && leadEmail.length <= 255 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(leadEmail)) {
       try {
-        if (workspace) {
+        const { data: already } = workspace
+          ? await adminClient.from("leads").select("id").eq("workspace_id", workspace.id).ilike("email", leadEmail).limit(1)
+          : { data: null };
+        if (workspace && !(already && already.length > 0)) {
           await adminClient.from("leads").insert({
             workspace_id: workspace.id,
             user_id: workspace.owner_user_id,
-            full_name: capturedLead.name || null,
-            email: capturedLead.email,
+            full_name: typeof capturedLead.name === "string" ? capturedLead.name.slice(0, 100) : null,
+            email: leadEmail,
             source: "AI Chatbot",
             status: "New",
-            notes: `Captured via Nexus AI chatbot conversation. Intent: ${capturedLead.intent || "General inquiry"}`,
+            notes: `Captured via Nexus AI chatbot conversation. Intent: ${String(capturedLead.intent || "General inquiry").slice(0, 200)}`,
           });
-          console.log("Chatbot lead captured:", capturedLead.email, "workspace:", workspace.id);
+          console.log("Chatbot lead captured for workspace:", workspace.id);
         }
       } catch (err) {
         console.warn("Failed to capture chatbot lead:", err);

@@ -1,6 +1,6 @@
 // Issues short-lived signed download links for digital products the caller has paid for.
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { adminClient, callerUserId, corsHeaders, json } from "../_shared/shop.ts";
+import { adminClient, corsHeaders, json, ownsShopOrder } from "../_shared/shop.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -10,23 +10,22 @@ serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const orderId = String(body.orderId || "");
     const fileId = String(body.fileId || "");
-    const email = String(body.email || "").trim().toLowerCase();
+    const accessKey = String(body.accessKey || "");
     if (!orderId || !fileId) return json({ error: "orderId and fileId are required." }, 400);
 
     const { data: order } = await admin
       .from("shop_orders")
-      .select("id, user_id, email, status")
+      .select("id, user_id, email, status, access_token")
       .eq("id", orderId)
       .maybeSingle();
-    if (!order) return json({ error: "Order not found." }, 404);
+    // Ownership first: the signed-in buyer or the holder of the order's
+    // private access key. An email typed into the request is not proof.
+    if (!order || !(await ownsShopOrder(req, admin, order, accessKey))) {
+      return json({ error: "Sign in with the email used for this order, or open the link from your order email." }, 403);
+    }
     if (order.status !== "paid" && order.status !== "partially_refunded") {
       return json({ error: "This order has not been paid yet." }, 403);
     }
-
-    // Ownership: signed-in buyer, or a guest proving the order email.
-    const userId = await callerUserId(req, admin);
-    const owns = (userId && order.user_id === userId) || (!!email && email === order.email.toLowerCase());
-    if (!owns) return json({ error: "You do not have access to this download." }, 403);
 
     const { data: file } = await admin
       .from("shop_product_files")

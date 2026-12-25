@@ -171,19 +171,32 @@ serve(async (req) => {
 
     // ---- Customer record ----
     const userId = await callerUserId(req, admin);
-    const { data: shopCustomer } = await admin
+    // A checkout only creates a customer record. An existing record is reused
+    // as it is: typing someone's email at checkout must never rewrite their
+    // name, phone, marketing choice or linked account.
+    let { data: shopCustomer } = await admin
       .from("shop_customers")
-      .upsert({
-        workspace_id: store.workspace_id,
-        store_id: store.id,
-        email,
-        full_name: customer.full_name ?? null,
-        phone: customer.phone ?? null,
-        user_id: userId,
-        marketing_opt_in: Boolean(customer.marketing_opt_in),
-      }, { onConflict: "store_id,email" })
-      .select("id")
+      .select("id, user_id")
+      .eq("store_id", store.id)
+      .eq("email", email)
       .maybeSingle();
+    if (!shopCustomer) {
+      const { data: created } = await admin
+        .from("shop_customers")
+        .upsert({
+          workspace_id: store.workspace_id,
+          store_id: store.id,
+          email,
+          full_name: customer.full_name ?? null,
+          phone: customer.phone ?? null,
+          user_id: userId,
+          marketing_opt_in: Boolean(customer.marketing_opt_in),
+        }, { onConflict: "store_id,email", ignoreDuplicates: true })
+        .select("id, user_id")
+        .maybeSingle();
+      shopCustomer = created ?? (await admin.from("shop_customers").select("id, user_id")
+        .eq("store_id", store.id).eq("email", email).maybeSingle()).data;
+    }
 
     // ---- Order ----
     const { data: order, error: orderErr } = await admin
@@ -211,7 +224,7 @@ serve(async (req) => {
         stripe_account_id: seller.stripe_account_id,
         notes: customer.notes ?? null,
       })
-      .select("id, order_number")
+      .select("id, order_number, access_token")
       .maybeSingle();
     if (orderErr || !order) throw orderErr ?? new Error("Could not create the order.");
 
@@ -283,7 +296,7 @@ serve(async (req) => {
       mode,
       customer_email: email,
       line_items: lineItems as any,
-      success_url: `${origin}/s/${store.slug}/order/${order.id}?status=success`,
+      success_url: `${origin}/s/${store.slug}/order/${order.id}?status=success&k=${encodeURIComponent(order.access_token ?? "")}`,
       cancel_url: `${origin}/s/${store.slug}/checkout?status=cancelled`,
       client_reference_id: order.id,
       metadata: {

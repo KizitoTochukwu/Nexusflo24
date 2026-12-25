@@ -1,6 +1,7 @@
 // Storefront transactional emails: order confirmation and shipment notifications.
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { adminClient, corsHeaders, esc, formatAmount, json, SITE_URL } from "../_shared/shop.ts";
+import { getCaller, isTrustedCaller } from "../_shared/trusted-caller.ts";
 
 type EventType = "order_paid" | "order_shipped" | "seller_new_order";
 
@@ -48,6 +49,21 @@ serve(async (req) => {
     const { data: order } = await admin.from("shop_orders").select("*").eq("id", orderId).maybeSingle();
     if (!order) return json({ error: "Order not found" }, 404);
 
+    // Payment notices only come from the payment webhook. A signed-in seller
+    // may send the despatch notice for an order in a store they can fulfil.
+    const trusted = await isTrustedCaller(req, admin);
+    if (!trusted) {
+      const caller = await getCaller(req, admin);
+      if (!caller) return json({ error: "Unauthorized" }, 401);
+      const { data: canFulfil } = await admin.rpc("can_fulfil_orders", {
+        _user_id: caller.id, _workspace_id: order.workspace_id,
+      });
+      if (canFulfil !== true || event !== "order_shipped") return json({ error: "Forbidden" }, 403);
+    }
+    if (event === "order_paid" && order.status !== "paid" && order.status !== "partially_refunded") {
+      return json({ error: "This order has not been paid." }, 409);
+    }
+
     const { data: store } = await admin
       .from("shop_stores")
       .select("id, name, slug, business_email")
@@ -65,7 +81,7 @@ serve(async (req) => {
 
     const accent = branding?.accent_color || "#D4AF37";
     const storeName = store?.name || "Store";
-    const orderUrl = `${SITE_URL}/s/${store?.slug}/order/${order.id}`;
+    const orderUrl = `${SITE_URL}/s/${store?.slug}/order/${order.id}?k=${encodeURIComponent(order.access_token ?? "")}`;
     const rows = (items ?? []).map((i) =>
       `<tr><td style="padding:6px 0;color:#3b4256">${esc(i.name)} × ${i.quantity}</td>
        <td style="padding:6px 0;text-align:right;color:#0b1f3a">${formatAmount(i.total_amount, order.currency)}</td></tr>`
@@ -103,6 +119,7 @@ serve(async (req) => {
         .from("shop_fulfilments")
         .select("carrier, tracking_number, tracking_url")
         .eq("id", String(body.fulfilment_id || ""))
+        .eq("order_id", orderId)
         .maybeSingle();
       const tracking = fulfilment?.tracking_number
         ? `<p style="margin:0 0 20px;color:#5b6478">${esc(fulfilment.carrier || "Carrier")} tracking: <strong>${esc(fulfilment.tracking_number)}</strong></p>`
@@ -116,7 +133,8 @@ serve(async (req) => {
         ${tracking}${trackBtn}`);
       const result = await sendEmail(order.email, `Order ${order.order_number} despatched`, html, store?.business_email ?? undefined);
       if (body.fulfilment_id) {
-        await admin.from("shop_fulfilments").update({ notified_at: new Date().toISOString() }).eq("id", body.fulfilment_id);
+        await admin.from("shop_fulfilments").update({ notified_at: new Date().toISOString() })
+          .eq("id", body.fulfilment_id).eq("order_id", orderId);
       }
       return json({ ok: true, result });
     }

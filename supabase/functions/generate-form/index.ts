@@ -1,4 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { getCaller, isTrustedCaller } from "../_shared/trusted-caller.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -48,8 +50,17 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
+    // The form generator uses paid AI, so only signed-in users may call it.
+    const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    if (!(await isTrustedCaller(req, admin)) && !(await getCaller(req, admin))) {
+      return new Response(JSON.stringify({ error: "Please sign in to generate a form." }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const { prompt, multi_step } = await req.json();
-    if (!prompt || typeof prompt !== "string" || prompt.trim().length < 3) {
+    if (!prompt || typeof prompt !== "string" || prompt.trim().length < 3 || prompt.length > 4000) {
       return new Response(JSON.stringify({ error: "Please describe the form you want" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },

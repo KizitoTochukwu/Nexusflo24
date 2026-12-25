@@ -13,6 +13,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { money, orderStatusLabel, useBasket, usePublicOrder, usePublicStore } from "@/hooks/useStorefront";
 
 const emailKey = (orderId: string) => `nf24-shop-order-email:${orderId}`;
+const accessKeyName = (orderId: string) => `nf24-shop-order-key:${orderId}`;
 
 export default function StorefrontOrder() {
   const { storeSlug, orderId } = useParams<{ storeSlug: string; orderId: string }>();
@@ -23,6 +24,15 @@ export default function StorefrontOrder() {
   const [email, setEmail] = useState<string | null>(null);
   const [emailInput, setEmailInput] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
+  // Private key from the order link; it proves a guest may download or manage billing.
+  const [accessKey, setAccessKey] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!orderId) return;
+    const fromUrl = params.get("k");
+    if (fromUrl) localStorage.setItem(accessKeyName(orderId), fromUrl);
+    setAccessKey(fromUrl || localStorage.getItem(accessKeyName(orderId)));
+  }, [orderId, params]);
 
   useEffect(() => {
     if (!orderId) return;
@@ -54,7 +64,7 @@ export default function StorefrontOrder() {
     setBusy(fileId);
     try {
       const { data, error } = await supabase.functions.invoke("shop-download-url", {
-        body: { orderId, fileId, email: email ?? order?.email },
+        body: { orderId, fileId, accessKey: accessKey ?? undefined },
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
@@ -70,7 +80,7 @@ export default function StorefrontOrder() {
     setBusy("subscription");
     try {
       const { data, error } = await supabase.functions.invoke("shop-customer-portal", {
-        body: { orderId, email: email ?? order?.email },
+        body: { orderId, accessKey: accessKey ?? undefined },
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);

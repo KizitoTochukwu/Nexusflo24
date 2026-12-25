@@ -49,7 +49,7 @@ Deno.serve(async (req) => {
 
   // Serve embeddable JS snippet
   if (req.method === "GET" && url.searchParams.get("embed") === "1") {
-    const wid = url.searchParams.get("wid") || "";
+    const wid = (url.searchParams.get("wid") || "").replace(/[^0-9a-fA-F-]/g, "").slice(0, 36);
     const baseUrl = Deno.env.get("SUPABASE_URL")!;
     return new Response(TRACKING_SCRIPT(baseUrl, wid), {
       headers: { ...corsHeaders, "Content-Type": "application/javascript", "Cache-Control": "public, max-age=3600" },
@@ -77,11 +77,18 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
+    const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (typeof workspace_id !== "string" || !UUID.test(workspace_id)) {
+      return new Response(JSON.stringify({ error: "workspace_id required" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     // Resolve lead
-    let leadId = lid || null;
+    let leadId: string | null = typeof lid === "string" && UUID.test(lid) ? lid : null;
     let leadUserId: string | null = null;
 
-    if (!leadId && email) {
+    if (!leadId && typeof email === "string" && email.length <= 255) {
       const { data: lead } = await supabase
         .from("leads")
         .select("id, user_id")
@@ -102,6 +109,8 @@ Deno.serve(async (req) => {
         .eq("workspace_id", workspace_id)
         .maybeSingle();
       if (lead) leadUserId = lead.user_id;
+      // A lead id that is not in this workspace is ignored entirely.
+      else leadId = null;
     }
 
     // If we can't identify a lead, get workspace owner as fallback
@@ -120,14 +129,42 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Website visitors are not signed in, so a repeated event for the same
+    // lead is counted once per window. That keeps scores and automations from
+    // being inflated by replaying the tracking call.
+    if (leadId) {
+      const windowMs = event_type === "website_visit" || event_type === "pricing_page_visit" || event_type === "checkout_visit"
+        ? 60_000
+        : 60 * 60_000;
+      const { data: recentSame } = await supabase.from("lead_activities").select("id")
+        .eq("lead_id", leadId).eq("workspace_id", workspace_id).eq("type", event_type)
+        .gte("created_at", new Date(Date.now() - windowMs).toISOString()).limit(1);
+      const { count: lastHour } = await supabase.from("lead_activities").select("id", { count: "exact", head: true })
+        .eq("lead_id", leadId).eq("workspace_id", workspace_id)
+        .gte("created_at", new Date(Date.now() - 60 * 60_000).toISOString());
+      if ((recentSame && recentSame.length > 0) || (lastHour ?? 0) >= 60) {
+        return new Response(JSON.stringify({ ok: true, leadId: null, throttled: true }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    }
+
     // Only log activity if we have a lead
     if (leadId) {
+      const safeMeta: Record<string, string> = {};
+      if (meta && typeof meta === "object") {
+        for (const [key, value] of Object.entries(meta as Record<string, unknown>).slice(0, 12)) {
+          if (key.length > 40) continue;
+          if (typeof value === "string") safeMeta[key] = value.slice(0, 500);
+          else if (typeof value === "number" || typeof value === "boolean") safeMeta[key] = String(value);
+        }
+      }
       await supabase.from("lead_activities").insert({
         lead_id: leadId,
         workspace_id,
         user_id: leadUserId,
         type: event_type,
-        meta: meta || {},
+        meta: safeMeta,
       });
 
       // Check for matching automations
@@ -169,7 +206,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    return new Response(JSON.stringify({ ok: true, leadId }), {
+    return new Response(JSON.stringify({ ok: true, tracked: !!leadId }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (err: any) {

@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { trackingSig } from "../_shared/tracking-sig.ts";
 import { formatEmailBody, wrapEmailTemplate } from "../_shared/email-layout.ts";
 import { deductCredit, addCredits } from "../_shared/credit-guard.ts";
 import { resolveChannelCredentials } from "../_shared/channel-credentials.ts";
@@ -202,6 +203,8 @@ Deno.serve(async (req) => {
     });
 
     if (leadId && workspaceId && !isPreview) {
+      // Signed so only links we generated can record activity or start follow-ups.
+      const trackSig = await trackingSig(String(leadId), String(workspaceId), campaignId ? String(campaignId) : null);
       // Rewrite <a href="..."> links to go through track-click
       trackedHtml = trackedHtml.replace(
         /<a\s+([^>]*?)href=["']([^"']+)["']([^>]*?)>/gi,
@@ -210,13 +213,13 @@ Deno.serve(async (req) => {
           if (href.startsWith("mailto:") || href.startsWith("tel:") || href.includes("track-click") || href.includes("track-open") || href.includes("unsubscribe")) {
             return `<a ${before}href="${href}"${after}>`;
           }
-          const trackUrl = `${baseUrl}/functions/v1/track-click?lid=${leadId}&wid=${workspaceId}&url=${encodeURIComponent(href)}${campaignId ? `&cid=${campaignId}` : ""}`;
+          const trackUrl = `${baseUrl}/functions/v1/track-click?lid=${leadId}&wid=${workspaceId}&url=${encodeURIComponent(href)}${campaignId ? `&cid=${campaignId}` : ""}&sig=${trackSig}`;
           return `<a ${before}href="${trackUrl}"${after}>`;
         }
       );
 
       // Append tracking pixel before </body> or at end
-      const pixelUrl = `${baseUrl}/functions/v1/track-open?lid=${leadId}&wid=${workspaceId}${campaignId ? `&cid=${campaignId}` : ""}`;
+      const pixelUrl = `${baseUrl}/functions/v1/track-open?lid=${leadId}&wid=${workspaceId}${campaignId ? `&cid=${campaignId}` : ""}&sig=${trackSig}`;
       const pixel = `<img src="${pixelUrl}" width="1" height="1" alt="" style="display:none;" />`;
 
       if (trackedHtml.includes("</body>")) {

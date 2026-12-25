@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { serveScheduledJob } from "../_shared/scheduler-gate.ts";
 import { htmlToPlainText } from "../_shared/htmlToPlainText.ts";
 import { buildLeadVars, interpolateText } from "../_shared/interpolate-vars.ts";
 
@@ -7,13 +8,14 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-Deno.serve(async (req) => {
+async function runJob(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, serviceRoleKey);
+
 
     // Fetch due pending jobs (limit 50 to avoid timeout)
     const { data: jobs, error: fetchErr } = await supabase
@@ -258,4 +260,6 @@ Deno.serve(async (req) => {
       status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
-});
+}
+
+serveScheduledJob("process-scheduled-jobs", 45, corsHeaders, runJob);

@@ -2,6 +2,7 @@
 // Sends order confirmations, onboarding reminders, progress updates, go-live and
 // approval-request emails to the customer, plus a new-order alert to the team.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { getCaller, isPlatformAdmin, isTrustedCaller } from "../_shared/trusted-caller.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -93,6 +94,22 @@ Deno.serve(async (req) => {
   );
 
   try {
+    // Customer emails are only sent for the payment webhook or platform staff.
+    if (!(await isTrustedCaller(req, supabase))) {
+      const caller = await getCaller(req, supabase);
+      if (!caller) {
+        return new Response(JSON.stringify({ error: "Unauthorized" }), {
+          status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      const { data: isStaff } = await supabase.rpc("is_platform_staff", { _user_id: caller.id });
+      if (!(await isPlatformAdmin(supabase, caller.id)) && isStaff !== true) {
+        return new Response(JSON.stringify({ error: "Forbidden" }), {
+          status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    }
+
     const body = (await req.json()) as Body;
     const results: unknown[] = [];
 

@@ -7,6 +7,7 @@
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireInternalOrWorkspaceMember } from "../_shared/caller-auth.ts";
+import { fetchPublicText } from "../_shared/safe-fetch.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -123,13 +124,13 @@ Deno.serve(async (req) => {
       const url = String(source.url ?? "").trim();
       if (!/^https?:\/\//i.test(url)) return await fail("Add a full web address that starts with http:// or https://");
       try {
-        const res = await fetch(url, {
+        // Public web pages only: private and internal addresses are refused,
+        // and every redirect is checked the same way.
+        const res = await fetchPublicText(url, {
           headers: { "User-Agent": "NexusFlo24-Voice/1.0 (+https://nexusflo24.com)" },
-          redirect: "follow",
         });
-        if (!res.ok) return await fail(`That page could not be read (it replied ${res.status}).`);
-        const raw = await res.text();
-        text = htmlToText(raw);
+        if (!res.ok) return await fail("That page could not be read. Check the address and try again.");
+        text = htmlToText(res.text);
       } catch (_e) {
         return await fail("That page could not be reached. Check the address and try again.");
       }
@@ -137,6 +138,10 @@ Deno.serve(async (req) => {
     } else if (source.source_type === "document") {
       const path = String(source.storage_path ?? "");
       if (!path) return await fail("The uploaded file is missing. Upload it again.");
+      // Files are stored under the workspace's own folder; anything else is refused.
+      if (!path.startsWith(`${source.workspace_id}/`) || path.includes("..")) {
+        return await fail("The uploaded file could not be opened. Upload it again.");
+      }
       if (!READABLE_DOCS.test(path)) {
         return await fail(
           "This file type cannot be read yet. Upload a plain text, Markdown or CSV file, or paste the wording in directly.",

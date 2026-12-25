@@ -11,6 +11,25 @@ const DETAIL_TABLE: Record<string, string> = {
   email: "email_senders",
 };
 
+// Only these descriptive fields may be set from the app. Verification
+// results, provider identifiers and fees are set by the platform.
+const DETAIL_FIELDS: Record<string, string[]> = {
+  whatsapp: ["business_name", "phone_number", "website", "category", "address"],
+  sms: ["sender_type", "display_name", "phone_number", "country"],
+  email: ["from_name", "from_email", "reply_to", "domain"],
+};
+
+function pickDetail(channel: string, detail: unknown): Record<string, string | null> {
+  const out: Record<string, string | null> = {};
+  if (!detail || typeof detail !== "object") return out;
+  for (const key of DETAIL_FIELDS[channel] ?? []) {
+    const value = (detail as Record<string, unknown>)[key];
+    if (value === undefined) continue;
+    out[key] = value === null ? null : String(value).slice(0, 300);
+  }
+  return out;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
@@ -37,10 +56,20 @@ Deno.serve(async (req) => {
     if (!workspace_id || !channel || !label) return json({ error: "missing fields" }, 400);
     if (!["whatsapp", "sms", "email"].includes(channel)) return json({ error: "invalid channel" }, 400);
 
-    // Authorize: workspace member OR platform admin
-    const { data: isMember } = await admin.rpc("is_workspace_member", { _user_id: userId, _workspace_id: workspace_id });
+    // Authorize: workspace admin (owner/admin) OR platform admin — the same
+    // people the database rules allow to create and change sender profiles.
+    const { data: isWsAdmin } = await admin.rpc("is_workspace_admin", { _user_id: userId, _workspace_id: workspace_id });
     const { data: isAdmin } = await admin.rpc("has_role", { _user_id: userId, _role: "admin" });
-    if (!isMember && !isAdmin) return json({ error: "forbidden" }, 403);
+    if (isWsAdmin !== true && isAdmin !== true) return json({ error: "forbidden" }, 403);
+
+    // An existing profile can only be edited inside its own workspace and channel.
+    if (id) {
+      const { data: existing } = await admin.from("sender_profiles")
+        .select("id, workspace_id, channel").eq("id", id).maybeSingle();
+      if (!existing || existing.workspace_id !== workspace_id || existing.channel !== channel) {
+        return json({ error: "sender profile not found" }, 404);
+      }
+    }
 
     // Plan gating: Starter → only shared SMS, no dedicated WA/email senders
     if (!isAdmin) {
@@ -63,16 +92,16 @@ Deno.serve(async (req) => {
     const profilePayload: any = {
       workspace_id,
       channel,
-      label,
-      display_name: display_name || label,
-      address: address || null,
+      label: String(label).slice(0, 120),
+      display_name: String(display_name || label).slice(0, 120),
+      address: address ? String(address).slice(0, 300) : null,
       is_default: !!is_default,
       status: "pending",
     };
 
     let profileId = id;
     if (id) {
-      const { error } = await admin.from("sender_profiles").update(profilePayload).eq("id", id);
+      const { error } = await admin.from("sender_profiles").update(profilePayload).eq("id", id).eq("workspace_id", workspace_id);
       if (error) throw error;
     } else {
       const { data, error } = await admin.from("sender_profiles").insert(profilePayload).select("id").single();
@@ -89,10 +118,11 @@ Deno.serve(async (req) => {
         .neq("id", profileId);
     }
 
-    if (detail && DETAIL_TABLE[channel]) {
+    const safeDetail = pickDetail(channel, detail);
+    if (Object.keys(safeDetail).length > 0 && DETAIL_TABLE[channel]) {
       const { error } = await admin
         .from(DETAIL_TABLE[channel])
-        .upsert({ ...detail, sender_profile_id: profileId }, { onConflict: "sender_profile_id" });
+        .upsert({ ...safeDetail, sender_profile_id: profileId }, { onConflict: "sender_profile_id" });
       if (error) throw error;
     }
 

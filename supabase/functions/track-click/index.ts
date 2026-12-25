@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { verifyTrackingSig } from "../_shared/tracking-sig.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -47,7 +48,20 @@ Deno.serve(async (req) => {
         .eq("workspace_id", wid)
         .maybeSingle();
 
-      if (lead) {
+      // Only links this platform signed may record activity or start
+      // follow-ups. Older unsigned links can still mark a message we really
+      // sent to that lead, and nothing more.
+      const signed = await verifyTrackingSig(url.searchParams.get("sig"), lid, wid, cid);
+      if (lead && !signed && cid) {
+        await supabase
+          .from("campaign_messages")
+          .update({ clicked: true })
+          .eq("campaign_id", cid)
+          .eq("lead_id", lid)
+          .eq("workspace_id", wid);
+      }
+
+      if (lead && signed) {
         // Log link_click activity
         await supabase.from("lead_activities").insert({
           lead_id: lid,

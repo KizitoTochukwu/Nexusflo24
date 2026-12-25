@@ -98,6 +98,9 @@ import { Route as RescheduleTokenIndexRouteImport } from './routes/reschedule/$t
 import { Route as SStoreSlugIndexRouteImport } from './routes/s/$storeSlug/index'
 import { Route as ToolsRoiSavingsCalculatorIndexRouteImport } from './routes/tools/roi-savings-calculator/index'
 import { Route as DotlovableOauthConsentIndexRouteImport } from './routes/[.]lovable/oauth/consent/index'
+import { Route as ApiPublicJobsAutomationsRecoverRouteImport } from './routes/api/public/jobs/automations-recover'
+import { Route as ApiPublicJobsColdLeadReactivationRouteImport } from './routes/api/public/jobs/cold-lead-reactivation'
+import { Route as ApiPublicJobsProcessScheduledJobsRouteImport } from './routes/api/public/jobs/process-scheduled-jobs'
 import { Route as ApiPublicMobileAccountRouteImport } from './routes/api/public/mobile/account'
 import { Route as ApiPublicMobileContactsRouteImport } from './routes/api/public/mobile/contacts'
 import { Route as ApiPublicMobileDealsRouteImport } from './routes/api/public/mobile/deals'
@@ -685,6 +688,24 @@ const DotlovableOauthConsentIndexRoute =
   DotlovableOauthConsentIndexRouteImport.update({
     id: '/.lovable/oauth/consent/',
     path: '/.lovable/oauth/consent/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicJobsAutomationsRecoverRoute =
+  ApiPublicJobsAutomationsRecoverRouteImport.update({
+    id: '/api/public/jobs/automations-recover',
+    path: '/api/public/jobs/automations-recover',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicJobsColdLeadReactivationRoute =
+  ApiPublicJobsColdLeadReactivationRouteImport.update({
+    id: '/api/public/jobs/cold-lead-reactivation',
+    path: '/api/public/jobs/cold-lead-reactivation',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicJobsProcessScheduledJobsRoute =
+  ApiPublicJobsProcessScheduledJobsRouteImport.update({
+    id: '/api/public/jobs/process-scheduled-jobs',
+    path: '/api/public/jobs/process-scheduled-jobs',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicMobileAccountRoute = ApiPublicMobileAccountRouteImport.update({
@@ -1448,6 +1469,9 @@ export interface FileRoutesByFullPath {
   '/reschedule/$token/': typeof RescheduleTokenIndexRoute
   '/s/$storeSlug/': typeof SStoreSlugIndexRoute
   '/tools/roi-savings-calculator/': typeof ToolsRoiSavingsCalculatorIndexRoute
+  '/api/public/jobs/automations-recover': typeof ApiPublicJobsAutomationsRecoverRoute
+  '/api/public/jobs/cold-lead-reactivation': typeof ApiPublicJobsColdLeadReactivationRoute
+  '/api/public/jobs/process-scheduled-jobs': typeof ApiPublicJobsProcessScheduledJobsRoute
   '/api/public/mobile/account': typeof ApiPublicMobileAccountRoute
   '/api/public/mobile/contacts': typeof ApiPublicMobileContactsRouteWithChildren
   '/api/public/mobile/deals': typeof ApiPublicMobileDealsRouteWithChildren
@@ -1643,6 +1667,9 @@ export interface FileRoutesByTo {
   '/reschedule/$token': typeof RescheduleTokenIndexRoute
   '/s/$storeSlug': typeof SStoreSlugIndexRoute
   '/tools/roi-savings-calculator': typeof ToolsRoiSavingsCalculatorIndexRoute
+  '/api/public/jobs/automations-recover': typeof ApiPublicJobsAutomationsRecoverRoute
+  '/api/public/jobs/cold-lead-reactivation': typeof ApiPublicJobsColdLeadReactivationRoute
+  '/api/public/jobs/process-scheduled-jobs': typeof ApiPublicJobsProcessScheduledJobsRoute
   '/api/public/mobile/account': typeof ApiPublicMobileAccountRoute
   '/api/public/mobile/contacts': typeof ApiPublicMobileContactsRouteWithChildren
   '/api/public/mobile/deals': typeof ApiPublicMobileDealsRouteWithChildren
@@ -1848,6 +1875,9 @@ export interface FileRoutesById {
   '/reschedule/$token/': typeof RescheduleTokenIndexRoute
   '/s/$storeSlug/': typeof SStoreSlugIndexRoute
   '/tools/roi-savings-calculator/': typeof ToolsRoiSavingsCalculatorIndexRoute
+  '/api/public/jobs/automations-recover': typeof ApiPublicJobsAutomationsRecoverRoute
+  '/api/public/jobs/cold-lead-reactivation': typeof ApiPublicJobsColdLeadReactivationRoute
+  '/api/public/jobs/process-scheduled-jobs': typeof ApiPublicJobsProcessScheduledJobsRoute
   '/api/public/mobile/account': typeof ApiPublicMobileAccountRoute
   '/api/public/mobile/contacts': typeof ApiPublicMobileContactsRouteWithChildren
   '/api/public/mobile/deals': typeof ApiPublicMobileDealsRouteWithChildren
@@ -2052,6 +2082,9 @@ export interface FileRouteTypes {
     | '/reschedule/$token/'
     | '/s/$storeSlug/'
     | '/tools/roi-savings-calculator/'
+    | '/api/public/jobs/automations-recover'
+    | '/api/public/jobs/cold-lead-reactivation'
+    | '/api/public/jobs/process-scheduled-jobs'
     | '/api/public/mobile/account'
     | '/api/public/mobile/contacts'
     | '/api/public/mobile/deals'
@@ -2247,6 +2280,9 @@ export interface FileRouteTypes {
     | '/reschedule/$token'
     | '/s/$storeSlug'
     | '/tools/roi-savings-calculator'
+    | '/api/public/jobs/automations-recover'
+    | '/api/public/jobs/cold-lead-reactivation'
+    | '/api/public/jobs/process-scheduled-jobs'
     | '/api/public/mobile/account'
     | '/api/public/mobile/contacts'
     | '/api/public/mobile/deals'
@@ -2451,6 +2487,9 @@ export interface FileRouteTypes {
     | '/reschedule/$token/'
     | '/s/$storeSlug/'
     | '/tools/roi-savings-calculator/'
+    | '/api/public/jobs/automations-recover'
+    | '/api/public/jobs/cold-lead-reactivation'
+    | '/api/public/jobs/process-scheduled-jobs'
     | '/api/public/mobile/account'
     | '/api/public/mobile/contacts'
     | '/api/public/mobile/deals'
@@ -2627,6 +2666,9 @@ export interface RootRouteChildren {
   RescheduleTokenIndexRoute: typeof RescheduleTokenIndexRoute
   SStoreSlugIndexRoute: typeof SStoreSlugIndexRoute
   ToolsRoiSavingsCalculatorIndexRoute: typeof ToolsRoiSavingsCalculatorIndexRoute
+  ApiPublicJobsAutomationsRecoverRoute: typeof ApiPublicJobsAutomationsRecoverRoute
+  ApiPublicJobsColdLeadReactivationRoute: typeof ApiPublicJobsColdLeadReactivationRoute
+  ApiPublicJobsProcessScheduledJobsRoute: typeof ApiPublicJobsProcessScheduledJobsRoute
   ApiPublicMobileAccountRoute: typeof ApiPublicMobileAccountRoute
   ApiPublicMobileContactsRoute: typeof ApiPublicMobileContactsRouteWithChildren
   ApiPublicMobileDealsRoute: typeof ApiPublicMobileDealsRouteWithChildren
@@ -3271,6 +3313,27 @@ declare module '@tanstack/react-router' {
       path: '/.lovable/oauth/consent'
       fullPath: '/.lovable/oauth/consent/'
       preLoaderRoute: typeof DotlovableOauthConsentIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/jobs/automations-recover': {
+      id: '/api/public/jobs/automations-recover'
+      path: '/api/public/jobs/automations-recover'
+      fullPath: '/api/public/jobs/automations-recover'
+      preLoaderRoute: typeof ApiPublicJobsAutomationsRecoverRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/jobs/cold-lead-reactivation': {
+      id: '/api/public/jobs/cold-lead-reactivation'
+      path: '/api/public/jobs/cold-lead-reactivation'
+      fullPath: '/api/public/jobs/cold-lead-reactivation'
+      preLoaderRoute: typeof ApiPublicJobsColdLeadReactivationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/jobs/process-scheduled-jobs': {
+      id: '/api/public/jobs/process-scheduled-jobs'
+      path: '/api/public/jobs/process-scheduled-jobs'
+      fullPath: '/api/public/jobs/process-scheduled-jobs'
+      preLoaderRoute: typeof ApiPublicJobsProcessScheduledJobsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/mobile/account': {
@@ -4596,6 +4659,11 @@ const rootRouteChildren: RootRouteChildren = {
   RescheduleTokenIndexRoute: RescheduleTokenIndexRoute,
   SStoreSlugIndexRoute: SStoreSlugIndexRoute,
   ToolsRoiSavingsCalculatorIndexRoute: ToolsRoiSavingsCalculatorIndexRoute,
+  ApiPublicJobsAutomationsRecoverRoute: ApiPublicJobsAutomationsRecoverRoute,
+  ApiPublicJobsColdLeadReactivationRoute:
+    ApiPublicJobsColdLeadReactivationRoute,
+  ApiPublicJobsProcessScheduledJobsRoute:
+    ApiPublicJobsProcessScheduledJobsRoute,
   ApiPublicMobileAccountRoute: ApiPublicMobileAccountRoute,
   ApiPublicMobileContactsRoute: ApiPublicMobileContactsRouteWithChildren,
   ApiPublicMobileDealsRoute: ApiPublicMobileDealsRouteWithChildren,

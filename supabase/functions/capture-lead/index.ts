@@ -1,4 +1,5 @@
 import { recordAdAttribution } from "../_shared/adAttribution.ts";
+import { isTrustedCaller, isWorkspaceMember } from "../_shared/trusted-caller.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { sanitizeString, isValidEmail, sanitizeTags, safeErrorResponse } from "../_shared/validation.ts";
 import { normalizePhoneE164 } from "../_shared/phone.ts";
@@ -149,11 +150,13 @@ Deno.serve(async (req) => {
     const funnelName = sanitizeString(body.funnel_name || meta.funnel_name, 200);
 
     let ownerId: string | null = null;
+    // Set only when the request carries a real signed-in session.
+    let signedInCallerId: string | null = null;
     const authHeader = req.headers.get("Authorization");
     if (authHeader) {
       const token = authHeader.replace("Bearer ", "");
       const { data: { user } } = await supabase.auth.getUser(token);
-      if (user) ownerId = user.id;
+      if (user) { ownerId = user.id; signedInCallerId = user.id; }
     }
 
     // Prefer the workspace explicitly provided by the public form/funnel.
@@ -211,14 +214,45 @@ Deno.serve(async (req) => {
     }
     const normalizedEmail = email.toLowerCase();
 
+    // A signed-in member of this workspace (or a backend function) may edit an
+    // existing lead. A public form visitor may only add what is missing: they
+    // can never overwrite details someone else's lead already has.
+    const trustedEditor = (await isTrustedCaller(req, supabase)) ||
+      (!!signedInCallerId && await isWorkspaceMember(supabase, signedInCallerId, workspaceId));
+    const LEAD_MATCH_COLUMNS = "id, tags, user_id, full_name, phone, email, notes, campaign_name, funnel_name";
+    const publicLeadPatch = (current: any) => {
+      const blank = (v: unknown) => v === null || v === undefined || String(v).trim() === "";
+      const samePhone = !!phone && current?.phone === phone;
+      const stamp = new Date().toISOString().slice(0, 10);
+      return {
+        ...(full_name && blank(current?.full_name) ? { full_name } : {}),
+        ...(phone && blank(current?.phone) ? { phone } : {}),
+        ...(blank(current?.email) ? { email: normalizedEmail } : {}),
+        ...(notes
+          ? { notes: blank(current?.notes) ? notes : `${String(current.notes)}\n\n[${stamp}] ${notes}`.slice(-5000) }
+          : {}),
+        ...(campaignName && blank(current?.campaign_name) ? { campaign_name: campaignName } : {}),
+        ...(funnelName && blank(current?.funnel_name) ? { funnel_name: funnelName } : {}),
+        // Consent is only recorded for the number already on the lead, or one being added.
+        ...(smsConsent && (samePhone || blank(current?.phone))
+          ? {
+              sms_consent: true,
+              sms_consent_text: smsConsentText,
+              sms_consent_timestamp: smsConsentTimestamp,
+              sms_consent_source: smsConsentSource,
+            }
+          : {}),
+      };
+    };
+
     // Deduplicate by email first, then by phone if no email match.
     // Phone lookup is workspace-wide (not user-scoped) to avoid colliding
     // with the (user_id, phone) unique constraint on a lead owned by another rep.
-    let existing: { id: string; tags: string[] | null; user_id?: string } | null = null;
+    let existing: any = null;
 
     const { data: emailMatch } = await supabase
       .from("leads")
-      .select("id, tags, user_id")
+      .select(LEAD_MATCH_COLUMNS)
       .eq("workspace_id", workspaceId)
       .ilike("email", normalizedEmail)
       .maybeSingle();
@@ -229,7 +263,7 @@ Deno.serve(async (req) => {
     if (!existing && phone) {
       const { data: phoneMatch } = await supabase
         .from("leads")
-        .select("id, tags, user_id")
+        .select(LEAD_MATCH_COLUMNS)
         .eq("workspace_id", workspaceId)
         .eq("phone", phone)
         .maybeSingle();
@@ -267,7 +301,7 @@ Deno.serve(async (req) => {
       const mergedTags = Array.from(new Set([...(existing.tags || []), ...newTags]));
       const { error } = await supabase
         .from("leads")
-        .update({
+        .update(trustedEditor ? {
           updated_at: now,
           last_activity_at: now,
           tags: mergedTags,
@@ -287,8 +321,14 @@ Deno.serve(async (req) => {
                 sms_consent_source: smsConsentSource,
               }
             : {}),
+        } : {
+          updated_at: now,
+          last_activity_at: now,
+          tags: mergedTags,
+          ...publicLeadPatch(existing),
         })
-        .eq("id", existing.id);
+        .eq("id", existing.id)
+        .eq("workspace_id", workspaceId);
       if (error) throw error;
       leadId = existing.id;
     } else {
@@ -323,7 +363,7 @@ Deno.serve(async (req) => {
         if ((error as any).code === "23505" && phone) {
           const { data: collidedLead } = await supabase
             .from("leads")
-            .select("id, tags")
+            .select(LEAD_MATCH_COLUMNS)
             .eq("workspace_id", workspaceId)
             .eq("phone", phone)
             .maybeSingle();
@@ -331,7 +371,7 @@ Deno.serve(async (req) => {
           const mergedTags = Array.from(new Set([...(collidedLead.tags || []), ...newTags]));
           await supabase
             .from("leads")
-            .update({
+            .update(trustedEditor ? {
               updated_at: now,
               last_activity_at: now,
               tags: mergedTags,
@@ -340,8 +380,14 @@ Deno.serve(async (req) => {
               ...(campaignName ? { campaign_name: campaignName } : {}),
               ...(funnelName ? { funnel_name: funnelName } : {}),
               ...(normalizedEmail ? { email: normalizedEmail } : {}),
+            } : {
+              updated_at: now,
+              last_activity_at: now,
+              tags: mergedTags,
+              ...publicLeadPatch(collidedLead),
             })
-            .eq("id", collidedLead.id);
+            .eq("id", collidedLead.id)
+            .eq("workspace_id", workspaceId);
           leadId = collidedLead.id;
         } else {
           throw error;

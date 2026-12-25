@@ -4,6 +4,7 @@
 // 2) Enrolment: leads with no reply for 14 days are enrolled into every active
 //    automation whose trigger_type is "cold_lead_14d".
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { serveScheduledJob } from "../_shared/scheduler-gate.ts";
 import { paginatedRows } from "../_shared/paginatedRows.ts";
 
 const corsHeaders = {
@@ -15,11 +16,12 @@ const DAY = 86_400_000;
 const EXCLUDE_TAGS = ["customer", "unsubscribed", "do-not-contact", "dormant", "reactivated"];
 const EXCLUDE_STATUS = ["customer", "won", "dormant", "unsubscribed"];
 
-Deno.serve(async (req) => {
+async function runJob(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   const url = Deno.env.get("SUPABASE_URL")!;
   const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const db = createClient(url, key);
+
   const summary = { exited: 0, replied: 0, enrolled: 0, errors: [] as string[] };
 
   const { data: autos } = await db.from("automations")
@@ -181,7 +183,9 @@ Deno.serve(async (req) => {
   return new Response(JSON.stringify({ ok: true, ...summary }), {
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
-});
+}
+
+serveScheduledJob("cold-lead-reactivation", 3000, corsHeaders, runJob);
 
 async function isSuppressed(db: any, email: string) {
   const { data } = await db.from("suppressed_emails").select("email")

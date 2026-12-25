@@ -4,6 +4,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { configurationExtras, DEFAULT_CONFIG_SCHEMA } from "../_shared/storePricing.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -49,10 +50,54 @@ serve(async (req) => {
 
   try {
     const body = (await req.json()) as Body;
-    const items = (body.items ?? []).filter(
-      (i) => i && typeof i.slug === "string" && typeof i.unitPricePence === "number" && i.unitPricePence > 0,
-    );
-    if (!items.length) throw new Error("Your cart is empty.");
+    const requested = (body.items ?? []).filter((i) => i && typeof i.slug === "string").slice(0, 30);
+    if (!requested.length) throw new Error("Your cart is empty.");
+
+    // Prices always come from the published catalogue. Any amount the browser
+    // sends is ignored, so a customer can never set their own price.
+    const productSlugs = requested.filter((i) => i.kind !== "bundle").map((i) => i.slug);
+    const bundleSlugs = requested.filter((i) => i.kind === "bundle").map((i) => i.slug);
+    const [{ data: products }, { data: bundles }] = await Promise.all([
+      productSlugs.length
+        ? supabase.from("store_products").select("slug, name, base_price_pence, config_schema")
+            .in("slug", productSlugs).eq("is_published", true)
+        : Promise.resolve({ data: [] as any[] }),
+      bundleSlugs.length
+        ? supabase.from("store_bundles").select("slug, name, price_pence")
+            .in("slug", bundleSlugs).eq("is_published", true)
+        : Promise.resolve({ data: [] as any[] }),
+    ]);
+    const productBySlug = new Map((products ?? []).map((r: any) => [r.slug, r]));
+    const bundleBySlug = new Map((bundles ?? []).map((r: any) => [r.slug, r]));
+
+    const items: Item[] = requested.map((i) => {
+      if (i.kind === "bundle") {
+        const bundle = bundleBySlug.get(i.slug);
+        if (!bundle) throw new Error("An item in your cart is no longer available. Please refresh your cart.");
+        return { ...i, name: bundle.name, unitPricePence: Number(bundle.price_pence) };
+      }
+      const product = productBySlug.get(i.slug);
+      if (!product) throw new Error("An item in your cart is no longer available. Please refresh your cart.");
+      const schema = Array.isArray(product.config_schema) && product.config_schema.length
+        ? product.config_schema
+        : DEFAULT_CONFIG_SCHEMA;
+      return {
+        ...i,
+        name: product.name,
+        unitPricePence: Number(product.base_price_pence) + configurationExtras(schema, i.configuration ?? {}),
+      };
+    });
+    if (items.some((i) => !Number.isFinite(i.unitPricePence) || i.unitPricePence <= 0)) {
+      throw new Error("An item in your cart could not be priced. Please contact us.");
+    }
+
+    let plan: { slug: string; name: string; pricePence: number } | null = null;
+    if (body.plan?.slug) {
+      const { data: planRow } = await supabase.from("store_plans").select("slug, name, price_pence")
+        .eq("slug", body.plan.slug).eq("is_published", true).maybeSingle();
+      if (!planRow) throw new Error("That support plan is no longer available.");
+      plan = { slug: planRow.slug, name: planRow.name, pricePence: Number(planRow.price_pence) };
+    }
     const email = (body.customer?.email ?? "").trim().toLowerCase();
     if (!email || !email.includes("@")) throw new Error("A valid email address is required.");
 
@@ -64,12 +109,12 @@ serve(async (req) => {
       userId = data.user?.id ?? null;
     }
 
-    const monthlyBase = body.plan?.pricePence ?? 0;
+    const monthlyBase = plan?.pricePence ?? 0;
 
     // Resolve the charging currency. Catalogue prices are stored in GBP pence;
     // convert server-side from the live rates table (never trust client amounts).
-    const requested = (body.currency ?? "GBP").toUpperCase();
-    const currency = STRIPE_CURRENCIES[requested] ? requested : "GBP";
+    const requestedCurrency = (body.currency ?? "GBP").toUpperCase();
+    const currency = STRIPE_CURRENCIES[requestedCurrency] ? requestedCurrency : "GBP";
     let fx = 1;
     if (currency !== "GBP") {
       const { data: rateRows } = await supabase
@@ -114,7 +159,7 @@ serve(async (req) => {
         subtotal_pence: oneTimeTotal,
         total_pence: oneTimeTotal,
         monthly_total_pence: monthlyTotal,
-        plan_slug: body.plan?.slug ?? null,
+        plan_slug: plan?.slug ?? null,
       })
       .select("id")
       .maybeSingle();
@@ -158,7 +203,7 @@ serve(async (req) => {
     };
 
     let session: Stripe.Checkout.Session;
-    if (body.plan && monthlyTotal > 0) {
+    if (plan && monthlyTotal > 0) {
       // Subscription mode also accepts one-time line items; they are billed on
       // the first invoice alongside the monthly managed plan.
       session = await stripe.checkout.sessions.create({
@@ -172,7 +217,7 @@ serve(async (req) => {
               currency: stripeCurrency,
               unit_amount: monthlyTotal,
               recurring: { interval: "month" as const },
-              product_data: { name: `${body.plan.name} — managed automation plan` },
+              product_data: { name: `${plan.name} — managed automation plan` },
             },
           },
         ],

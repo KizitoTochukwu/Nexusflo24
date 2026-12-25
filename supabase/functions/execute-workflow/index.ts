@@ -30,7 +30,7 @@ async function evaluateCondition(
   subType: string,
   config: Record<string, any>,
 ): Promise<boolean> {
-  const { data: lead } = await supabase.from("leads").select("*").eq("id", leadId).maybeSingle();
+  const { data: lead } = await supabase.from("leads").select("*").eq("id", leadId).eq("workspace_id", workspaceId).maybeSingle();
   if (!lead) return false;
 
   switch (subType) {
@@ -575,7 +575,8 @@ Deno.serve(async (req) => {
       });
     }
 
-    const { data: workflow } = await supabase.from("workflows").select("*").eq("id", enrollment.workflow_id).maybeSingle();
+    const { data: workflow } = await supabase.from("workflows").select("*")
+      .eq("id", enrollment.workflow_id).eq("workspace_id", (enrollment as any).workspace_id).maybeSingle();
     if (!workflow) throw new Error("Workflow not found");
     if (workflow.status === "paused" || workflow.status === "archived") {
       return new Response(JSON.stringify({ ok: true, skipped: workflow.status }), {
@@ -621,7 +622,9 @@ Deno.serve(async (req) => {
         break;
       }
 
-      const { data: lead } = await supabase.from("leads").select("*").eq("id", enrollment.lead_id).maybeSingle();
+      // The lead must be in the workflow's own workspace; anything else ends the run.
+      const { data: lead } = await supabase.from("leads").select("*")
+        .eq("id", enrollment.lead_id).eq("workspace_id", workflow.workspace_id).maybeSingle();
       if (!lead) {
         await supabase.from("workflow_enrollments").update({
           status: "exited", exit_reason: "lead_deleted", completed_at: new Date().toISOString(),

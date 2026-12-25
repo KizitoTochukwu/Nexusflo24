@@ -327,12 +327,13 @@ Deno.serve(async (req) => {
       .eq("automation_id", automation_id)
       .order("step_order", { ascending: true });
 
-    // Fetch lead
+    // Fetch lead — it must belong to the workspace the caller was authorised for.
     const { data: lead } = await supabase
       .from("leads")
       .select("*")
       .eq("id", lead_id)
-      .single();
+      .eq("workspace_id", workspace_id)
+      .maybeSingle();
     if (!lead) {
       return new Response(JSON.stringify({ error: "Lead not found" }), {
         status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" },

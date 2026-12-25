@@ -232,6 +232,20 @@
       "when": 1797897228021,
       "tag": "0032_tighten_open_read_rules_and_file_listing",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1798203166859,
+      "tag": "0033_harden_internal_calls_shop_claims_academy",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1798203402365,
+      "tag": "0034_scheduler_gate",
+      "breakpoints": true
     }
   ]
 }

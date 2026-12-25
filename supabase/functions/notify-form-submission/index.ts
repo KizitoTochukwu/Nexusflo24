@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { isTrustedCaller } from "../_shared/trusted-caller.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -12,6 +13,21 @@ interface Payload {
   lead_email?: string | null;
   lead_name?: string | null;
 }
+
+// The platform's own website forms. Alerts go to this workspace's owner and
+// admins by email, plus the team WhatsApp line.
+const PLATFORM_WORKSPACE_ID = "624d5422-a619-47bd-ab77-8ec7b8208023";
+const TEAM_ALERT_PHONE = Deno.env.get("TEAM_ALERT_PHONE") || "+447517327597";
+const WEBSITE_FORMS: Record<string, { name: string; settings: Record<string, unknown> }> = {
+  "contact-page": {
+    name: "Contact Page",
+    settings: { notify_channels: { email: true, whatsapp: true, sms: false }, notify_phones: [TEAM_ALERT_PHONE] },
+  },
+  "ai-seo-visibility-audit": {
+    name: "AI SEO Visibility Audit Request",
+    settings: { notify_channels: { email: true, whatsapp: true, sms: false }, notify_phones: [TEAM_ALERT_PHONE] },
+  },
+};
 
 function escapeHtml(s: any): string {
   return String(s ?? "")
@@ -52,14 +68,24 @@ Deno.serve(async (req) => {
     const svcKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const admin = createClient(supabaseUrl, svcKey);
 
+    // Public forms call this straight from the browser, so nothing in the
+    // request may choose who gets a message. Recipients always come from the
+    // saved form (or the workspace's owner and admins). Only backend functions
+    // may pass their own recipients.
+    const trusted = await isTrustedCaller(req, admin);
+
     // Synthetic/pseudo-form path (e.g. Contact page) — no DB row required.
-    const isPseudo = form_id === "contact-page" || !!body.form_name;
+    // For visitors these are a fixed list of the platform's own website forms,
+    // with their alert settings held here rather than taken from the request.
+    const websiteForm = workspace_id === PLATFORM_WORKSPACE_ID ? WEBSITE_FORMS[form_id] : undefined;
+    const isPseudo = trusted ? (form_id === "contact-page" || !!body.form_name) : !!websiteForm;
     let form: any = null;
     if (!isPseudo) {
       const { data, error: formErr } = await admin
         .from("forms")
         .select("name, schema, settings, workspace_id")
         .eq("id", form_id)
+        .eq("workspace_id", workspace_id)
         .maybeSingle();
       if (formErr || !data) {
         return new Response(JSON.stringify({ error: "Form not found" }), {
@@ -70,21 +96,41 @@ Deno.serve(async (req) => {
       form = data;
     } else {
       form = {
-        name: body.form_name || "Contact Page",
+        name: websiteForm?.name ?? String(body.form_name || "Contact Page").slice(0, 120),
         schema: { steps: [] },
-        settings: {},
+        settings: websiteForm?.settings ?? {},
         workspace_id,
       };
     }
 
     const settings: any = form.settings ?? {};
-    const channels = body.notify_channels ?? settings.notify_channels ?? { email: true, sms: false, whatsapp: false };
-    const recipientEmails: string[] = Array.isArray(body.notify_emails)
+    const channels = (trusted ? body.notify_channels : null) ?? settings.notify_channels ?? { email: true, sms: false, whatsapp: false };
+    const recipientEmails: string[] = trusted && Array.isArray(body.notify_emails)
       ? body.notify_emails.filter(Boolean)
       : Array.isArray(settings.notify_emails) ? settings.notify_emails.filter(Boolean) : [];
-    const recipientPhones: string[] = Array.isArray(body.notify_phones)
+    const recipientPhones: string[] = trusted && Array.isArray(body.notify_phones)
       ? body.notify_phones.filter(Boolean)
       : Array.isArray(settings.notify_phones) ? settings.notify_phones.filter(Boolean) : [];
+
+    // A visitor's notice is only sent for a submission that was really
+    // captured: the lead must already exist in this workspace and have been
+    // touched in the last few minutes.
+    let capturedLead: { id: string; email: string | null; phone: string | null } | null = null;
+    if (!trusted) {
+      const email = typeof lead_email === "string" ? lead_email.trim().toLowerCase() : "";
+      if (email && email.length <= 255) {
+        const { data } = await admin.from("leads").select("id, email, phone")
+          .eq("workspace_id", workspace_id).ilike("email", email)
+          .gte("updated_at", new Date(Date.now() - 10 * 60 * 1000).toISOString())
+          .limit(1).maybeSingle();
+        capturedLead = data ?? null;
+      }
+      if (!capturedLead) {
+        return new Response(JSON.stringify({ skipped: "no matching submission" }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    }
 
     if (!channels.email && !channels.sms && !channels.whatsapp) {
       return new Response(JSON.stringify({ skipped: "all channels disabled" }), {
@@ -103,9 +149,12 @@ Deno.serve(async (req) => {
     // Include any meta keys not in the schema
     for (const [k, v] of Object.entries(values ?? {})) {
       if (!fields.find((f) => f.name === k)) {
-        rows.push({ label: k, value: formatValue(v) });
+        rows.push({ label: String(k).slice(0, 80), value: formatValue(v) });
       }
     }
+    // Keep notices a sensible size whatever the browser sent.
+    rows.splice(40);
+    for (const r of rows) r.value = r.value.slice(0, 2000);
 
     // Default recipients: workspace owner + admins if no explicit recipients
     let emailTargets = [...recipientEmails];
@@ -227,7 +276,10 @@ Deno.serve(async (req) => {
     }
 
     // ---------- CONFIRMATION EMAIL TO LEAD ----------
-    if (body.send_confirmation && lead_email) {
+    // Visitors only ever get the confirmation at the address that was just captured.
+    const confirmTo = trusted ? lead_email : capturedLead?.email ?? null;
+    const allowLeadFollowUp = trusted || !!websiteForm;
+    if (allowLeadFollowUp && (body as any).send_confirmation && confirmTo) {
       try {
         const resendKey = Deno.env.get("RESEND_API_KEY");
         const emailFrom = Deno.env.get("EMAIL_FROM") || "NexusFlo24 <noreply@nexusflo24.com>";
@@ -261,7 +313,7 @@ Deno.serve(async (req) => {
             headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
             body: JSON.stringify({
               from: emailFrom,
-              to: [lead_email],
+              to: [confirmTo],
               subject: `Thanks for contacting NexusFlo24, ${firstName}!`,
               html,
             }),
@@ -277,8 +329,9 @@ Deno.serve(async (req) => {
     }
 
     // ---------- WHATSAPP FOLLOW-UP TO LEAD ----------
-    const leadPhone: string | null = (body as any).lead_phone || null;
-    if ((body as any).send_lead_whatsapp && leadPhone) {
+    // Likewise the WhatsApp follow-up only goes to the captured lead's own number.
+    const leadPhone: string | null = trusted ? ((body as any).lead_phone || null) : capturedLead?.phone ?? null;
+    if (allowLeadFollowUp && (body as any).send_lead_whatsapp && leadPhone) {
       try {
         const firstName = (lead_name || "there").split(" ")[0];
         const waBody = `Hi ${firstName}! 👋 Thanks for contacting NexusFlo24. We've received your request and a specialist will reach out within 24 hours. — Team NexusFlo24`;

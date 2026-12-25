@@ -81,11 +81,13 @@ serve(async (req) => {
     }
 
     // Get lead context
+    // The lead must belong to the workspace the caller was authorised for.
     const { data: lead } = await supabase
       .from("leads")
       .select("*")
       .eq("id", lead_id)
-      .single();
+      .eq("workspace_id", workspace_id)
+      .maybeSingle();
     if (!lead) return json({ error: "Lead not found" }, 404);
 
     // Get conversation history
@@ -93,6 +95,7 @@ serve(async (req) => {
       .from("sales_conversations")
       .select("*")
       .eq("lead_id", lead_id)
+      .eq("workspace_id", workspace_id)
       .order("created_at", { ascending: true })
       .limit(20);
 
@@ -101,6 +104,7 @@ serve(async (req) => {
       .from("lead_activities")
       .select("*")
       .eq("lead_id", lead_id)
+      .eq("workspace_id", workspace_id)
       .order("created_at", { ascending: false })
       .limit(10);
 

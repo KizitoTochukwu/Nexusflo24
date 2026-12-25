@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { decryptMeta } from "../_shared/meta-crypto.ts";
+import { requireTrustedOrMember } from "../_shared/trusted-caller.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -42,6 +43,25 @@ Deno.serve(async (req) => {
         JSON.stringify({ error: "workspace_id, platform, message and (recipient_id or comment_id) are required" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
+    }
+
+    // Only backend functions or a signed-in member of this workspace may send.
+    const access = await requireTrustedOrMember(req, supabase, workspace_id, corsHeaders);
+    if (access.refused) return access.refused;
+
+    if (typeof message !== "string" || message.length > 2000) {
+      return new Response(JSON.stringify({ error: "message must be text of at most 2000 characters" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (lead_id) {
+      const { data: ownLead } = await supabase.from("leads").select("id")
+        .eq("id", lead_id).eq("workspace_id", workspace_id).maybeSingle();
+      if (!ownLead) {
+        return new Response(JSON.stringify({ error: "Lead not found in this workspace" }), {
+          status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
     }
 
     const { data: settings } = await supabase

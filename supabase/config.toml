@@ -110,3 +110,11 @@ project_id = "stuaikfyuwcjmchcvfie"
     verify_jwt = false
   [functions.cold-lead-reactivation]
     verify_jwt = false
+  [functions.share-to-linkedin]
+    verify_jwt = false
+  [functions.share-to-meta]
+    verify_jwt = false
+  [functions.automations-recover]
+    verify_jwt = false
+  [functions.track-referral]
+    verify_jwt = false
