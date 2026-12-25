@@ -87,3 +87,10 @@
 - [ ] Nexus AI floating assistant
 - [ ] Push delivery to phones (needs a new table for device tokens and a sender; permission prompt is ready)
 - [ ] Account deletion in the app and a privacy screen (required by the app stores)
+
+## Homepage and sign-in smoothness
+- [x] Homepage headline keeps its space while it types, lighter top photo, chat button clear of the cookie bar, tidy badge strip on phones
+- [x] Header and homepage buttons are single links; header shows Dashboard when signed in (signed-in header not exercised by a check)
+- [x] Sign-in cleans the email, keeps "Signing in…" until the dashboard opens, and falls back to /dashboard if the business lookup fails (successful sign-in not typed through by a check)
+- [ ] Currency label in the header flips from USD to the visitor's currency a moment after load
+- [ ] Other marketing pages still wrap buttons inside links

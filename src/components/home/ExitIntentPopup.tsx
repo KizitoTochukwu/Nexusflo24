@@ -150,17 +150,15 @@ const ExitIntentPopup = () => {
                 </p>
               </div>
               <div className="flex flex-col gap-2.5">
-                <Link to="/register">
-                  <Button className="w-full h-12 rounded-xl bg-gradient-gold text-primary font-semibold text-[15px] hover:opacity-95 shadow-gold transition-all hover:translate-y-[-1px] text-slate-50 bg-[#0b203c]">
+                <Button asChild className="w-full h-12 rounded-xl bg-gradient-gold text-primary font-semibold text-[15px] hover:opacity-95 shadow-gold transition-all hover:translate-y-[-1px] text-slate-50 bg-[#0b203c]">
+                  <Link to="/register">
                     Start your free trial
                     <ArrowRight className="ml-1 h-4 w-4" />
-                  </Button>
-                </Link>
-                <Link to="/academy">
-                  <Button variant="outline" className="w-full h-12 rounded-xl border-border hover:bg-surface">
-                    Browse the Academy
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
+                <Button asChild variant="outline" className="w-full h-12 rounded-xl border-border hover:bg-surface">
+                  <Link to="/academy">Browse the Academy</Link>
+                </Button>
               </div>
             </div>
           )}

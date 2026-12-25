@@ -15,7 +15,8 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import heroDashboard from "@/assets/hero-dashboard.png";
-import heroTeam from "@/assets/hero-team.jpg";
+import heroTeam from "@/assets/hero-team.webp";
+import heroTeamSmall from "@/assets/hero-team-900.webp";
 import stepCapture from "@/assets/step-capture.jpg";
 import stepNurture from "@/assets/step-nurture.jpg";
 import stepConvert from "@/assets/step-convert.jpg";
@@ -134,12 +135,13 @@ const Index = () => {
       <div className="absolute inset-0">
         <img
           src={heroTeam}
+          srcSet={`${heroTeamSmall} 900w, ${heroTeam} 1597w`}
+          sizes="100vw"
           alt=""
           className="h-full w-full object-cover"
-          loading="eager"
           fetchPriority="high"
-          width={1920}
-          height={1080}
+          width={1597}
+          height={604}
         />
         <div className="absolute inset-0 bg-gradient-to-b from-navy/70 via-navy/50 to-navy/80" />
       </div>
@@ -164,30 +166,26 @@ const Index = () => {
         </p>
 
         <div className="mt-10 flex flex-wrap justify-center gap-4 animate-fade-up">
-          <Link to="/register">
-            <Button size="lg" className="bg-accent text-accent-foreground hover:bg-gold-dark shadow-gold text-base px-10 py-6 text-lg rounded-lg">
-              Get Started Free
-            </Button>
-          </Link>
-          <Link to="/book/30-minute-discovery-call-9f5d5f">
-            <Button size="lg" variant="outline" className="border-primary-foreground/40 bg-background/90 text-foreground hover:bg-background text-base px-10 py-6 text-lg rounded-lg">
-              Get a Demo
-            </Button>
-          </Link>
+          <Button asChild size="lg" className="bg-accent text-accent-foreground hover:bg-gold-dark shadow-gold text-base px-10 py-6 text-lg rounded-lg">
+            <Link to="/register">Get Started Free</Link>
+          </Button>
+          <Button asChild size="lg" variant="outline" className="border-primary-foreground/40 bg-background/90 text-foreground hover:bg-background text-base px-10 py-6 text-lg rounded-lg">
+            <Link to="/book/30-minute-discovery-call-9f5d5f">Get a Demo</Link>
+          </Button>
         </div>
 
         {/* Trust badges */}
-        <div className="mt-16 inline-flex flex-wrap items-center justify-center gap-1 rounded-full bg-background/90 px-6 py-3 shadow-lg animate-fade-up">
+        <div className="mt-16 inline-flex flex-wrap items-center justify-center gap-1 rounded-2xl bg-background/90 px-6 py-3 shadow-lg animate-fade-up sm:rounded-full">
           <div className="flex items-center gap-2 px-4 py-1">
             <CheckCircle className="h-5 w-5 text-accent" />
             <span className="text-sm font-semibold text-foreground">Increased Sales</span>
           </div>
-          <div className="h-6 w-px bg-border" />
+          <div className="hidden h-6 w-px bg-border sm:block" />
           <div className="flex items-center gap-2 px-4 py-1">
             <Workflow className="h-5 w-5 text-accent" />
             <span className="text-sm font-semibold text-foreground">Automated Marketing</span>
           </div>
-          <div className="h-6 w-px bg-border" />
+          <div className="hidden h-6 w-px bg-border sm:block" />
           <div className="flex items-center gap-2 px-4 py-1">
             <Brain className="h-5 w-5 text-accent" />
             <span className="text-sm font-semibold text-foreground">AI-Powered CRM</span>
@@ -374,12 +372,12 @@ const Index = () => {
             </ul>
 
             <div className="pt-2">
-              <Link to="/dashboard" className="inline-flex">
-                <Button className="group h-auto rounded-xl bg-accent px-8 py-4 text-base font-semibold text-accent-foreground shadow-[0_10px_24px_-6px_rgba(201,162,39,0.5)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-gold-dark hover:shadow-[0_14px_30px_-6px_rgba(201,162,39,0.6)]">
+              <Button asChild className="group h-auto rounded-xl bg-accent px-8 py-4 text-base font-semibold text-accent-foreground shadow-[0_10px_24px_-6px_rgba(201,162,39,0.5)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-gold-dark hover:shadow-[0_14px_30px_-6px_rgba(201,162,39,0.6)]">
+                <Link to="/dashboard">
                   Explore Demo Dashboard
                   <ArrowRight className="ml-3 h-5 w-5 transition-transform duration-300 group-hover:translate-x-1" />
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </div>
           </div>
 
@@ -507,16 +505,14 @@ const Index = () => {
           Join thousands of marketers automating their growth with NexusFlo24.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-4">
-          <Link to="/register">
-            <Button size="lg" className="bg-accent text-accent-foreground hover:bg-gold-dark shadow-gold text-base px-8">
+          <Button asChild size="lg" className="bg-accent text-accent-foreground hover:bg-gold-dark shadow-gold text-base px-8">
+            <Link to="/register">
               Start Free Trial <ArrowRight className="ml-2 h-4 w-4" />
-            </Button>
-          </Link>
-          <Link to="/book/30-minute-discovery-call-9f5d5f">
-            <Button size="lg" variant="outline" className="border-primary-foreground/30 bg-transparent text-white hover:bg-primary hover:text-primary-foreground text-base px-8">
-              Book a Demo
-            </Button>
-          </Link>
+            </Link>
+          </Button>
+          <Button asChild size="lg" variant="outline" className="border-primary-foreground/30 bg-transparent text-white hover:bg-primary hover:text-primary-foreground text-base px-8">
+            <Link to="/book/30-minute-discovery-call-9f5d5f">Book a Demo</Link>
+          </Button>
         </div>
       </div>
     </section>

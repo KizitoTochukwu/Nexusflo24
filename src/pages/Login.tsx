@@ -9,7 +9,8 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
-import { Mail, Lock } from "lucide-react";
+import { Mail, Lock, Loader2 } from "lucide-react";
+import { normaliseEmail } from "@/lib/auth/normaliseEmail";
 
 const Login = () => {
   const [email, setEmail] = useState("");
@@ -26,37 +27,50 @@ const Login = () => {
       navigate(next, { replace: true });
       return;
     }
-    const { data: memberships } = await supabase
-      .from("workspace_members")
-      .select("workspace_id")
-      .eq("user_id", userId)
-      .order("created_at", { ascending: true });
-    const preferred = memberships?.[0]?.workspace_id;
-    if (preferred) {
-      navigate(`/dashboard/${preferred}/overview`);
-      return;
+    // If the business lookup fails or is slow to answer, /dashboard works it out itself.
+    let preferred: string | undefined;
+    try {
+      const { data: memberships } = await supabase
+        .from("workspace_members")
+        .select("workspace_id")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: true })
+        .limit(1);
+      preferred = memberships?.[0]?.workspace_id;
+    } catch {
+      preferred = undefined;
     }
-    navigate("/dashboard");
+    navigate(preferred ? `/dashboard/${preferred}/overview` : "/dashboard");
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !password) {
+    const cleanEmail = normaliseEmail(email);
+    if (!cleanEmail || !password) {
       toast.error("Please fill in all fields.");
       return;
     }
     setLoading(true);
-    const { data: authData, error } = await supabase.auth.signInWithPassword({ email, password });
-    setLoading(false);
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
-    toast.success("Login successful!");
-    if (authData.user) {
-      await redirectToDashboard(authData.user.id);
-    } else {
-      navigate("/dashboard");
+    try {
+      const { data: authData, error } = await supabase.auth.signInWithPassword({
+        email: cleanEmail,
+        password,
+      });
+      if (error) {
+        toast.error(error.message);
+        setLoading(false);
+        return;
+      }
+      toast.success("Login successful!");
+      // The button stays on "Signing in…" until the dashboard takes over the screen.
+      if (authData.user) {
+        await redirectToDashboard(authData.user.id);
+      } else {
+        navigate("/dashboard");
+      }
+    } catch {
+      toast.error("We couldn't reach the sign-in service. Check your connection and try again.");
+      setLoading(false);
     }
   };
 
@@ -122,6 +136,8 @@ const Login = () => {
               <Input
                 id="email"
                 type="email"
+                autoComplete="email"
+                autoCapitalize="none"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@company.com"
@@ -155,7 +171,13 @@ const Login = () => {
             disabled={loading}
             className="w-full h-11 bg-accent text-accent-foreground hover:bg-gold-dark shadow-gold font-semibold"
           >
-            {loading ? "Signing in…" : "Sign In"}
+            {loading ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" /> Signing in…
+              </>
+            ) : (
+              "Sign In"
+            )}
           </Button>
         </form>
 

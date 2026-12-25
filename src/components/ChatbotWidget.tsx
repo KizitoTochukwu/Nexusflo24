@@ -312,7 +312,7 @@ const ChatbotWidget = () => {
   return (
     <>
       {!open && (
-        <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-2">
+        <div className="fixed bottom-[calc(1.5rem_+_var(--cookie-bar-height,0px))] right-6 z-50 flex flex-col items-end gap-2">
           {showPreview && !isMobile && (
             <button
               onClick={handleOpen}

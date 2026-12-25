@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import logoFull from "@/assets/brand-logo-full.png.asset.json";
 import CurrencySwitcher from "@/components/layout/CurrencySwitcher";
+import { useAuth } from "@/contexts/AuthContext";
 
 const navLinks = [
   { label: "Features", to: "/features" },
@@ -40,6 +41,8 @@ const Header = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileSection, setMobileSection] = useState<"solutions" | "resources" | null>(null);
   const location = useLocation();
+  // Signed-in members get a direct way back into the app instead of "Log In".
+  const { user } = useAuth();
   const solutionsActive = solutionsLinks.some((l) => l.to === location.pathname);
   const resourcesActive = resourcesLinks.some((l) => l.to === location.pathname);
 
@@ -108,20 +111,30 @@ const Header = () => {
 
         <div className="hidden items-center gap-2 md:flex">
           <CurrencySwitcher variant="compact" />
-          <Link to="/login">
-            <Button variant="ghost" size="sm">
-              Log In
+          {user ? (
+            <Button asChild size="sm" className="bg-accent text-accent-foreground hover:bg-gold-dark shadow-gold">
+              <Link to="/dashboard">Dashboard</Link>
             </Button>
-          </Link>
-          <Link to="/register">
-            <Button size="sm" className="bg-accent text-accent-foreground hover:bg-gold-dark shadow-gold">
-              Start Free Trial
-            </Button>
-          </Link>
+          ) : (
+            <>
+              <Button asChild variant="ghost" size="sm">
+                <Link to="/login">Log In</Link>
+              </Button>
+              <Button asChild size="sm" className="bg-accent text-accent-foreground hover:bg-gold-dark shadow-gold">
+                <Link to="/register">Start Free Trial</Link>
+              </Button>
+            </>
+          )}
         </div>
 
         {/* Mobile toggle */}
-        <button className="md:hidden" onClick={() => setMobileOpen(!mobileOpen)}>
+        <button
+          type="button"
+          className="flex h-11 w-11 items-center justify-center md:hidden"
+          aria-label={mobileOpen ? "Close menu" : "Open menu"}
+          aria-expanded={mobileOpen}
+          onClick={() => setMobileOpen(!mobileOpen)}
+        >
           {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </button>
       </div>
@@ -129,16 +142,22 @@ const Header = () => {
       {/* Mobile menu */}
       {mobileOpen && (
         <div className="border-t bg-background p-4 md:hidden animate-fade-in max-h-[calc(100dvh-4rem)] overflow-y-auto">
-          <div className="mb-3 grid grid-cols-2 gap-2">
-            <Link to="/login" onClick={() => setMobileOpen(false)}>
-              <Button variant="outline" className="w-full">Log In</Button>
-            </Link>
-            <Link to="/register" onClick={() => setMobileOpen(false)}>
-              <Button className="w-full bg-accent text-accent-foreground hover:bg-gold-dark">
-                Start Free Trial
+          {user ? (
+            <div className="mb-3">
+              <Button asChild className="w-full bg-accent text-accent-foreground hover:bg-gold-dark">
+                <Link to="/dashboard" onClick={() => setMobileOpen(false)}>Dashboard</Link>
               </Button>
-            </Link>
-          </div>
+            </div>
+          ) : (
+            <div className="mb-3 grid grid-cols-2 gap-2">
+              <Button asChild variant="outline" className="w-full">
+                <Link to="/login" onClick={() => setMobileOpen(false)}>Log In</Link>
+              </Button>
+              <Button asChild className="w-full bg-accent text-accent-foreground hover:bg-gold-dark">
+                <Link to="/register" onClick={() => setMobileOpen(false)}>Start Free Trial</Link>
+              </Button>
+            </div>
+          )}
           <nav className="flex flex-col gap-1">
             {navLinks.map((link) => (
               <div key={link.to}>

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/lib/router-compat";
 import { fbqSetConsent, fbqTrack } from "@/lib/analytics/metaPixel";
@@ -40,6 +40,23 @@ const CookieConsentBanner = () => {
     }
   }, []);
 
+  // Floating buttons (the chat helper) sit above the bar instead of underneath it.
+  const barRef = useRef<HTMLDivElement>(null);
+  const shown = visible && !isPopupForm;
+  useEffect(() => {
+    const el = barRef.current;
+    const root = document.documentElement;
+    if (!shown || !el) return;
+    const sync = () => root.style.setProperty("--cookie-bar-height", `${el.offsetHeight}px`);
+    sync();
+    const observer = new ResizeObserver(sync);
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--cookie-bar-height");
+    };
+  }, [shown]);
+
   const save = (preferences: CookiePreferences) => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences));
     // Sync Meta Pixel consent with the marketing preference.
@@ -59,7 +76,7 @@ const CookieConsentBanner = () => {
   if (!visible || isPopupForm) return null;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-[100] border-t bg-background/95 backdrop-blur-lg shadow-lg">
+    <div ref={barRef} className="fixed bottom-0 left-0 right-0 z-[100] border-t bg-background/95 backdrop-blur-lg shadow-lg">
       <div className="container px-3 py-2 sm:py-4">
         {!showManage ? (
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
