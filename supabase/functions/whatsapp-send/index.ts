@@ -957,7 +957,7 @@ Deno.serve(async (req) => {
           const errMsg = defaultTplId
             ? "WhatsApp template no longer exists (or isn't approved) on Meta. Sync templates in Settings → Channels → WhatsApp and pick a new default re-engagement template."
             : "WhatsApp 24h window closed — recipient has not messaged you in 24h. Configure a default re-engagement template in Settings → Channels, or send an approved template manually.";
-          console.warn("WA window closed (no live template)", { workspaceId, to: normalizedTo });
+          console.warn("WA window closed (no live template)", { workspaceId });
           await releaseCreditHold("window_closed");
 
           await adminClient.from("whatsapp_messages").insert({
@@ -976,6 +976,7 @@ Deno.serve(async (req) => {
               .update({ delivery_status: "failed", error: errMsg })
               .eq("campaign_id", campaignId)
               .eq("lead_id", leadId)
+              .eq("workspace_id", workspaceId)
               .eq("channel", "whatsapp")
               .eq("delivery_status", "pending");
           }
@@ -1075,7 +1076,7 @@ Deno.serve(async (req) => {
           if (campaignId && leadId) {
             await adminClient.from("campaign_messages")
               .update({ delivery_status: "failed", error: errMsg })
-              .eq("campaign_id", campaignId).eq("lead_id", leadId)
+              .eq("campaign_id", campaignId).eq("lead_id", leadId).eq("workspace_id", workspaceId)
               .eq("channel", "whatsapp").eq("delivery_status", "pending");
           }
           return new Response(JSON.stringify({
@@ -1304,6 +1305,7 @@ Deno.serve(async (req) => {
         .update({ delivery_status: "submitted" })
         .eq("campaign_id", campaignId)
         .eq("lead_id", leadId)
+        .eq("workspace_id", workspaceId)
         .eq("channel", "whatsapp")
         .eq("delivery_status", "pending");
     }

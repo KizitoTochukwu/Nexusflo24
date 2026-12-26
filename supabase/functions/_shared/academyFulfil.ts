@@ -10,7 +10,9 @@ export const ACADEMY_BOOKING_SLUG = "academy-live-class";
 const FOLDER_NAME = "Academy Students";
 const SITE = "https://nexusflo24.com";
 
-export function academyBookingUrl(en: { full_name: string; email: string; phone?: string | null }) {
+export function academyBookingUrl(en: { full_name: string; email: string; phone?: string | null }, includeDetails = true) {
+  // Without details the link opens the booking page with nothing pre-filled.
+  if (!includeDetails) return `${SITE}/book/${ACADEMY_BOOKING_SLUG}`;
   const q = new URLSearchParams({ name: en.full_name, email: en.email });
   if (en.phone) q.set("phone", en.phone);
   return `${SITE}/book/${ACADEMY_BOOKING_SLUG}?${q.toString()}`;

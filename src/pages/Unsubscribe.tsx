@@ -6,6 +6,7 @@ const Unsubscribe = () => {
   const [searchParams] = useSearchParams();
   const lid = searchParams.get("lid");
   const wid = searchParams.get("wid");
+  const sig = searchParams.get("sig");
   const [status, setStatus] = useState<"loading" | "success" | "already" | "error" | "invalid">("loading");
 
   useEffect(() => {
@@ -17,7 +18,7 @@ const Unsubscribe = () => {
     const doUnsubscribe = async () => {
       try {
         const { data, error } = await supabase.functions.invoke("unsubscribe", {
-          body: { lid, wid },
+          body: { lid, wid, sig },
         });
 
         if (error) {
@@ -42,7 +43,7 @@ const Unsubscribe = () => {
     };
 
     doUnsubscribe();
-  }, [lid, wid]);
+  }, [lid, wid, sig]);
 
   const titles: Record<string, string> = {
     loading: "Processing...",

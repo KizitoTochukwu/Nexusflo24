@@ -1,3 +1,4 @@
+import { escapeHtml, maskContact } from "../_shared/html-escape.ts";
 import { recordAdAttribution } from "../_shared/adAttribution.ts";
 import { isTrustedCaller, isWorkspaceMember } from "../_shared/trusted-caller.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -567,11 +568,11 @@ Deno.serve(async (req) => {
                     </div>
                     <div style="background:#f8f9fa;border-radius:8px;padding:16px;margin-bottom:24px;">
                       <table style="width:100%;font-size:14px;color:#333;">
-                        <tr><td style="padding:4px 8px;font-weight:600;">Name</td><td style="padding:4px 8px;">${full_name || "—"}</td></tr>
-                        <tr><td style="padding:4px 8px;font-weight:600;">Email</td><td style="padding:4px 8px;">${normalizedEmail}</td></tr>
-                        ${phone ? `<tr><td style="padding:4px 8px;font-weight:600;">Phone</td><td style="padding:4px 8px;">${phone}</td></tr>` : ""}
-                        <tr><td style="padding:4px 8px;font-weight:600;">Source</td><td style="padding:4px 8px;">${finalSource}</td></tr>
-                        <tr><td style="padding:4px 8px;font-weight:600;">Pipeline</td><td style="padding:4px 8px;">${destPipelineStage}</td></tr>
+                        <tr><td style="padding:4px 8px;font-weight:600;">Name</td><td style="padding:4px 8px;">${escapeHtml(full_name || "—")}</td></tr>
+                        <tr><td style="padding:4px 8px;font-weight:600;">Email</td><td style="padding:4px 8px;">${escapeHtml(normalizedEmail)}</td></tr>
+                        ${phone ? `<tr><td style="padding:4px 8px;font-weight:600;">Phone</td><td style="padding:4px 8px;">${escapeHtml(phone)}</td></tr>` : ""}
+                        <tr><td style="padding:4px 8px;font-weight:600;">Source</td><td style="padding:4px 8px;">${escapeHtml(finalSource)}</td></tr>
+                        <tr><td style="padding:4px 8px;font-weight:600;">Pipeline</td><td style="padding:4px 8px;">${escapeHtml(destPipelineStage)}</td></tr>
                       </table>
                     </div>
                     <div style="text-align:center;">

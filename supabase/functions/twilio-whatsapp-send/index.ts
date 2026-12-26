@@ -2,6 +2,7 @@
 // Called either directly by the in-app inbox/test, or routed from
 // whatsapp-send when the workspace has provider="twilio".
 
+import { phoneKnownToWorkspace } from "../_shared/trusted-caller.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { resolveChannelCredentials } from "../_shared/channel-credentials.ts";
 import { deductCredit, addCredits } from "../_shared/credit-guard.ts";
@@ -176,6 +177,32 @@ Deno.serve(async (req) => {
           status: 403,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
+      }
+      // Same recipient rules as the main WhatsApp sender: tests are for
+      // owners and admins, and other messages only go to people the
+      // workspace already knows.
+      if (preview) {
+        const { data: isWsAdmin } = await adminClient.rpc("is_workspace_admin", { _user_id: callerUserId, _workspace_id: workspaceId });
+        const { data: isPlatformAdmin } = await adminClient.rpc("has_role", { _user_id: callerUserId, _role: "admin" });
+        if (isWsAdmin !== true && isPlatformAdmin !== true) {
+          return new Response(JSON.stringify({ success: false, error: "Only workspace owners and admins can send test messages." }), {
+            status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+        const { count: recentTests } = await adminClient.from("whatsapp_messages").select("id", { count: "exact", head: true })
+          .eq("workspace_id", workspaceId).eq("direction", "outbound").like("body", "[TEST]%")
+          .gte("created_at", new Date(Date.now() - 60 * 60 * 1000).toISOString());
+        if ((recentTests ?? 0) >= 10) {
+          return new Response(JSON.stringify({ success: false, error: "Test message limit reached. Try again in an hour." }), {
+            status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+      } else if (!(await phoneKnownToWorkspace(adminClient, workspaceId, normalizedTo))) {
+        return new Response(JSON.stringify({
+          success: false,
+          reason: "unknown_recipient",
+          error: "You can only message people who are already in your leads or contacts, or who have messaged you. Add them as a lead first.",
+        }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
     }
 
@@ -367,6 +394,7 @@ Deno.serve(async (req) => {
         .update({ delivery_status: "delivered" })
         .eq("campaign_id", campaignId)
         .eq("lead_id", leadId)
+        .eq("workspace_id", workspaceId)
         .eq("channel", "whatsapp")
         .eq("delivery_status", "pending");
     }

@@ -95,8 +95,12 @@
 
     resizeHandler = function (event) {
       if (event.source !== iframe.contentWindow || !event.data || event.data.type !== "nexusflo-popup-resize") return;
+      // Only the form page itself may resize the popup, and never below a usable height.
+      var formOrigin = "";
+      try { formOrigin = new URL(iframe.src, window.location.href).origin; } catch (e) { return; }
+      if (event.origin !== formOrigin) return;
       var requested = Number(event.data.height);
-      if (!Number.isFinite(requested) || requested <= 0) return;
+      if (!Number.isFinite(requested) || requested < 240) return;
       var available = Math.max(320, window.innerHeight - 12);
       panel.style.height = Math.min(requested, available) + "px";
     };

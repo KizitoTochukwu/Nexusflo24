@@ -166,7 +166,14 @@ Deno.serve(async (req) => {
 
     // 1b. If Meta's postMessage didn't return waba_id / phone_number_id,
     //     recover them from the granted token via /debug_token + /phone_numbers.
-    if (!wabaId || !phoneNumberId) {
+    //     IDs sent by the browser are only accepted when the granted token
+    //     really covers them, so a request cannot point setup at another
+    //     business account or phone number.
+    const suppliedWabaId = wabaId ? String(wabaId) : "";
+    const suppliedPhoneId = phoneNumberId ? String(phoneNumberId) : "";
+    wabaId = "";
+    phoneNumberId = "";
+    {
       try {
         const debug = await graph<{
           data?: { granular_scopes?: Array<{ scope: string; target_ids?: string[] }> };
@@ -183,13 +190,17 @@ Deno.serve(async (req) => {
             s.scope === "whatsapp_business_management" ||
             s.scope === "whatsapp_business_messaging",
         );
-        const recoveredWabaId = wabaScope?.target_ids?.[0];
-        if (!wabaId && recoveredWabaId) wabaId = recoveredWabaId;
+        const grantedWabaIds = scopes
+          .filter((s) => s.scope === "whatsapp_business_management" || s.scope === "whatsapp_business_messaging")
+          .flatMap((s) => s.target_ids || [])
+          .map(String);
+        if (suppliedWabaId && grantedWabaIds.includes(suppliedWabaId)) wabaId = suppliedWabaId;
+        else if (!suppliedWabaId) wabaId = wabaScope?.target_ids?.[0] || "";
       } catch (err) {
         console.warn("debug_token recovery failed:", (err as Error).message);
       }
 
-      if (wabaId && !phoneNumberId) {
+      if (wabaId) {
         try {
           const phones = await graph<{ data?: Array<{ id: string }> }>(
             `/${encodeURIComponent(wabaId)}/phone_numbers`,
@@ -199,8 +210,9 @@ Deno.serve(async (req) => {
               query: { fields: "id,display_phone_number,verified_name" },
             },
           );
-          const firstPhone = phones?.data?.[0]?.id;
-          if (firstPhone) phoneNumberId = firstPhone;
+          const phoneIds = (phones?.data || []).map((p) => String(p.id));
+          if (suppliedPhoneId && phoneIds.includes(suppliedPhoneId)) phoneNumberId = suppliedPhoneId;
+          else if (!suppliedPhoneId && phoneIds[0]) phoneNumberId = phoneIds[0];
         } catch (err) {
           console.warn("phone_numbers recovery failed:", (err as Error).message);
         }

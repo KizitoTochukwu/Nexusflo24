@@ -8,7 +8,7 @@ type EventType = "order_paid" | "order_shipped" | "seller_new_order";
 async function sendEmail(to: string, subject: string, html: string, replyTo?: string) {
   const key = Deno.env.get("RESEND_API_KEY");
   if (!key) {
-    console.warn("[shop-notify] RESEND_API_KEY missing — skipping email to", to);
+    console.warn("[shop-notify] RESEND_API_KEY missing — skipping email");
     return { skipped: true };
   }
   const from = Deno.env.get("EMAIL_FROM") || "NexusFlo24 <noreply@nexusflo24.com>";

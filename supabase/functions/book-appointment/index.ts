@@ -1,3 +1,4 @@
+import { escapeHtml, maskContact } from "../_shared/html-escape.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { upsertCanonicalContact, linkLeadToContact, recordContactTimeline } from "../_shared/canonicalContact.ts";
 import { dispatchTriggerEvent } from "../_shared/triggerDispatch.ts";
@@ -38,18 +39,25 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
+    const rawBody = await req.json();
+    // Names and notes are shown inside HTML emails, so markup characters are
+    // removed from the name and the notes are length-capped here.
+    const guest_name = typeof rawBody.guest_name === "string"
+      ? rawBody.guest_name.replace(/[<>]/g, "").trim().slice(0, 200)
+      : "";
+    const notes = typeof rawBody.notes === "string" ? rawBody.notes.slice(0, 2000) : "";
+    const guest_phone = typeof rawBody.guest_phone === "string"
+      ? rawBody.guest_phone.replace(/[<>]/g, "").trim().slice(0, 40)
+      : "";
     const {
       booking_page_id,
-      guest_name,
       guest_email,
-      guest_phone,
       start_time,
-      notes,
       sms_consent,
       sms_consent_text,
       sms_consent_timestamp,
       sms_consent_source,
-    } = await req.json();
+    } = rawBody;
 
     if (!booking_page_id || !guest_name || !guest_email || !start_time) {
       return new Response(JSON.stringify({ error: "Missing required fields" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
@@ -110,14 +118,21 @@ Deno.serve(async (req) => {
     let leadId: string | null = null;
     const { data: existingLead } = await supabase
       .from("leads")
-      .select("id, user_id")
+      .select("id, user_id, phone")
       .eq("workspace_id", page.workspace_id)
       .eq("email", guest_email.toLowerCase().trim())
       .maybeSingle();
 
     if (existingLead) {
       leadId = existingLead.id;
-      if (smsConsent) {
+      // A public booking may only record text-message consent for the number
+      // the guest gave: never for a different number already on the lead.
+      const digits = (v: unknown) => String(v ?? "").replace(/\D/g, "");
+      const leadDigits = digits((existingLead as any).phone);
+      const guestDigits = digits(guest_phone);
+      const sameNumber = !leadDigits ||
+        (guestDigits.length >= 7 && leadDigits.slice(-9) === guestDigits.slice(-9));
+      if (smsConsent && sameNumber) {
         await supabase
           .from("leads")
           .update(consentFields)
@@ -444,7 +459,7 @@ Deno.serve(async (req) => {
             ${notes ? `
               <div style="margin-top:16px;padding:14px 16px;background:${surfaceColor};border-radius:8px;border-left:3px solid ${goldColor};">
                 <div style="font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:${mutedColor};font-weight:600;margin-bottom:4px;">Notes</div>
-                <div style="font-size:14px;color:${navyColor};line-height:1.5;word-break:break-word;">${notes}</div>
+                <div style="font-size:14px;color:${navyColor};line-height:1.5;word-break:break-word;">${escapeHtml(notes)}</div>
               </div>` : ""}
           </td></tr>
         </table>`;
@@ -558,7 +573,7 @@ Deno.serve(async (req) => {
         "Booking Confirmed",
         `${formattedDate} · ${formattedTime}`,
         `
-        <p style="margin:0 0 8px;font-size:16px;color:${navyColor};font-weight:600;">Hi ${guest_name},</p>
+        <p style="margin:0 0 8px;font-size:16px;color:${navyColor};font-weight:600;">Hi ${escapeHtml(guest_name)},</p>
         <p style="margin:0 0 4px;font-size:15px;color:${mutedColor};line-height:1.6;">
           Your appointment is locked in. We've added the details below — see you soon.
         </p>
@@ -602,7 +617,7 @@ Deno.serve(async (req) => {
           });
           const data = await resp.json().catch(() => ({} as any));
           if (!resp.ok) {
-            console.error("book-appointment email failed", to, resp.status, data);
+            console.error("book-appointment email failed", resp.status, (data as any)?.name || (data as any)?.message || "");
             await supabase.from("email_logs").insert({
               workspace_id: page.workspace_id, to_email: to, from_email: fromEmail,
               subject, direction: "outbound", status: "failed",
@@ -616,7 +631,7 @@ Deno.serve(async (req) => {
             provider_message_id: (data as any)?.id || null,
           });
         } catch (e) {
-          console.error("book-appointment email exception", to, e);
+          console.error("book-appointment email exception", e instanceof Error ? e.message : "unknown");
         }
       };
 
@@ -632,7 +647,7 @@ Deno.serve(async (req) => {
       if (notifyHost && ownerProfile?.email) {
         const guestRows = `
           ${row(iconUser, "Guest", guest_name)}
-          ${guest_phone ? row(iconMail, "Email", guest_email) : lastRow(iconMail, "Email", guest_email)}
+          ${guest_phone ? row(iconMail, "Email", escapeHtml(guest_email)) : lastRow(iconMail, "Email", escapeHtml(guest_email))}
           ${guest_phone ? lastRow(iconPhone, "Phone", guest_phone) : ""}
         `;
         const ownerHtml = emailLayout(

@@ -1,3 +1,4 @@
+import { trackingSig } from "../_shared/tracking-sig.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { formatEmailBody, wrapEmailTemplate } from "../_shared/email-layout.ts";
 import { deductCredit } from "../_shared/credit-guard.ts";
@@ -587,7 +588,7 @@ Deno.serve(async (req) => {
                 renderedBody = formatEmailBody(interpolate(rawBody, lead));
               }
               const appBaseUrl = "https://nexusflo24.lovable.app";
-              const unsubUrl = `${appBaseUrl}/unsubscribe?lid=${lead_id}&wid=${workspace_id}`;
+              const unsubUrl = `${appBaseUrl}/unsubscribe?lid=${lead_id}&wid=${workspace_id}&sig=${await trackingSig(String(lead_id), String(workspace_id), "unsubscribe")}`;
               const ts = config.templateSettings as Record<string, any> | undefined;
               let html = wrapEmailTemplate(renderedBody, {
                 ...(ts || {}),

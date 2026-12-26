@@ -162,9 +162,11 @@ Deno.serve(async (req) => {
         user_id: string | null;
         phone: string | null;
         email: string | null;
+        full_name: string | null;
+        notes: string | null;
       };
 
-      const leadSelect = "id, tags, user_id, phone, email";
+      const leadSelect = "id, tags, user_id, phone, email, full_name, notes";
 
       const findLeadByEmail = async (): Promise<LeadRow | null> => {
         const { data, error } = await supabase
@@ -212,11 +214,13 @@ Deno.serve(async (req) => {
           updated_at: now,
           last_activity_at: now,
           tags: mergedTags,
-          ...(full_name ? { full_name } : {}),
-          notes: summary,
+          // A public visitor may add details that are missing, never replace
+          // what the workspace already holds on this lead.
+          ...(full_name && !lead.full_name ? { full_name } : {}),
+          ...(!lead.notes ? { notes: summary } : {}),
         };
 
-        if (phone) {
+        if (phone && !lead.phone) {
           const phoneOwner = await findLeadByPhone();
           if (!phoneOwner || phoneOwner.id === lead.id) {
             payload.phone = phone;

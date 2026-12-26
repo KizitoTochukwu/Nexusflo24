@@ -1,6 +1,7 @@
 // Automation Store checkout: creates the order record and a Stripe Checkout session.
 // One-time setup fees are charged in GBP. An optional managed plan is added as a
 // monthly subscription with the setup fees attached to the first invoice.
+import { appOrigin } from "../_shared/app-origin.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -109,6 +110,14 @@ serve(async (req) => {
       userId = data.user?.id ?? null;
     }
 
+    // An order is only attached to a workspace when the signed-in buyer
+    // belongs to it; a visitor cannot file an order under someone else's.
+    let orderWorkspaceId: string | null = null;
+    if (userId && typeof body.workspaceId === "string" && /^[0-9a-f-]{36}$/i.test(body.workspaceId)) {
+      const { data: member } = await supabase.rpc("is_workspace_member", { _user_id: userId, _workspace_id: body.workspaceId });
+      if (member === true) orderWorkspaceId = body.workspaceId;
+    }
+
     const monthlyBase = plan?.pricePence ?? 0;
 
     // Resolve the charging currency. Catalogue prices are stored in GBP pence;
@@ -146,7 +155,7 @@ serve(async (req) => {
       .from("store_orders")
       .insert({
         user_id: userId,
-        workspace_id: body.workspaceId ?? null,
+        workspace_id: orderWorkspaceId,
         email,
         full_name: body.customer.full_name ?? null,
         phone: body.customer.phone ?? null,
@@ -182,7 +191,7 @@ serve(async (req) => {
       apiVersion: "2025-08-27.basil",
     });
 
-    const origin = req.headers.get("origin") || "https://nexusflo24.lovable.app";
+    const origin = appOrigin(req);
     const successUrl = `${origin}/automations/success?order=${order.id}`;
     const cancelUrl = `${origin}/automations/checkout?cancelled=1`;
 
@@ -199,7 +208,7 @@ serve(async (req) => {
       type: "store_order",
       orderId: order.id,
       userId: userId ?? "",
-      workspaceId: body.workspaceId ?? "",
+      workspaceId: orderWorkspaceId ?? "",
     };
 
     let session: Stripe.Checkout.Session;

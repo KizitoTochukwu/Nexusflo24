@@ -253,6 +253,13 @@
       "when": 1798209331034,
       "tag": "0035_scheduler_last_signed_run",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1798287460217,
+      "tag": "0036_tighten_member_permissions_and_helper_checks",
+      "breakpoints": true
     }
   ]
 }

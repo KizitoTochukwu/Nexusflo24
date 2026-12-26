@@ -121,7 +121,17 @@ export function launchEmbeddedSignup(
 
     const messageHandler = (event: MessageEvent) => {
       if (typeof event.data !== "string") return;
-      if (!event.origin.endsWith("facebook.com")) return;
+      // Exactly facebook.com or one of its subdomains, over https: a
+      // look-alike such as notfacebook.com must not pass.
+      let host = "";
+      try {
+        const o = new URL(event.origin);
+        if (o.protocol !== "https:") return;
+        host = o.hostname;
+      } catch {
+        return;
+      }
+      if (host !== "facebook.com" && !host.endsWith(".facebook.com")) return;
       try {
         const data = JSON.parse(event.data);
         if (data.type !== "WA_EMBEDDED_SIGNUP") return;

@@ -30,6 +30,11 @@ Deno.serve(async (req) => {
     const size = Number(body.size) || 0;
 
     if (!formId || !fileName) return json({ error: "form_id and file_name are required" }, 400);
+    if (!Number.isFinite(size) || size <= 0) return json({ error: "File size is required" }, 400);
+    // Files that a browser could run are never accepted, whatever the form allows.
+    if (/\.(html?|xhtml|svg|js|mjs|php\d?|phtml|exe|dll|bat|cmd|com|msi|sh|jar|scr|vbs|ps1|apk|app|hta)$/i.test(fileName.trim())) {
+      return json({ error: "File type is not allowed" }, 400);
+    }
 
     const { data: form } = await supabase
       .from("forms")
@@ -44,7 +49,8 @@ Deno.serve(async (req) => {
     const field = fields.find((f: any) => f.name === fieldName && f.type === "file");
     if (!field) return json({ error: "Unknown upload field" }, 400);
 
-    const maxBytes = (Number(field.max_size_mb) || 10) * 1024 * 1024;
+    // Capped here at 25MB; the storage bucket enforces its own hard size limit on the real upload.
+    const maxBytes = Math.min(Number(field.max_size_mb) || 10, 25) * 1024 * 1024;
     if (size > maxBytes) {
       return json({ error: `File is larger than ${Math.round(maxBytes / 1048576)}MB` }, 400);
     }

@@ -42,3 +42,8 @@
 - Guest access to a shop order is proved by the order's private `access_token` (the `k` link parameter) or a signed-in buyer with a confirmed email, never by an email typed into the request.
 - The iPhone/Android app lives in `expo/` and shares the web app's Lovable Cloud backend and accounts; it reads and writes only through zod-declared operations in `src/routes/api/public/mobile/` (generated client `expo/lib/api.gen.ts`), never direct table access, so installed builds survive schema changes and row-level security applies as the caller.
 - Phone screens import data operations from `expo/lib/sample-data.ts`, which passes through to the generated client unless a link carries `lovable-sample-data=1`; store screenshots then show made-up records and never a real customer's details.
+
+- Links handed to outside services (payment return pages, sign-in return pages) are built with `appOrigin()` from `supabase/functions/_shared/app-origin.ts`, which only honours the platform's own addresses, so a request header or body can never choose where a customer lands.
+- Visitor-supplied text is escaped with `_shared/html-escape.ts` before entering an HTML email, rich text is cleaned with `src/lib/safeHtml.ts` before `dangerouslySetInnerHTML`, and CSV cells go through `csvEscape` in `src/lib/crm/csv.ts`, keeping injection defences in one place each.
+- Backend functions identify the caller before looking up a record by a request-supplied ID and answer "not found" to non-members, so IDs cannot be probed; logs never contain emails or phone numbers.
+- Unsubscribe links carry a `tracking-sig` signature (purpose `unsubscribe`); unsigned links are honoured only during the dated grace period in `unsubscribe/index.ts`.

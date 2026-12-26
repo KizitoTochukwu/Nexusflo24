@@ -61,10 +61,10 @@ export default function EmbedCodeDialog({ workspaceId, funnelName }: Props) {
 ></iframe>
 <script>
 window.addEventListener("message",function(e){
-  if(e.data&&e.data.type==="nexusflo-embed-resize"){
-    var f=document.querySelector('iframe[src*="${workspaceId}"]');
-    if(f)f.style.height=e.data.height+"px";
-  }
+  if(e.origin!=="${origin}"||!e.data||e.data.type!=="nexusflo-embed-resize")return;
+  var f=document.querySelector('iframe[src*="${workspaceId}"]');
+  var h=Number(e.data.height);
+  if(f&&e.source===f.contentWindow&&h>=100&&h<=20000)f.style.height=h+"px";
 });
 </script>`;
 
@@ -77,9 +77,9 @@ window.addEventListener("message",function(e){
   f.title="Lead Capture Form";
   d.getElementById("nexusflo-form").appendChild(f);
   window.addEventListener("message",function(e){
-    if(e.data&&e.data.type==="nexusflo-embed-resize"){
-      f.style.height=e.data.height+"px";
-    }
+    if(e.origin!=="${origin}"||e.source!==f.contentWindow||!e.data||e.data.type!=="nexusflo-embed-resize")return;
+    var h=Number(e.data.height);
+    if(h>=100&&h<=20000)f.style.height=h+"px";
   });
 })();
 </script>`;

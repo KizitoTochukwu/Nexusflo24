@@ -33,18 +33,41 @@ const server = createServer((req, res) => {
 
 const wss = new WebSocketServer({ noServer: true });
 
-server.on("upgrade", (req, socket, head) => {
+const refuse = (socket: import("node:stream").Duplex) => {
+  try {
+    socket.write("HTTP/1.1 401 Unauthorized\r\nConnection: close\r\n\r\n");
+  } catch {
+    // socket already gone
+  }
+  socket.destroy();
+};
+
+// A connection is only accepted once the platform has confirmed the per-call
+// token: anything without a well-formed, valid token is refused before the
+// WebSocket is opened.
+const TOKEN_SHAPE = /^[A-Za-z0-9_-]{16,4096}\.[A-Za-z0-9_-]{16,256}$/;
+
+server.on("upgrade", async (req, socket, head) => {
   const url = new URL(req.url || "/", "http://localhost");
   if (url.pathname !== "/twilio") {
     socket.destroy();
     return;
   }
   const token = url.searchParams.get("token") || "";
-  if (!token) {
-    socket.destroy();
+  if (!TOKEN_SHAPE.test(token)) {
+    refuse(socket);
     return;
   }
-  wss.handleUpgrade(req, socket, head, (ws) => handleCall(ws, token));
+  let session: any;
+  try {
+    session = await platform.start(token);
+    if (!session?.call?.id) throw new Error("no call for this token");
+  } catch (err) {
+    console.error("[gateway] connection refused: token not accepted", err instanceof Error ? err.message : "");
+    refuse(socket);
+    return;
+  }
+  wss.handleUpgrade(req, socket, head, (ws) => handleCall(ws, token, session));
 });
 
 interface Turn {
@@ -53,9 +76,8 @@ interface Turn {
   content: string;
 }
 
-async function handleCall(twilioWs: WebSocket, token: string) {
+async function handleCall(twilioWs: WebSocket, token: string, session: any) {
   let streamSid = "";
-  let session: any = null;
   let openai: WebSocket | null = null;
   const turns: Turn[] = [];
   let closed = false;
@@ -63,14 +85,6 @@ async function handleCall(twilioWs: WebSocket, token: string) {
   const apiKey = process.env.OPENAI_REALTIME_API_KEY;
   if (!apiKey) {
     console.error("[gateway] OPENAI_REALTIME_API_KEY is not configured");
-    twilioWs.close();
-    return;
-  }
-
-  try {
-    session = await platform.start(token);
-  } catch (err) {
-    console.error("[gateway] could not start session", err);
     twilioWs.close();
     return;
   }

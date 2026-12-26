@@ -98,7 +98,16 @@ export function useGoogleCalendarConnect() {
   const qc = useQueryClient();
 
   useEffect(() => {
+    // The sign-in popup is served by the backend, so only messages from the
+    // backend's address (or this app) count as a "connected" notice.
+    const trusted = new Set<string>([window.location.origin]);
+    try {
+      trusted.add(new URL(import.meta.env.VITE_SUPABASE_URL as string).origin);
+    } catch {
+      // no backend address configured: only this app's own messages count
+    }
     const handler = (e: MessageEvent) => {
+      if (!trusted.has(e.origin)) return;
       if (e.data?.type === "GOOGLE_CALENDAR_CONNECTED") {
         qc.invalidateQueries({ queryKey: ["google-calendar-status"] });
         qc.invalidateQueries({ queryKey: ["google-calendar-list"] });

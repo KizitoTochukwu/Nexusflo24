@@ -1,6 +1,8 @@
 // Twilio WhatsApp status callback — updates whatsapp_messages.status by
 // provider_message_id (MessageSid).
 
+import { resolveChannelCredentials } from "../_shared/channel-credentials.ts";
+import { validateTwilioSignature } from "../_shared/voice-gateway-token.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -44,6 +46,44 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
+
+    // Only Twilio may report delivery: find the message, then check the
+    // request signature against that workspace's Twilio credentials.
+    const { data: known } = await adminClient
+      .from("whatsapp_messages")
+      .select("workspace_id")
+      .eq("provider", "twilio")
+      .eq("provider_message_id", sid)
+      .maybeSingle();
+    const signature = req.headers.get("x-twilio-signature");
+    let verified = false;
+    if (known?.workspace_id && signature) {
+      const tokens = new Set<string>();
+      try {
+        const creds = await resolveChannelCredentials(known.workspace_id, "whatsapp", {
+          auth_token: Deno.env.get("TWILIO_AUTH_TOKEN"),
+        });
+        const t = String(creds?.config?.auth_token || "").trim();
+        if (t) tokens.add(t);
+      } catch (_e) { /* fall back to the platform token */ }
+      const platformToken = (Deno.env.get("TWILIO_AUTH_TOKEN") || "").trim();
+      if (platformToken) tokens.add(platformToken);
+      const reqUrl = new URL(req.url);
+      const urls = new Set<string>([
+        req.url,
+        req.url.replace(/^http:/, "https:"),
+        `${Deno.env.get("SUPABASE_URL")}/functions/v1/twilio-whatsapp-status${reqUrl.search}`,
+      ]);
+      outer: for (const token of tokens) {
+        for (const url of urls) {
+          if (await validateTwilioSignature(token, url, params, signature)) { verified = true; break outer; }
+        }
+      }
+    }
+    if (!verified) {
+      console.warn("twilio-whatsapp-status: unsigned or unverifiable status ignored");
+      return new Response("OK", { status: 200 });
+    }
 
     const mapped = mapStatus(status);
     const { data: msg } = await adminClient

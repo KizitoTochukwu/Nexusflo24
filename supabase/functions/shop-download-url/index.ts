@@ -44,7 +44,7 @@ serve(async (req) => {
 
     const { data: signed, error } = await admin.storage
       .from("store-downloads")
-      .createSignedUrl(file.storage_path, 60 * 15, { download: file.file_name ?? undefined });
+      .createSignedUrl(file.storage_path, 120, { download: file.file_name ?? undefined });
     if (error || !signed?.signedUrl) throw error ?? new Error("Could not create a download link.");
 
     return json({ url: signed.signedUrl, fileName: file.file_name, expiresInSeconds: 900 });

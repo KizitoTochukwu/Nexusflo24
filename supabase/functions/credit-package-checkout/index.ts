@@ -1,3 +1,4 @@
+import { appOrigin } from "../_shared/app-origin.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 
@@ -43,7 +44,7 @@ Deno.serve(async (req) => {
     const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!, { apiVersion: "2025-08-27.basil" as any });
     const customers = await stripe.customers.list({ email, limit: 1 });
     const customerId = customers.data[0]?.id;
-    const origin = req.headers.get("origin") || "";
+    const origin = appOrigin(req);
 
     const session = await stripe.checkout.sessions.create({
       customer: customerId,

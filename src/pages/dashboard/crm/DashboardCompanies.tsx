@@ -1,3 +1,4 @@
+import { csvEscape } from "@/lib/crm/csv";
 import { useMemo, useState } from "react";
 import { useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
@@ -21,10 +22,6 @@ import { COMPANY_SIZE_BANDS, INDUSTRIES, LIFECYCLE_STAGES, lifecycleMeta } from 
 import CompanyCreateDrawer from "@/components/crm/CompanyCreateDrawer";
 import SavedViewsMenu from "@/components/crm/SavedViewsMenu";
 
-const csvEscape = (v: unknown) => {
-  const s = v == null ? "" : Array.isArray(v) ? v.join("; ") : String(v);
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-};
 
 const DashboardCompanies = () => {
   const workspaceId = useWorkspaceId();

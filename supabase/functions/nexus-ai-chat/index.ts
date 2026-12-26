@@ -80,7 +80,22 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const { messages, capturedLead, humanHandoff, workspaceId } = await req.json();
+    const { messages: rawMessages, capturedLead, humanHandoff, workspaceId } = await req.json();
+    // Visitors can only speak as themselves: every message is forced to the
+    // user or assistant role, and the conversation is size-capped, so a
+    // request cannot add its own instructions for the assistant.
+    const messages = (Array.isArray(rawMessages) ? rawMessages : [])
+      .filter((m: any) => m && typeof m.content === "string" && m.content.trim())
+      .slice(-30)
+      .map((m: any) => ({
+        role: m.role === "assistant" ? "assistant" : "user",
+        content: String(m.content).slice(0, 4000),
+      }));
+    if (messages.length === 0) {
+      return new Response(JSON.stringify({ error: "A message is required" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
 
@@ -138,16 +153,25 @@ serve(async (req) => {
     // Human handoff: create a notification for the workspace owner + WhatsApp/SMS alert
     if (humanHandoff) {
       try {
-        if (workspace) {
+        // One handoff alert per workspace every five minutes, so repeated
+        // requests cannot flood the owner with notices and text messages.
+        const { data: recentHandoff } = workspace
+          ? await adminClient.from("notifications").select("id")
+              .eq("workspace_id", workspace.id).eq("type", "human_handoff")
+              .gte("created_at", new Date(Date.now() - 5 * 60 * 1000).toISOString()).limit(1)
+          : { data: null };
+        const handoffName = typeof humanHandoff.name === "string" ? humanHandoff.name.replace(/[<>]/g, "").slice(0, 100) : "";
+        const handoffEmail = typeof humanHandoff.email === "string" ? humanHandoff.email.replace(/[<>\s]/g, "").slice(0, 255) : "";
+        if (workspace && !(recentHandoff && recentHandoff.length > 0)) {
           await adminClient.from("notifications").insert({
             workspace_id: workspace.id,
             user_id: workspace.owner_user_id,
             title: "🙋 Human Agent Requested",
-            body: humanHandoff.name
-              ? `${humanHandoff.name} (${humanHandoff.email || "no email"}) wants to speak with a team member.`
+            body: handoffName
+              ? `${handoffName} (${handoffEmail || "no email"}) wants to speak with a team member.`
               : "A visitor requested to speak with a human agent via the chatbot.",
             type: "human_handoff",
-            meta: { name: humanHandoff.name || null, email: humanHandoff.email || null },
+            meta: { name: handoffName || null, email: handoffEmail || null },
           });
           console.log("Human handoff notification created for workspace", workspace.id);
 
@@ -184,7 +208,7 @@ serve(async (req) => {
                 });
                 if (waRes.ok) {
                   sent = true;
-                  console.log("Human handoff WhatsApp alert sent to", profile.phone);
+                  console.log("Human handoff WhatsApp alert sent for workspace", workspace.id);
                 } else {
                   console.warn("WhatsApp alert failed, will try SMS:", await waRes.text());
                 }
@@ -208,7 +232,7 @@ serve(async (req) => {
                       }),
                   });
                   if (smsRes.ok) {
-                    console.log("Human handoff SMS alert sent to", profile.phone);
+                    console.log("Human handoff SMS alert sent for workspace", workspace.id);
                   } else {
                     console.warn("SMS alert also failed:", await smsRes.text());
                   }

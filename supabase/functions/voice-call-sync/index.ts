@@ -1,6 +1,7 @@
 // Syncs a phone call into the CRM: one contact, a timeline entry and an
 // optional opportunity. Called by the voice gateway after a call ends, and by
 // the Call Inbox when someone asks to re-sync a call.
+import { getCaller, isTrustedCaller } from "../_shared/trusted-caller.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { requireInternalOrWorkspaceMember } from "../_shared/caller-auth.ts";
 import { syncCallToCrm } from "../_shared/voiceCrm.ts";
@@ -33,16 +34,22 @@ Deno.serve(async (req) => {
       return json({ error: "A valid call_session_id is required" }, 400);
     }
 
+    // Identify the caller before looking anything up, so an anonymous request
+    // cannot tell an existing call from a missing one.
+    if (!(await isTrustedCaller(req, admin)) && !(await getCaller(req, admin))) {
+      return json({ error: "Unauthorized" }, 401);
+    }
+
     const { data: call, error } = await admin
       .from("voice_call_sessions")
       .select("id, workspace_id")
       .eq("id", callSessionId)
       .maybeSingle();
-    if (error) return json({ error: error.message }, 500);
+    if (error) return json({ error: "Could not load this call" }, 500);
     if (!call) return json({ error: "Call not found" }, 404);
 
     const denied = await requireInternalOrWorkspaceMember(req, admin, call.workspace_id);
-    if (denied) return denied;
+    if (denied) return json({ error: "Call not found" }, 404);
 
     const result = await syncCallToCrm(admin, callSessionId);
     return json({ ok: true, ...result });

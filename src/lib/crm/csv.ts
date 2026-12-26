@@ -1,8 +1,17 @@
 /** Shared CSV export helpers for the CRM module. */
 
+/**
+ * Stops a spreadsheet from treating a cell as a formula. Text starting with
+ * =, +, -, @, a tab or a carriage return gets a leading apostrophe; plain
+ * numbers and phone numbers (digits and punctuation only) are left as they are.
+ */
+export const neutraliseFormula = (s: string) =>
+  /^[=+\-@\t\r]/.test(s) && !/^[+-]?[\d\s().,-]+$/.test(s) ? `'${s}` : s;
+
 export const csvEscape = (v: unknown) => {
-  const s = v == null ? "" : Array.isArray(v) ? v.join("; ") : String(v);
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  const raw = v == null ? "" : Array.isArray(v) ? v.join("; ") : String(v);
+  const s = neutraliseFormula(raw);
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
 export function buildCsv<T extends Record<string, any>>(

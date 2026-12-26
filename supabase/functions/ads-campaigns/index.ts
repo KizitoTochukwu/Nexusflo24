@@ -89,6 +89,11 @@ async function log(admin: any, c: any, status: string, message: string, details:
   }).then(() => undefined, () => undefined);
 }
 
+/** True when a stored image path sits inside this workspace's own folder. */
+function isWorkspaceMediaPath(path: string, workspaceId: string): boolean {
+  return path.startsWith(`${workspaceId}/`) && !path.includes("..") && !path.includes("//") && !path.includes("\\");
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
@@ -136,6 +141,9 @@ Deno.serve(async (req) => {
       if (campaign && !["draft", "failed"].includes(campaign.status)) return json({ error: "Only drafts can be edited here" }, 409);
       if (d.media_type === "video" && d.video_path && !isWorkspaceVideoPath(d.video_path, workspaceId)) {
         return json({ error: "Choose a video from this workspace's AI Video Studio" }, 400);
+      }
+      if (d.image_path && !isWorkspaceMediaPath(d.image_path, workspaceId)) {
+        return json({ error: "Choose an image uploaded to this workspace" }, 400);
       }
       let account: any = null;
       if (d.ad_account_id) {
@@ -199,6 +207,7 @@ Deno.serve(async (req) => {
       if (!campaign.page_id) return json({ error: "Choose the Facebook Page the ad runs as." }, 400);
       if (d.instagram_feed && !campaign.instagram_actor_id) return json({ error: "Instagram placement needs an Instagram account linked to the chosen Page." }, 400);
       if (d.media_type === "video" && !isWorkspaceVideoPath(d.video_path ?? "", campaign.workspace_id)) return json({ error: "Choose a video from this workspace's AI Video Studio" }, 400);
+      if (d.image_path && !isWorkspaceMediaPath(d.image_path, campaign.workspace_id)) return json({ error: "Choose an image uploaded to this workspace" }, 400);
 
       // Claim: only one launch may run at a time for this campaign.
       const stale = new Date(Date.now() - 10 * 60_000).toISOString();

@@ -1,3 +1,4 @@
+import { safeRichHtml } from "@/lib/safeHtml";
 import { useRef, useState, useCallback, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from "@/components/ui/tooltip";
@@ -402,7 +403,7 @@ export default function BlogContentEditor({ value, onChange }: BlogContentEditor
           onInput={emitChange}
           onPaste={handlePaste}
           onBlur={emitChange}
-          dangerouslySetInnerHTML={{ __html: value }}
+          dangerouslySetInnerHTML={{ __html: safeRichHtml(value) }}
           data-placeholder="Start writing your article content here..."
         />
         

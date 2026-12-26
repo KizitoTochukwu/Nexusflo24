@@ -1,4 +1,5 @@
 // Paystack checkout (NGN). Supports subscription (with plan code) and one-time credit purchases.
+import { appOrigin } from "../_shared/app-origin.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -49,7 +50,7 @@ serve(async (req) => {
     if (!user?.email) throw new Error("User not authenticated");
 
     const body = (await req.json()) as SubBody | CreditBody;
-    const origin = req.headers.get("origin") || "https://nexusflo24.lovable.app";
+    const origin = appOrigin(req);
     const currency = (body.currency || "NGN").toUpperCase();
 
     let planKey: string;

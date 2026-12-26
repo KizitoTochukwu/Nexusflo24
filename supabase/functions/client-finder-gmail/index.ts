@@ -1,6 +1,7 @@
 // AI Client Finder — Gmail mailbox connection via Lovable's App User Connector.
 // Each workspace member connects their own Gmail account; the gateway holds the
 // provider tokens and this function only stores an encrypted per-user handle.
+import { appOrigin } from "../_shared/app-origin.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { adminClient, cfCors, cfJson, checkEntitlement, requireMember } from "../_shared/client-finder.ts";
 import {
@@ -63,8 +64,7 @@ serve(async (req) => {
       const allowance = await checkEntitlement(admin, workspaceId, "mailboxes");
       if (allowance) return allowance;
 
-      const origin = String(body.origin ?? "");
-      if (!/^https?:\/\//.test(origin)) return cfJson({ error: "A valid app address is required." }, 400);
+      const origin = appOrigin(req, String(body.origin ?? ""));
       const returnUrl = new URL("/oauth/gmail/return", origin).toString();
 
       const existing = await getConnectionKeyForUser(userId, CONNECTOR_ID);

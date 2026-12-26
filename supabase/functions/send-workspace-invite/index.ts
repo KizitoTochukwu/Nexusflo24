@@ -32,9 +32,9 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
-    const { inviteId, workspaceId, email, role } = await req.json();
+    const { inviteId, workspaceId } = await req.json();
 
-    if (!workspaceId || !email) {
+    if (!workspaceId || !inviteId) {
       return new Response(JSON.stringify({ error: "Missing fields" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
@@ -54,9 +54,17 @@ Deno.serve(async (req) => {
     if (resendKey) {
       const { data: invite } = await adminClient
         .from("workspace_invites")
-        .select("token")
+        .select("token, email, role")
         .eq("id", inviteId)
-        .single();
+        .eq("workspace_id", workspaceId)
+        .maybeSingle();
+      // The email only ever goes to the address saved on the invitation.
+      if (!invite?.token || !invite.email) {
+        return new Response(JSON.stringify({ error: "Invitation not found" }), { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+      const email = String(invite.email);
+      const role = ["owner", "admin", "member", "viewer", "manager", "editor"].includes(String(invite.role)) ? String(invite.role) : "member";
+      const esc = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] as string));
 
       const acceptUrl = `${Deno.env.get("SUPABASE_URL")}/functions/v1/accept-invite?token=${invite?.token}`;
 
@@ -67,7 +75,7 @@ Deno.serve(async (req) => {
           from: `NexusFlo24 <${fromEmail}>`,
           to: [email],
           subject: `You've been invited to ${ws?.name || "a workspace"} on NexusFlo24`,
-          html: `<h2>You're invited!</h2><p>You've been invited to join <strong>${ws?.name || "a workspace"}</strong> as a <strong>${role}</strong>.</p><p><a href="${acceptUrl}" style="display:inline-block;padding:12px 24px;background:#D4AF37;color:#0B1F3B;text-decoration:none;border-radius:6px;font-weight:bold;">Accept Invitation</a></p><p>This invitation expires in 7 days.</p>`,
+          html: `<h2>You're invited!</h2><p>You've been invited to join <strong>${esc(ws?.name || "a workspace")}</strong> as a <strong>${role}</strong>.</p><p><a href="${acceptUrl}" style="display:inline-block;padding:12px 24px;background:#D4AF37;color:#0B1F3B;text-decoration:none;border-radius:6px;font-weight:bold;">Accept Invitation</a></p><p>This invitation expires in 7 days.</p>`,
         }),
       });
     }

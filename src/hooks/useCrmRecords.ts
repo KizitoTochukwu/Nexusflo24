@@ -222,7 +222,7 @@ export function useUploadCrmFile() {
 }
 
 export async function getCrmFileUrl(storagePath: string) {
-  const { data, error } = await supabase.storage.from("crm-files").createSignedUrl(storagePath, 60 * 10);
+  const { data, error } = await supabase.storage.from("crm-files").createSignedUrl(storagePath, 60);
   if (error) throw error;
   return data.signedUrl;
 }

@@ -59,14 +59,14 @@ serve(async (req) => {
   if (!campaign) return cfJson({ error: "Campaign not found." }, 404);
 
   const { data: offer } = campaign.offer_id
-    ? await admin.from("prospecting_offers").select("*").eq("id", campaign.offer_id).maybeSingle()
+    ? await admin.from("prospecting_offers").select("*").eq("id", campaign.offer_id).eq("workspace_id", campaign.workspace_id).maybeSingle()
     : { data: null as any };
   if (!offer) {
     return cfJson({ error: "Attach an offer to this campaign before generating a sequence." }, 400);
   }
 
   const { data: icp } = campaign.icp_id
-    ? await admin.from("ideal_customer_profiles").select("*").eq("id", campaign.icp_id).maybeSingle()
+    ? await admin.from("ideal_customer_profiles").select("*").eq("id", campaign.icp_id).eq("workspace_id", campaign.workspace_id).maybeSingle()
     : { data: null as any };
 
   // Research grounding: only findings stored for this workspace/offer may be cited.

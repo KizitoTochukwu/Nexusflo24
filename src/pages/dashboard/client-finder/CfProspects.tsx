@@ -23,7 +23,7 @@ import {
   type ImportRow,
 } from "@/hooks/useClientFinder";
 import { autoMapHeaders, IMPORT_FIELDS, parseCsv, SAMPLE_CSV, type ImportFieldKey } from "@/lib/clientFinder/csv";
-import { downloadCsv } from "@/lib/crm/csv";
+import { csvEscape, downloadCsv } from "@/lib/crm/csv";
 
 export default function CfProspects() {
   const workspaceId = useWorkspaceId();
@@ -146,10 +146,7 @@ export default function CfProspects() {
     const body = visible
       .map((c) =>
         [c.name, c.domain, c.industry, c.country, c.fit_score, c.fit_explanation, c.status]
-          .map((v) => {
-            const s = v == null ? "" : String(v);
-            return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-          })
+          .map((v) => csvEscape(v))
           .join(","),
       )
       .join("\n");

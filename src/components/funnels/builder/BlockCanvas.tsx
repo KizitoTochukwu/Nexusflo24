@@ -1,3 +1,4 @@
+import { safeRichHtml } from "@/lib/safeHtml";
 import { useState } from "react";
 import { Block, BLOCK_LABELS } from "./blockTypes";
 import { isContainer } from "./blockTreeUtils";
@@ -99,7 +100,7 @@ function renderBlockContent(block: Block) {
       if (headingHasHtml) {
         return (
           <div style={headingWrapStyle}>
-            <Tag className={headingClass} style={headingInnerStyle} dangerouslySetInnerHTML={{ __html: sanitizedHeading }} />
+            <Tag className={headingClass} style={headingInnerStyle} dangerouslySetInnerHTML={{ __html: safeRichHtml(sanitizedHeading) }} />
           </div>
         );
       }
@@ -128,7 +129,7 @@ function renderBlockContent(block: Block) {
         const htmlContent = rawText.replace(/\n/g, "<br/>");
         return (
           <div style={textWrapStyle}>
-            <div className="text-sm leading-relaxed" style={textInnerStyle} dangerouslySetInnerHTML={{ __html: htmlContent }} />
+            <div className="text-sm leading-relaxed" style={textInnerStyle} dangerouslySetInnerHTML={{ __html: safeRichHtml(htmlContent) }} />
           </div>
         );
       }

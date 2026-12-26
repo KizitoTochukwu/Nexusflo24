@@ -1,3 +1,4 @@
+import { appOrigin } from "../_shared/app-origin.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -75,7 +76,7 @@ serve(async (req) => {
       customerId = newCustomer.id;
     }
 
-    const origin = req.headers.get("origin") || "https://nexusflo24.lovable.app";
+    const origin = appOrigin(req);
     const successUrl = workspaceId
       ? `${origin}/dashboard/${workspaceId}/overview?checkout=success`
       : `${origin}/dashboard?checkout=success`;

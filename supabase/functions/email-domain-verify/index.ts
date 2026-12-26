@@ -1,3 +1,4 @@
+import { getCaller, isTrustedCaller, requireTrustedOrMember } from "../_shared/trusted-caller.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -27,7 +28,15 @@ Deno.serve(async (req) => {
       .select("*")
       .eq("sender_profile_id", sender_profile_id)
       .maybeSingle();
-    if (error || !row) return json({ error: "sender not found" }, 404);
+    const access = row ? await requireTrustedOrMember(req, admin, row.workspace_id, corsHeaders) : null;
+    if (error || !row || !access) {
+      // Callers without a session learn nothing about which senders exist.
+      const known = (await isTrustedCaller(req, admin)) || !!(await getCaller(req, admin));
+      return json({ error: known ? "sender not found" : "unauthorized" }, known ? 404 : 401);
+    }
+    if (access.refused) {
+      return access.refused.status === 401 ? json({ error: "unauthorized" }, 401) : json({ error: "sender not found" }, 404);
+    }
 
     const domain = row.domain;
     if (!domain) return json({ error: "no domain on sender" }, 400);

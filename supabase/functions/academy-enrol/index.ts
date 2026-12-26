@@ -1,6 +1,8 @@
 // Academy enrolment: stores the enrolment form, then opens checkout for paid
 // courses in the student's chosen currency — Stripe for GBP/USD/EUR, Paystack
 // for NGN. "verify" confirms payment after the provider redirects back.
+import { getCaller } from "../_shared/trusted-caller.ts";
+import { appOrigin } from "../_shared/app-origin.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -71,9 +73,15 @@ serve(async (req) => {
       if (status !== "pending_payment") await fulfilAcademyEnrolment(db, id);
       // Purchase is only reported for paid, server-verified enrolments.
       const paidVerified = status !== "pending_payment" && en.amount_minor > 0;
+      // The booking link is pre-filled with the student's name, email and
+      // phone only for the signed-in student; anyone else holding the
+      // enrolment reference gets the plain booking page.
+      const viewer = await getCaller(req, db);
+      const isStudent = !!viewer && ((en.user_id && en.user_id === viewer.id)
+        || (!!viewer.verifiedEmail && viewer.verifiedEmail === String(en.email || "").toLowerCase()));
       return json({
         status, course_title: en.course_title,
-        booking_url: status !== "pending_payment" ? academyBookingUrl(en) : null,
+        booking_url: status !== "pending_payment" ? academyBookingUrl(en, isStudent) : null,
         purchase: paidVerified ? {
           event_id: `academy_purchase_${en.id}`,
           course_slug: en.course_slug ?? null,
@@ -138,7 +146,7 @@ serve(async (req) => {
       return json({ enrolmentId: en.id, status: "awaiting_date" });
     }
 
-    const origin = req.headers.get("origin") || "https://nexusflo24.com";
+    const origin = appOrigin(req);
     const successUrl = `${origin}/academy/${course.slug}?enrolment=${en.id}`;
 
     if (currency === "NGN") {

@@ -1,3 +1,4 @@
+import { escapeHtml, maskContact } from "../_shared/html-escape.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -208,7 +209,7 @@ Deno.serve(async (req) => {
         booking.guest_email,
         `Booking Rescheduled: ${page.name} – ${formattedDate}`,
         emailLayout("Booking Rescheduled", `
-          <p style="margin:0 0 16px;font-size:16px;color:${navyColor};">Hi ${booking.guest_name},</p>
+          <p style="margin:0 0 16px;font-size:16px;color:${navyColor};">Hi ${escapeHtml(booking.guest_name)},</p>
           <p style="margin:0 0 16px;font-size:14px;color:#374151;">Your appointment has been rescheduled to:</p>
           <table width="100%" cellpadding="0" cellspacing="0" style="margin:16px 0;">
             <tr><td style="padding:12px 16px;background:#ffffff;border-radius:8px;border:1px solid #e5e7eb;">
@@ -233,7 +234,7 @@ Deno.serve(async (req) => {
           `Booking Rescheduled: ${booking.guest_name} – ${page.name}`,
           emailLayout("Appointment Rescheduled", `
             <p style="margin:0 0 16px;font-size:16px;color:${navyColor};">Hi ${ownerProfile.full_name || "there"},</p>
-            <p style="margin:0 0 16px;font-size:14px;color:#374151;"><strong>${booking.guest_name}</strong> rescheduled their appointment:</p>
+            <p style="margin:0 0 16px;font-size:14px;color:#374151;"><strong>${escapeHtml(booking.guest_name)}</strong> rescheduled their appointment:</p>
             <table width="100%" cellpadding="0" cellspacing="0" style="margin:16px 0;">
               <tr><td style="padding:12px 16px;background:#ffffff;border-radius:8px;border:1px solid #e5e7eb;">
                 <p style="margin:0 0 4px;font-size:14px;color:${navyColor};">📅 ${formattedDate}</p>

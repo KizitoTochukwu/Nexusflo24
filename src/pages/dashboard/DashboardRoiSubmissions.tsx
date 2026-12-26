@@ -1,3 +1,4 @@
+import { csvEscape } from "@/lib/crm/csv";
 import { useMemo, useState } from "react";
 import { Link, useParams } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
@@ -105,7 +106,7 @@ export default function DashboardRoiSubmissions() {
       r.created_at,
     ]);
     const csv = [headers, ...rows]
-      .map((row) => row.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","))
+      .map((row) => row.map((v) => csvEscape(v)).join(","))
       .join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);

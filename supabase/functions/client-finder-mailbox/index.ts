@@ -185,9 +185,18 @@ serve(async (req) => {
   if (action === "disconnect") {
     const id = String(body.mailbox_id ?? "");
     const { data: mailbox } = await admin
-      .from("prospecting_mailboxes").select("id, email, provider")
+      .from("prospecting_mailboxes").select("id, email, provider, created_by")
       .eq("id", id).eq("workspace_id", workspaceId).maybeSingle();
     if (!mailbox) return cfJson({ error: "Mailbox not found." }, 404);
+    // A mailbox can be disconnected by the person who connected it or by a
+    // workspace admin, never by any other member.
+    if (mailbox.created_by !== userId) {
+      const { data: wsAdmin } = await admin.rpc("is_workspace_admin", { _user_id: userId, _workspace_id: workspaceId });
+      const { data: platformAdmin } = await admin.rpc("has_role", { _user_id: userId, _role: "admin" });
+      if (wsAdmin !== true && platformAdmin !== true) {
+        return cfJson({ error: "Only the person who connected this mailbox or a workspace admin can disconnect it." }, 403);
+      }
+    }
 
     await admin.from("prospecting_mailboxes").update({
       status: "disconnected", access_token: null, refresh_token: null,

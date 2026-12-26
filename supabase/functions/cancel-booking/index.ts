@@ -1,3 +1,4 @@
+import { escapeHtml, maskContact } from "../_shared/html-escape.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -144,7 +145,7 @@ Deno.serve(async (req) => {
         booking.guest_email,
         `Booking Cancelled: ${page.name}`,
         layout("Booking Cancelled", `
-          <p style="margin:0 0 16px;font-size:16px;color:${navy};">Hi ${booking.guest_name},</p>
+          <p style="margin:0 0 16px;font-size:16px;color:${navy};">Hi ${escapeHtml(booking.guest_name)},</p>
           <p style="margin:0 0 16px;font-size:14px;color:#374151;">Your appointment has been cancelled:</p>
           <table width="100%" cellpadding="0" cellspacing="0" style="margin:16px 0;">
             <tr><td style="padding:12px 16px;background:#fff;border-radius:8px;border:1px solid #e5e7eb;">
@@ -153,7 +154,7 @@ Deno.serve(async (req) => {
               <p style="margin:0;font-size:14px;color:${navy};">📋 ${page.name}</p>
             </td></tr>
           </table>
-          ${reason ? `<p style="margin:16px 0 0;font-size:13px;color:#6b7280;"><strong>Reason:</strong> ${String(reason).slice(0, 500)}</p>` : ""}
+          ${reason ? `<p style="margin:16px 0 0;font-size:13px;color:#6b7280;"><strong>Reason:</strong> ${escapeHtml(String(reason).slice(0, 500))}</p>` : ""}
         `)
       );
 
@@ -165,7 +166,7 @@ Deno.serve(async (req) => {
           `Booking Cancelled: ${booking.guest_name} – ${page.name}`,
           layout("Appointment Cancelled", `
             <p style="margin:0 0 16px;font-size:16px;color:${navy};">Hi ${ownerProfile.full_name || "there"},</p>
-            <p style="margin:0 0 16px;font-size:14px;color:#374151;"><strong>${booking.guest_name}</strong> cancelled their appointment:</p>
+            <p style="margin:0 0 16px;font-size:14px;color:#374151;"><strong>${escapeHtml(booking.guest_name)}</strong> cancelled their appointment:</p>
             <table width="100%" cellpadding="0" cellspacing="0" style="margin:16px 0;">
               <tr><td style="padding:12px 16px;background:#fff;border-radius:8px;border:1px solid #e5e7eb;">
                 <p style="margin:0 0 4px;font-size:14px;color:${navy};">📅 ${formattedDate}</p>
@@ -173,7 +174,7 @@ Deno.serve(async (req) => {
                 <p style="margin:0;font-size:14px;color:${navy};">📋 ${page.name}</p>
               </td></tr>
             </table>
-            ${reason ? `<p style="margin:16px 0 0;font-size:13px;color:#6b7280;"><strong>Reason:</strong> ${String(reason).slice(0, 500)}</p>` : ""}
+            ${reason ? `<p style="margin:16px 0 0;font-size:13px;color:#6b7280;"><strong>Reason:</strong> ${escapeHtml(String(reason).slice(0, 500))}</p>` : ""}
           `)
         );
       }

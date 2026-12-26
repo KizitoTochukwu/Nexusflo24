@@ -1,3 +1,4 @@
+import { csvEscape } from "@/lib/crm/csv";
 import { useMemo, useState } from "react";
 import { useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
@@ -22,10 +23,6 @@ import ContactsTable from "@/components/crm/ContactsTable";
 import ContactCreateDrawer from "@/components/crm/ContactCreateDrawer";
 import type { CrmSavedView } from "@/hooks/useCrmSavedViews";
 
-const csvEscape = (v: unknown) => {
-  const s = v == null ? "" : Array.isArray(v) ? v.join("; ") : String(v);
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-};
 
 const DashboardContacts = () => {
   const workspaceId = useWorkspaceId();

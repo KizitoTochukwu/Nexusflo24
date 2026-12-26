@@ -194,7 +194,9 @@ Deno.serve(async (req) => {
     // never leak into the inbox as raw JSON.
     const ts = templateSettings as Record<string, any> | undefined;
     const appBaseUrl = "https://nexusflo24.lovable.app";
-    const unsubUrl = leadId && workspaceId ? `${appBaseUrl}/unsubscribe?lid=${leadId}&wid=${workspaceId}` : undefined;
+    const unsubUrl = leadId && workspaceId
+      ? `${appBaseUrl}/unsubscribe?lid=${leadId}&wid=${workspaceId}&sig=${await trackingSig(String(leadId), String(workspaceId), "unsubscribe")}`
+      : undefined;
     const blocks = parseBlocksFromMessage(html);
     const renderedBody = blocks ? blocksToHtml(blocks) : formatEmailBody(html);
     let trackedHtml = wrapEmailTemplate(renderedBody, {

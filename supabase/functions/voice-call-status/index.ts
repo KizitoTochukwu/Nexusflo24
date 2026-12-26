@@ -50,8 +50,10 @@ Deno.serve(async (req) => {
     const url = Deno.env.get("VOICE_STATUS_PUBLIC_URL") || req.url;
     const valid = await validateTwilioSignature(authToken, url, params, req.headers.get("x-twilio-signature"));
     if (!valid) {
-      console.error("[voice-call-status] signature rejected for call", callSid);
-      return new Response("Forbidden", { status: 403 });
+      // Same answer as an unknown call, so a caller without a valid Twilio
+      // signature cannot tell which call IDs exist.
+      console.error("[voice-call-status] signature rejected for call", call.id);
+      return new Response(null, { status: 204 });
     }
 
     const providerStatus = (params.CallStatus || "").toLowerCase();

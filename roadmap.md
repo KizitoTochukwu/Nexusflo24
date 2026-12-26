@@ -100,3 +100,10 @@
 - [x] Signed schedules have taken over and the three workers now refuse every unsigned call.
 - [ ] Remove the three old unsigned timers (`process-scheduled-jobs`, `automations-recover-every-5min`, `cold-lead-reactivation`): they are refused on every run and do nothing, but the schedule tools would not delete them. Waits on: a way to delete non-managed timers.
 - [ ] Guest order emails sent before this change have no private key in their link; those buyers must sign in with the order email to download or manage billing. Waits on: owner deciding whether to re-send links.
+
+## Security follow-ups (26 Dec 2026)
+- [ ] Publish so the unsubscribe page passes the new link signature; unsigned links stop being honoured after 31 Mar 2027 (waits on publish).
+- [ ] Storefront checkout and buyer billing portal still take their return address from the browser; needs each store's own domains allowed (waits on owner's go-ahead).
+- [ ] Outlook mailbox connection accepts any https return address (waits on owner's go-ahead).
+- [ ] Admin usage export and the lead-import error report do not yet neutralise spreadsheet formulas (waits on owner's go-ahead).
+- [ ] Voice gateway change takes effect when the gateway service is deployed (waits on hosting access).

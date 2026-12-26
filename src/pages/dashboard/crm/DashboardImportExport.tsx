@@ -1,3 +1,4 @@
+import { csvEscape } from "@/lib/crm/csv";
 import { useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -51,10 +52,6 @@ const FIELDS: Record<Entity, { key: string; label: string; required?: boolean | 
 
 const LABELS: Record<Entity, string> = { contacts: "Contacts", companies: "Companies", crm_deals: "Deals" };
 
-const csvEscape = (v: unknown) => {
-  const s = v == null ? "" : Array.isArray(v) ? v.join("; ") : String(v);
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-};
 
 /** Minimal RFC4180-ish CSV parser (handles quotes, commas and newlines). */
 function parseCsv(text: string): string[][] {

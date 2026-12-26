@@ -32,7 +32,17 @@ serve(async (req) => {
   }
 
   try {
-    const { channel, objective, tone, context } = await req.json();
+    const input = await req.json();
+    // Only known channel and tone names reach the model's instructions; the
+    // free-text objective is reduced to plain words and capped.
+    const pick = (v: unknown, allowed: string[], fallback: string) =>
+      allowed.includes(String(v ?? "").toLowerCase().trim()) ? String(v).toLowerCase().trim() : fallback;
+    const channel = pick(input.channel, ["email", "sms", "whatsapp"], "email");
+    const plainWords = (v: unknown, max: number) =>
+      String(v ?? "").replace(/[^\p{L}\p{N} _&,.'-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, max);
+    const tone = plainWords(input.tone, 40) || "professional";
+    const objective = String(input.objective ?? "").replace(/[^\p{L}\p{N} _&,.'-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 80) || "promotion";
+    const context = typeof input.context === "string" ? input.context.slice(0, 4000) : input.context;
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
 

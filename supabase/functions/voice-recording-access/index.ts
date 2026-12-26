@@ -1,5 +1,6 @@
 // Protected access to a call recording: members get a short-lived link,
 // workspace admins can delete the recording and its stored file.
+import { getCaller, isTrustedCaller } from "../_shared/trusted-caller.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { requireInternalCaller } from "../_shared/internal-auth.ts";
 import { requireInternalOrWorkspaceMember } from "../_shared/caller-auth.ts";
@@ -30,6 +31,12 @@ Deno.serve(async (req) => {
       return json({ error: "A valid recording_id is required" }, 400);
     }
 
+    // Identify the caller before looking anything up, so an anonymous request
+    // cannot tell an existing recording from a missing one.
+    if (!(await isTrustedCaller(req, admin)) && !(await getCaller(req, admin))) {
+      return json({ error: "Unauthorized" }, 401);
+    }
+
     const { data: rec } = await admin
       .from("voice_call_recordings")
       .select("id, workspace_id, storage_path, deleted_at")
@@ -38,7 +45,7 @@ Deno.serve(async (req) => {
     if (!rec || rec.deleted_at) return json({ error: "Recording not found" }, 404);
 
     const denied = await requireInternalOrWorkspaceMember(req, admin, rec.workspace_id);
-    if (denied) return new Response(denied.body, { status: denied.status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    if (denied) return json({ error: "Recording not found" }, 404);
 
     if (action === "delete") {
       // Deleting is an admin action; the row policy enforces this for members,

@@ -1,3 +1,4 @@
+import { csvEscape } from "@/lib/crm/csv";
 import { useState, useMemo } from "react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { useWorkspaceId } from "@/hooks/useWorkspaceId";
@@ -61,7 +62,7 @@ function StatCard({ label, value, change, icon: Icon, color = "text-accent" }: {
 function exportCSV(rows: Record<string, any>[], filename: string) {
   if (!rows.length) return;
   const keys = Object.keys(rows[0]!);
-  const csv = [keys.join(","), ...rows.map((r) => keys.map((k) => `"${r[k] ?? ""}"`).join(","))].join("\n");
+  const csv = [keys.map((k) => csvEscape(k)).join(","), ...rows.map((r) => keys.map((k) => csvEscape(r[k])).join(","))].join("\n");
   const blob = new Blob([csv], { type: "text/csv" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);

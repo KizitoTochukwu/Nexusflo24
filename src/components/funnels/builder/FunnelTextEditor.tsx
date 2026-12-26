@@ -1,3 +1,4 @@
+import { safeRichHtml } from "@/lib/safeHtml";
 import { useState, useRef, useCallback, useLayoutEffect } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -402,7 +403,7 @@ export default function FunnelTextEditor({
             <div
               className="p-4 text-base leading-relaxed prose prose-sm max-w-none"
               style={{ minHeight }}
-              dangerouslySetInnerHTML={{ __html: renderPreview(value) }}
+              dangerouslySetInnerHTML={{ __html: safeRichHtml(renderPreview(value)) }}
             />
           ) : (
             <div

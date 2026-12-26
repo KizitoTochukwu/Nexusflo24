@@ -355,6 +355,9 @@ Deno.serve(async (req) => {
     }
 
     if (action === "check_routing") {
+      // Checking writes the routing status back, so it is an admin action
+      // like every other change to a phone number.
+      if (!isAdmin) return json({ error: "Only workspace admins can change phone numbers" }, 403);
       if (!number.provider_sid) return json({ error: "This number has no provider reference" }, 400);
       const res = await twilio(creds, `/IncomingPhoneNumbers/${number.provider_sid}.json`);
       if (!res.ok) {

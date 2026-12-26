@@ -1,3 +1,4 @@
+import { safeRichHtml } from "@/lib/safeHtml";
 import { useState, useCallback } from "react";
 import { GripVertical, Copy, Trash2, ChevronUp, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -29,7 +30,7 @@ function TextPreview({ props }: { props: TextBlockProps }) {
         fontWeight: props.fontWeight,
         lineHeight: props.lineHeight,
       }}
-      dangerouslySetInnerHTML={{ __html: props.content.replace(/\n/g, "<br/>") }}
+      dangerouslySetInnerHTML={{ __html: safeRichHtml(props.content.replace(/\n/g, "<br/>")) }}
     />
   );
 }

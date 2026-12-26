@@ -296,7 +296,7 @@ Deno.serve(async (req) => {
                   console.error("Failed to auto-create lead from inbound WhatsApp:", createLeadErr);
                 } else {
                   lead = createdLead;
-                  console.log(`Created lead ${lead.id} for inbound WhatsApp ${normalizedPhone}`);
+                  console.log(`Created lead ${lead.id} for inbound WhatsApp`);
                 }
               }
             }
@@ -337,7 +337,7 @@ Deno.serve(async (req) => {
                   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
                   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
-                  console.log(`AI WhatsApp Chatbot: Processing inbound from ${normalizedPhone} for lead ${lead.id}`);
+                  console.log(`AI WhatsApp Chatbot: Processing inbound for lead ${lead.id}`);
 
                   const aiRes = await fetch(`${supabaseUrl}/functions/v1/ai-sales-closer`, {
                     method: "POST",
